@@ -1,5 +1,5 @@
 #version 330
-// Adapted from MoonDLC 1.0.0 CC0 shader; original field math retained, lattice hash replaced.
+// Adapted from a CC0 shader; original field math retained, lattice hash replaced.
 in vec3 skyDirection;
 layout(std140) uniform SkyPalette {
     vec4 LarpTimeResolution;
@@ -36,39 +36,21 @@ mat3 rotY(float a) {
                  -s, 0.0,   c);
 }
 
-// Integer lattice hash (pcg3d, Jarzynski and Olano 2020). Every caller passes whole-number cells,
-// so the value stays exact however far the drifting noise coordinates travel. The former
-// fract(p * 443.9) hash ran out of float precision in long sessions and the sky turned blocky.
-float hash(vec3 p) {
-    uvec3 v = uvec3(ivec3(floor(p + 0.5))) * 1664525u + 1013904223u;
-    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-    v ^= v >> 16u;
-    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-    return float((v.x ^ v.y ^ v.z) >> 8u) * (1.0 / 16777216.0);
-}
+// Value noise lattice from larp_noise.png (tools/generate_sky_noise.py). G holds R shifted by
+// (37, 17) texels, the step between neighboring z slices, so one bilinear fetch with smoothstep
+// weights returns both slices. Cells wrap to the 256-texel period before use, so coordinates stay
+// exact however far the drifting noise travels. Eight integer hashes per call cost weak GPUs most
+// of their frame time.
+uniform sampler2D LarpNoise;
 
 // Smooth value noise
 float noise(vec3 p) {
     vec3 i = floor(p);
     vec3 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-
-    float n000 = hash(i);
-    float n100 = hash(i + vec3(1.0, 0.0, 0.0));
-    float n010 = hash(i + vec3(0.0, 1.0, 0.0));
-    float n110 = hash(i + vec3(1.0, 1.0, 0.0));
-    float n001 = hash(i + vec3(0.0, 0.0, 1.0));
-    float n101 = hash(i + vec3(1.0, 0.0, 1.0));
-    float n011 = hash(i + vec3(0.0, 1.0, 1.0));
-    float n111 = hash(i + vec3(1.0, 1.0, 1.0));
-
-    float nx00 = mix(n000, n100, f.x);
-    float nx10 = mix(n010, n110, f.x);
-    float nx01 = mix(n001, n101, f.x);
-    float nx11 = mix(n011, n111, f.x);
-    float nxy0 = mix(nx00, nx10, f.y);
-    float nxy1 = mix(nx01, nx11, f.y);
-    return mix(nxy0, nxy1, f.z);
+    vec2 cell = mod(i.xy + vec2(37.0, 17.0) * mod(i.z, 256.0), 256.0);
+    vec2 slices = textureLod(LarpNoise, (cell + f.xy + 0.5) / 256.0, 0.0).rg;
+    return mix(slices.x, slices.y, f.z);
 }
 
 // Fractal Brownian Motion - layered noise for gas cloud depth

@@ -1,335 +1,325 @@
 package com.larpclient;
 
+import com.larpclient.module.Category;
 import com.larpclient.module.Module;
-import com.larpclient.module.NoFallModule;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.BooleanSupplier;
-import net.minecraft.client.KeyMapping;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.Fireworks;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.HitResult.Type;
 
-public final class sy {
-   public static final double q = 4.0;
-   private final Module m;
-   private KeyMapping W;
-   private boolean F;
-   private boolean f;
-   private int r = Integer.MIN_VALUE;
-   private sy.t Y = sy.t.h;
-   private int C;
-   private boolean U;
-   private static Module x;
-   private static Module n;
+public abstract class sy extends Module {
+   private String W = "Waiting";
+   private Object x;
+   private long O;
+   private int S;
+   private int H;
+   public static boolean p;
+   private static  String[] cb;
+   private static  String[] db;
 
-   public sy(Module var1) {
-      this.m = var1;
+   protected sy(String var1, String var2) {
+      super(var1, var2, Category.PLAYER, -1);
    }
 
-   public sy H(boolean var1) {
-      this.U = var1;
-      return this;
+   protected final com.larpclient.module.q K(String var1, String var2, boolean var3) {
+      return this.addSetting(new com.larpclient.module.q(var1, var2, var3));
    }
 
-   public boolean h(int var1) {
-      LocalPlayer var2 = Minecraft.getInstance().player;
-      if (var2 == null) {
-         return false;
+   protected final com.larpclient.module.z L(String var1, String var2, double var3, double var5, double var7, double var9) {
+      return this.addSetting(new com.larpclient.module.z(var1, var2, var3, var5, var7, var9));
+   }
+
+   public final boolean h() {
+      boolean var1 = p;
+      sy var10000 = this;
+      if (!var1) {
+         if (this.W() != null) {
+            return false;
+         }
+
+         var10000 = this;
       }
 
-      sy.z var3 = w(var2, var1).rocket();
-      if (var3 == null) {
-         return false;
+      boolean var2 = q7.z(var10000);
+      return var1 ? var2 : var2;
+   }
+
+   private boolean v() {
+      boolean var1;
+      int var10000;
+      label41: {
+         label44: {
+            long var2;
+            label39: {
+               var1 = p;
+               var2 = mc.level.getGameTime();
+               if (!var1) {
+                  if (this.x == mc.player) {
+                     break label39;
+                  }
+
+                  this.x = mc.player;
+                  this.O = var2;
+                  this.S = mc.player.tickCount;
+                  this.H = 0;
+               }
+
+               if (!var1) {
+                  break label44;
+               }
+            }
+
+            long var4;
+            var10000 = (var4 = var2 - this.O) == 0L ? 0 : (var4 < 0L ? -1 : 1);
+            if (var1) {
+               break label41;
+            }
+
+            if (var10000 != 0) {
+               int var10001 = mc.player.tickCount;
+               if (!var1) {
+                  var10001 = mc.player.tickCount == this.S ? this.H + 1 : 0;
+               }
+
+               this.H = var10001;
+               this.O = var2;
+               this.S = mc.player.tickCount;
+            }
+         }
+
+         var10000 = this.H;
       }
 
-      if (var3.hand() == InteractionHand.OFF_HAND || var3.slot() == var2.getInventory().getSelectedSlot()) {
-         return true;
+      if (!var1) {
+         var10000 = var10000 < 2 ? 1 : 0;
       }
 
-      if (!s6.L(this.m)) {
-         return false;
+      return com.larpclient.DecompiledValues.bool(var10000);
+   }
+
+   public final String W() {
+      sy var6 = null;
+      boolean var1 = p;
+      Minecraft var10000 = getMc();
+      if (!var1) {
+         if (!this.isRuntimeActive()) {
+            return "Waiting to start";
+         }
+
+         var10000 = mc;
       }
 
-      var2.getInventory().setSelectedSlot(var3.slot());
+      if (!var1) {
+         if (var10000.player == null) {
+            return "Waiting for the world";
+         }
+
+         var10000 = mc;
+      }
+
+      if (!var1) {
+         if (var10000.level == null) {
+            return "Waiting for the world";
+         }
+
+         var10000 = mc;
+      }
+
+      if (!var1) {
+         if (var10000.gameMode == null) {
+            return "Waiting for the world";
+         }
+
+         var10000 = mc;
+      }
+
+      if (!var1) {
+         if (!var10000.player.isAlive()) {
+            return "Waiting to respawn";
+         }
+
+         var10000 = mc;
+      }
+
+      if (!var1) {
+         if (var10000.player.isSpectator()) {
+            return "Paused in spectator mode";
+         }
+
+         var10000 = mc;
+      }
+
+      Screen var2 = var10000.gui.screen();
+      boolean var3 = q7.w(var2 != null, this);
+      if (!var1) {
+         if (!var3) {
+            return "Paused while a screen is open";
+         }
+
+         var3 = qe.q();
+      }
+
+      if (var3) {
+         return "Paused while Freecam is on";
+      }
+
+      var10000 = mc;
+      if (!var1) {
+         if (mc.gui.overlay() != null) {
+            return "Waiting for the loading screen";
+         }
+
+         var10000 = mc;
+      }
+
+      label136: {
+         boolean var5 = var10000.player.connection.hasClientLoaded();
+         if (!var1) {
+            if (!var5) {
+               return "Waiting for the world to load";
+            }
+
+            var6 = this;
+            if (var1) {
+               break label136;
+            }
+
+            var5 = this.v();
+         }
+
+         if (!var5) {
+            return "Waiting for the world to load";
+         }
+
+         var6 = this;
+      }
+
+      boolean var7 = var6.allowsScreenInteractions();
+      if (!var1) {
+         label92: {
+            if (!var7) {
+               var10000 = mc;
+               if (var1) {
+                  break label92;
+               }
+
+               if (!mc.isWindowActive()) {
+                  return "Paused while the game is unfocused";
+               }
+            }
+
+            var10000 = mc;
+         }
+
+         if (var1) {
+            return var10000.isWindowActive() && var2 == null && mc.options.keyAttack.isDown() ? "Paused while you hold attack" : null;
+         }
+
+         var7 = var10000.player.isUsingItem();
+      }
+
+      if (var7) {
+         return "Paused while an item is in use";
+      } else {
+         return mc.isWindowActive() && var2 == null && mc.options.keyAttack.isDown() ? "Paused while you hold attack" : null;
+      }
+   }
+
+   protected boolean holdsToolBetweenBlocks() {
+      return false;
+   }
+
+   public boolean aimsAtOpenFaces(BlockPos var1) {
+      return false;
+   }
+
+   public boolean aimFaceAllowed(BlockPos var1, Direction var2) {
       return true;
    }
 
-   public static void z(Module var0) {
-      x = var0;
+   public boolean aimsAtFaceCentre(BlockPos var1) {
+      return false;
    }
 
-   public static void v(Module var0) {
-      if (x == var0) {
-         x = null;
-      }
+   public void digFinished(BlockPos var1) {
    }
 
-   public static boolean L(Module var0) {
-      Module var1 = x;
-      return var1 != null && var1 != var0 && var1.isRuntimeActive();
-   }
-
-   public static void e(Module var0) {
-      n = var0;
-   }
-
-   public static void p(Module var0) {
-      if (n == var0) {
-         n = null;
-      }
-   }
-
-   public static boolean w() {
-      Module var0 = n;
-      return var0 != null && var0.isRuntimeActive();
-   }
-
-   public static boolean M(ItemStack var0) {
-      if (var0 != null && var0.is(Items.FIREWORK_ROCKET)) {
-         Fireworks var1 = (Fireworks)var0.get(DataComponents.FIREWORKS);
-         return var1 == null || var1.explosions().isEmpty();
-      } else {
-         return false;
-      }
-   }
-
-   public static int E(ItemStack var0) {
-      Fireworks var1 = var0 == null ? null : (Fireworks)var0.get(DataComponents.FIREWORKS);
-      return var1 == null ? 0 : var1.flightDuration();
-   }
-
-   public static sy.v X(ItemStack var0, List<ItemStack> var1, int var2, int var3) {
-      int var4 = var0 != null && var0.is(Items.FIREWORK_ROCKET) && !M(var0) ? 1 : 0;
-      if (M(var0)) {
-         return new sy.v(new sy.z(InteractionHand.OFF_HAND, -1, E(var0)), false);
-      }
-
-      int var5 = -1;
-      int var6 = Integer.MIN_VALUE;
-
-      for (int var7 = 0; var7 < var1.size() && var7 < 9; var7++) {
-         ItemStack var8 = (ItemStack)var1.get(var7);
-         if (var8 != null && var8.is(Items.FIREWORK_ROCKET) && !M(var8)) {
-            var4 = 1;
-         }
-
-         if (M(var8)) {
-            int var9 = E(var8);
-            int var10 = (var3 > 0 ? (var9 == var3 ? 1000 : -Math.abs(var9 - var3)) : var9) * 10 + (var7 == var2 ? 1 : 0);
-            if (var10 > var6) {
-               var6 = var10;
-               var5 = var7;
+   protected void aimAt(Vec3 var1, float var2) {
+      double var7;
+      float var10002;
+      float var10003;
+      label14: {
+         boolean var10000 = p;
+         float[] var4 = h_.J(mc.player.getEyePosition(), var1);
+         boolean var3 = var10000;
+         double var5 = Math.max(Math.abs(Mth.wrapDegrees(var4[0] - mc.player.getYRot())), Math.abs(var4[1] - mc.player.getXRot()));
+         var10002 = var4[0];
+         var10003 = var4[1];
+         var7 = var5;
+         if (!var3) {
+            if (var5 <= var2) {
+               var7 = 1.0;
+               break label14;
             }
-         }
-      }
 
-      return var5 < 0 ? new sy.v(null, (boolean)var4) : new sy.v(new sy.z(InteractionHand.MAIN_HAND, var5, E((ItemStack)var1.get(var5))), false);
-   }
-
-   public static sy.v w(LocalPlayer var0, int var1) {
-      Inventory var2 = var0.getInventory();
-      ArrayList var3 = new ArrayList(9);
-
-      for (int var4 = 0; var4 < 9; var4++) {
-         var3.add(var2.getItem(var4));
-      }
-
-      return X(var0.getOffhandItem(), var3, var2.getSelectedSlot(), var1);
-   }
-
-   public static int a(LocalPlayer var0) {
-      int var1 = M(var0.getOffhandItem()) ? var0.getOffhandItem().getCount() : 0;
-
-      for (int var2 = 0; var2 < 9; var2++) {
-         ItemStack var3 = var0.getInventory().getItem(var2);
-         if (M(var3)) {
-            var1 += var3.getCount();
-         }
-      }
-
-      return var1;
-   }
-
-   public static boolean G(LocalPlayer var0, double var1) {
-      if (var1 <= 0.0) {
-         return false;
-      }
-
-      Vec3 var3 = var0.getEyePosition();
-      Vec3 var4 = var3.add(var0.getLookAngle().scale(var1));
-      BlockHitResult var5 = var0.level().clip(new ClipContext(var3, var4, Block.COLLIDER, Fluid.NONE, var0));
-      return var5.getType() == Type.BLOCK;
-   }
-
-   public boolean T() {
-      LocalPlayer var1 = Minecraft.getInstance().player;
-      return var1 != null && w(var1, 0).rocket() != null;
-   }
-
-   public void O(BooleanSupplier var1, double var2, int var4, Runnable var5) {
-      _p.w(this.m, () -> this.H(var2, var4, var5), var1);
-   }
-
-   public sy.t H(double var1, int var3, Runnable var4) {
-      Minecraft var5 = Minecraft.getInstance();
-      LocalPlayer var6 = var5.player;
-      if (var6 != null && var5.gameMode != null && _p.D(this.m) && !var6.isUsingItem()) {
-         sy.v var7 = w(var6, var3);
-         sy.z var8 = var7.rocket();
-         if (var8 == null) {
-            return this.h(var7.starsOnly() ? sy.t.B : sy.t.M);
+            var7 = var2;
          }
 
-         if (G(var6, var1)) {
-            return this.h(sy.t.q);
-         }
-
-         Inventory var9 = var6.getInventory();
-         int var10 = var9.getSelectedSlot();
-         int var11 = var8.hand() == InteractionHand.MAIN_HAND && var8.slot() != var10 ? 1 : 0;
-         if (var11 != 0 && !s6.L(this.m)) {
-            return this.h(sy.t.v);
-         }
-
-         if (var11 != 0) {
-            var9.setSelectedSlot(var8.slot());
-         }
-
-         try {
-            if (var5.gameMode.useItem(var6, var8.hand()).consumesAction()) {
-               h8.i(var6, var8.hand());
-               this.C++;
-               var4.run();
-            }
-         } finally {
-            if (var11 != 0 && !this.U && var9.getSelectedSlot() == var8.slot()) {
-               var9.setSelectedSlot(var10);
-            }
-         }
-
-         if (this.Y != sy.t.h) {
-            _q.c("ElytraControl", "{}: rockets usable again", this.m.getName());
-         }
-
-         this.Y = sy.t.h;
-         return sy.t.h;
-      } else {
-         return this.h(sy.t.d);
-      }
-   }
-
-   private sy.t h(sy.t var1) {
-      if (var1 != this.Y && var1 != sy.t.d) {
-         _q.c("ElytraControl", "{}: no boost, {}", this.m.getName(), var1.g);
+         var7 /= var5;
       }
 
-      this.Y = var1;
-      return var1;
+      h_.S(this, h_.d.W, var10002, var10003, var7);
    }
 
-   public sy.t f() {
-      return this.Y;
-   }
-
-   public int v() {
-      return this.C;
-   }
-
-   public void T() {
-      this.d(true);
-   }
-
-   public void d() {
-      this.d(false);
-   }
-
-   public boolean H() {
-      LocalPlayer var1 = Minecraft.getInstance().player;
-      return this.f && this.F && var1 != null && var1.tickCount == this.r;
-   }
-
-   public void v() {
-      LocalPlayer var1 = Minecraft.getInstance().player;
-      if (this.f && (var1 == null || var1.tickCount != this.r)) {
-         this.c();
-      }
-   }
-
-   private void d(boolean var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      this.W = var2.options.keyJump;
-      this.W.setDown(var1);
-      this.F = var1;
-      this.f = (boolean)1;
-      this.r = var2.player == null ? Integer.MIN_VALUE : var2.player.tickCount;
-   }
-
-   public void c() {
-      if (this.f && this.W != null && this.W.isDown() == this.F) {
-         this.W.setDown(nz.K(this.W));
-      }
-
-      this.f = (boolean)0;
-      this.W = null;
-   }
-
-   public boolean Z() {
-      LocalPlayer var1 = Minecraft.getInstance().player;
-      if (var1 != null && var1.tryToStartFallFlying()) {
-         ServerboundPlayerCommandPacket var2 = new ServerboundPlayerCommandPacket(var1, Action.START_FALL_FLYING);
-         if (!NoFallModule.z(var2)) {
-            var1.connection.send(var2);
+   public final void o(String var1) {
+      boolean var2 = p;
+      String var10000 = var1;
+      if (!var2) {
+         if (var1.equals(this.W)) {
+            return;
          }
 
-         _q.c("ElytraControl", "{}: glide started directly", this.m.getName());
-         return true;
-      } else {
-         return false;
+         this.W = var1;
+         var10000 = this.getName();
       }
+
+      gw.a(var10000, "State: {}", var1);
    }
 
-   public void x() {
-      this.c();
-      this.Y = sy.t.h;
-      this.C = 0;
+   @Override
+   public String getStatus() {
+      return this.W;
    }
 
-   public static int p(double var0) {
-      return (int)Math.ceil(Math.max(0.0, var0) / 50.0 - 1.0E-9);
+   @Override
+   public Module.q getTickPhase() {
+      return Module.q.w;
    }
 
-   public enum t {
-      h("used"),
-      M("no rocket in the offhand or hotbar"),
-      B("only rockets with firework stars, which hurt when boosting"),
-      q("a block is right in front of the view"),
-      v("another module is using the hotbar"),
-      d("the hands or the world are busy");
-
-      public final String g;
-
-      t(String var3) {
-         this.g = var3;
-      }
+   @Override
+   public Set<com.larpclient.module.y> getNetworkImpacts() {
+      return Set.of(com.larpclient.module.y.U);
    }
 
-   public record v(sy.z rocket, boolean starsOnly) {
+   @Override
+   public void onEnable() {
+      getMc();
+      this.o("Waiting");
+      gw.C(this.getName(), this.allowsScreenInteractions() ? "World automation enabled; mining continues in screens and while unfocused; manual movement, mining, item use and freecam yield control" : "World automation enabled; manual mining, item use, screens and focus loss pause actions");
    }
 
-   public record z(InteractionHand hand, int slot, int duration) {
+   @Override
+   public void onDisable() {
+      q7.y(this);
+      qt.P(this);
+      this.o("Waiting");
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String b(int var0, int var1) { return ""; }
 }

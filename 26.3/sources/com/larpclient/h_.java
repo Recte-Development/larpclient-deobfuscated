@@ -1,210 +1,299 @@
 package com.larpclient;
 
-public record h_(int left, int top, int width, int height, int contentX, int right, int bodyTop, int bottom, int inspectorX, boolean columns, int inspectorWidth) {
-   public h_(int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, int var9, boolean var10) {
-      this(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, 0);
+import com.larpclient.module.Module;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+public final class h_ {
+   private static h_.d E;
+   private static Module X;
+   private static float n;
+   private static float w;
+   private static int S;
+   private static long R;
+   private static Object J;
+   private static int Y;
+   private static float l;
+   private static float D;
+   private static float u;
+   private static float Z;
+   private static  String[] a;
+   private static  String[] b;
+
+   public static void W() {
+      E = null;
+      X = null;
    }
 
-   public boolean detachedInspector() {
-      return this.inspectorWidth > 0;
+   public static boolean P(h_.d var0) {
+      return E == var0;
    }
 
-   public int navigationRight() {
-      return this.contentX - 14;
+   public static boolean D() {
+      return E != null;
    }
 
-   public boolean containsNavigation(double var1, double var3) {
-      return var1 >= this.left && var1 < this.contentX - 8 && var3 >= this.top + 12 && var3 < this.bottom;
+   public static h_.d v() {
+      return E;
    }
 
-   public int moduleCardRight(double var1) {
-      return this.moduleListRight(var1) - 10;
+   public static boolean H(h_.d var0, h_.d var1) {
+      boolean var2 = qe.L;
+      h_.d var10000 = var1;
+      if (!var2) {
+         if (var1 == null) {
+            return true;
+         }
+
+         var10000 = var0;
+      }
+
+      int var3 = var10000.ordinal();
+      return (boolean)(var2 ? (var3 != 0) : var3 > var1.ordinal());
    }
 
-   public int moduleScrollbarX(double var1) {
-      return this.moduleListRight(var1) - 3;
-   }
-
-   public int presetLeft() {
-      return this.left + 8;
-   }
-
-   public int presetWidth() {
-      return Math.min(108, (this.right - this.presetLeft() - 8) / 2);
-   }
-
-   public int larpPresetLeft() {
-      return this.presetLeft() + this.presetWidth() + 8;
-   }
-
-   public int navigationTop() {
-      return this.top + 56;
-   }
-
-   public int navigationGap() {
-      return 22;
-   }
-
-   public int accountY() {
-      return this.bottom - 36;
-   }
-
-   public int navigationBottom() {
-      return this.accountY() - 8;
-   }
-
-   public int navigationPitch(int var1) {
-      return 20;
-   }
-
-   public int navigationScrollLimit(int var1) {
-      return Math.max(0, this.navigationPitch(var1) * var1 + this.navigationGap() - (this.navigationBottom() - this.navigationTop()));
-   }
-
-   public int themeSwitchY() {
-      return this.bottom + 6;
-   }
-
-   public int themeSwitchHeight() {
-      return 20;
-   }
-
-   public int profileLeft() {
-      return this.larpPresetLeft() + this.presetWidth() + 12;
-   }
-
-   public int profileWidth() {
-      return Math.max(1, this.right - this.profileLeft() - 4);
-   }
-
-   public int profileY() {
-      return this.bottom + 12;
-   }
-
-   public int helpLeft() {
-      return this.left + 12;
-   }
-
-   public int helpWidth() {
-      return Math.max(1, this.width - 24);
-   }
-
-   public int helpY() {
-      return this.bottom + 31;
-   }
-
-   public int moduleListLeft(double var1) {
-      return this.contentX - (int)Math.round(12.0 * (1.0 - Math.clamp(var1, 0.0, 1.0)));
-   }
-
-   public int moduleClipLeft() {
-      return this.contentX - 6;
-   }
-
-   public int moduleListRight(double var1) {
-      if (this.columns && !this.detachedInspector()) {
-         int var3 = Math.min(72, (this.right - this.contentX) / 8);
-         return this.inspectorX - 10 + (int)Math.round(var3 * (1.0 - Math.clamp(var1, 0.0, 1.0)));
-      } else {
-         return this.right;
+   public static void Z(h_.d var0, float var1, float var2, double var3) {
+      LocalPlayer var5 = Minecraft.getInstance().player;
+      if (var5 != null) {
+         v(var0, var1, var2, var3, var5.getYRot(), var5.getXRot());
       }
    }
 
-   public h_ moduleInspector(double var1) {
-      if (this.detachedInspector()) {
-         return new h_(
-            this.inspectorX,
-            this.top,
-            this.inspectorWidth,
-            this.height,
-            this.inspectorX,
-            this.inspectorX + this.inspectorWidth,
-            this.top + 12,
-            this.top + this.height - 10,
-            this.inspectorX,
-            true
-         );
+   public static void v(h_.d var0, float var1, float var2, double var3, float var5, float var6) {
+      h_.d var10000;
+      boolean var7 = qe.L;
+      var10000 = var0;
+      label17:
+      if (!var7) {
+         if (var0 != E) {
+            var10000 = var0;
+            if (var7) {
+               break label17;
+            }
+
+            if (!H(var0, E)) {
+               return;
+            }
+         }
+
+         var10000 = var0;
       }
 
-      if (!this.columns) {
-         return new h_(this.left, this.top, this.width, this.height, this.contentX, this.right, this.bodyTop, this.bottom, this.contentX, false);
-      }
-
-      int var3 = (int)Math.round(12.0 * (1.0 - Math.clamp(var1, 0.0, 1.0)));
-      return new h_(
-         this.left,
-         this.top,
-         this.width,
-         this.height,
-         this.columns ? this.contentX : this.contentX + var3,
-         this.right + var3,
-         this.bodyTop,
-         this.bottom,
-         this.inspectorX + var3,
-         this.columns
-      );
+      E = var10000;
+      X = null;
+      float[] var8 = C(var5, var6, var1, var2, var3);
+      n = var8[0];
+      w = var8[1];
    }
 
-   public int moduleInspectorClipLeft(double var1) {
-      if (this.detachedInspector()) {
-         return this.inspectorX;
-      } else {
-         return this.columns ? Math.max(this.moduleListRight(var1) + 10, this.moduleInspector(var1).inspectorX()) : this.contentX;
+   public static void S(Module var0, h_.d var1, float var2, float var3, double var4) {
+      Z(var1, var2, var3, var4);
+      if (E == var1) {
+         X = var0;
       }
    }
 
-   public int moduleGridColumns() {
-      return this.moduleCardRight(0.0) - this.contentX >= 340 ? 2 : 1;
+   public static float[] C(float var0, float var1, float var2, float var3, double var4) {
+      double var9;
+      label14: {
+         boolean var6 = qe.L;
+         var9 = var4;
+         if (!var6) {
+            if (var4 <= 0.0) {
+               var9 = 1.0;
+               break label14;
+            }
+
+            var9 = var4;
+         }
+
+         var9 = Math.clamp(var9, 0.0, 1.0);
+      }
+
+      double var7 = var9;
+      return new float[]{var0 + Mth.wrapDegrees(var2 - var0) * (float)var7, Mth.clamp(var1 + (var3 - var1) * (float)var7, -90.0F, 90.0F)};
    }
 
-   public int moduleCardWidth() {
-      return Math.max(1, (this.moduleCardRight(0.0) - this.contentX - (this.moduleGridColumns() - 1) * 6) / this.moduleGridColumns());
+   public static void k() {
+      boolean var10000 = qe.L;
+      Minecraft var1 = Minecraft.getInstance();
+      boolean var0 = var10000;
+      if (E != null) {
+         Module var4 = X;
+         if (!var0) {
+            if (!q7.z(X)) {
+               return;
+            }
+
+            var4 = X;
+         }
+
+         label45: {
+            label50: {
+               if (!var0) {
+                  if (var4 == null) {
+                     break label50;
+                  }
+
+                  var4 = X;
+               }
+
+               var10000 = var4.isRuntimeActive();
+               if (var0) {
+                  break label45;
+               }
+
+               if (!var10000) {
+                  return;
+               }
+            }
+
+            var10000 = q7.i();
+         }
+
+         if (var10000) {
+            B();
+         } else {
+            float var2 = var1.player.getYRot();
+            float var3 = var1.player.getXRot();
+            var1.player.setYRot(n);
+            if (!var0) {
+               var1.player.setXRot(w);
+               if (E != h_.d.P) {
+                  return;
+               }
+
+               J = var1.player;
+               Y = var1.player.tickCount;
+               l = var2;
+               D = var3;
+               u = n;
+            }
+
+            Z = w;
+         }
+      }
    }
 
-   public int moduleCardX(int var1, double var2) {
-      return this.moduleListLeft(var2) + var1 % this.moduleGridColumns() * (this.moduleCardWidth() + 6);
+   public static float o(LocalPlayer var0, float var1) {
+      return !C(var0) ? Float.NaN : l + Mth.wrapDegrees(u - l) * Mth.clamp(var1, 0.0F, 1.0F);
    }
 
-   public int moduleContentHeight(int var1) {
-      return (var1 + this.moduleGridColumns() - 1) / this.moduleGridColumns() * 38;
+   public static float Z(LocalPlayer var0, float var1) {
+      return !C(var0) ? Float.NaN : Mth.lerp(Mth.clamp(var1, 0.0F, 1.0F), D, Z);
    }
 
-   public boolean containsWorkspace(double var1, double var3) {
-      return var1 >= this.contentX && var1 < this.right && var3 >= this.top + 12 && var3 < this.bottom;
+   private static boolean C(LocalPlayer var0) {
+      boolean var1 = qe.L;
+      LocalPlayer var10000 = var0;
+      if (!var1) {
+         if (var0 != J) {
+            return false;
+         }
+
+         var10000 = var0;
+      }
+
+      if (!var1) {
+         if (var10000.tickCount != Y) {
+            return false;
+         }
+
+         var10000 = var0;
+      }
+
+      if (!var1) {
+         if (var10000.isPassenger()) {
+            return false;
+         }
+
+         var10000 = var0;
+      }
+
+      float var2 = var10000.getYRot();
+      if (!var1) {
+         if (var2 != u) {
+            return false;
+         }
+
+         var2 = var0.getXRot();
+      }
+
+      float var4;
+      int var3 = (var4 = var2 - Z) == 0.0F ? 0 : (var4 < 0.0F ? -1 : 1);
+      if (!var1) {
+         if (com.larpclient.DecompiledValues.bool(var3)) {
+            return false;
+         }
+
+         var3 = rm.L();
+      }
+
+      return com.larpclient.DecompiledValues.bool((var1 ? (var3 != 0) : (var3 == 0)));
    }
 
-   public h_ offset(int var1, int var2) {
-      return new h_(
-         this.left + var1,
-         this.top + var2,
-         this.width,
-         this.height,
-         this.contentX + var1,
-         this.right + var1,
-         this.bodyTop + var2,
-         this.bottom + var2,
-         this.inspectorX + var1,
-         this.columns,
-         this.inspectorWidth
-      );
+   private static void B() {
+      long var3;
+      boolean var10000 = qe.L;
+      S++;
+      boolean var0 = var10000;
+      long var1 = System.nanoTime();
+      var3 = R;
+      label17:
+      if (!var0) {
+         if (R != 0L) {
+            var3 = var1 - R;
+            if (var0) {
+               break label17;
+            }
+
+            if (var3 < 5000000000L) {
+               return;
+            }
+         }
+
+         gw.C("Rotation", "Held {} turn for your own right-click so the use and movement facing match ({} held since last note)", E, S);
+         var3 = var1;
+      }
+
+      R = var3;
+      S = 0;
    }
 
-   public static h_ calculateModules(int var0, int var1, double var2) {
-      int var4 = Math.max(1, Math.max(Math.min(530, var0 - 16), Math.min(620, var0 - 268)));
-      int var5 = Math.max(1, Math.min(408, var1 - 16));
-      int var6 = var0 >= 766 ? Math.min(224, var0 - var4 - 28) : 0;
-      int var7 = (var0 - var4 - var6 - 12) / 2;
-      int var8 = var6 == 0 ? (var0 - var4) / 2 : var7 + (int)Math.round(8.0 * (1.0 - Math.clamp(var2 * 2.0, 0.0, 1.0)));
-      int var9 = (var1 - var5) / 2;
-      int var10 = Math.min(118, Math.max(106, var4 / 5));
-      int var11 = var8 + var10 + 10;
-      int var12 = var8 + var4 - 10;
-      int var13 = var6 == 0 ? var11 : var7 + var4 + 12;
-      return new h_(var8, var9, var4, var5, var11, var12, var9 + 50, var9 + var5 - 44, var13, var6 > 0, var6);
+   public static float[] J(Vec3 var0, Vec3 var1) {
+      Vec3 var2 = var1.subtract(var0);
+      return new float[]{(float)Math.toDegrees(Math.atan2(var2.z, var2.x)) - 90.0F, (float)(-Math.toDegrees(Math.atan2(var2.y, Math.hypot(var2.x, var2.z))))};
    }
 
-   public static h_ calculate(int var0, int var1) {
-      h_ var2 = calculateModules(var0, var1, 0.0);
-      return new h_(var2.left(), var2.top(), var2.width(), var2.height(), var2.contentX(), var2.right(), var2.bodyTop(), var2.bottom(), var2.contentX(), false);
+   private h_() {
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
+   public enum d {
+      O(),
+      V(),
+      x(),
+      P(),
+      M(),
+      W(),
+      X(),
+      N(),
+      r(),
+      v(),
+      z(),
+      B(),
+      f(),
+      j();
+
+      // $VF: Irreducible bytecode was duplicated to produce valid code
+      // $VF: Failed to inline enum fields
+      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+      
    }
 }

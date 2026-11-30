@@ -1,147 +1,239 @@
 package com.larpclient;
 
-import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.MipmapStrategy;
-import net.minecraft.client.renderer.texture.ReloadableTexture;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import com.larpclient.module.Module;
+import java.util.Locale;
 
-final class af {
-   static final int P = 116;
-   static final int s = 48;
-   static final int R = 4;
-   private static final double W = 3.5;
-   private static final int p = -((int)Math.ceil(116.0 * Math.sqrt(0.5))) - 1;
-   private static final int h = -117;
-   private static final int w = -p * 2;
-   private static final int O = 117 - (int)Math.floor(48.0 * Math.sqrt(0.5) - 2.0);
-   private static final Identifier n = Identifier.fromNamespaceAndPath("larp-client", "emote/wheel_wedge");
-   private static af.d r;
-   private static TextureManager d;
-   private static int j;
+public record af(String id, String name, int x, int y, int z, String dimension, int color, boolean visible) {
+   public static final int MAX_NAME = 32;
+   public static final int HORIZONTAL_LIMIT = 30000000;
+   public static final int VERTICAL_LIMIT = 4096;
+   public static final String OVERWORLD = "minecraft:overworld";
+   private static  String[] a;
+   private static  String[] b;
 
-   private af() {
-   }
-
-   static double T(double var0, double var2) {
-      double var4 = Math.hypot(var0, var2);
-      double var6 = -var2;
-      double var8 = Math.min(var4 - 48.0, 116.0 - var4);
-      double var10 = Math.min((var6 - var0) / Math.sqrt(2.0), (var6 + var0) / Math.sqrt(2.0)) - 2.0;
-      return Math.min(var8, var10);
-   }
-
-   private static af.d f() {
-      TextureManager var0 = Minecraft.getInstance().getTextureManager();
-      if (var0 != d) {
-         r = null;
-         j = 0;
-         d = var0;
-      }
-
-      int var1 = (int)Math.clamp(Math.ceil(Minecraft.getInstance().getWindow().getGuiScale()), 1.0, 6.0);
-      if (var1 == j) {
-         return null;
-      }
-
-      if (r == null || r.u != var1) {
-         af.d var2 = null;
-
-         try {
-            var2 = new af.d(var1);
-            var0.registerAndLoad(n, var2);
-         } catch (RuntimeException var4) {
-            if (var2 != null) {
-               var2.close();
-            }
-
-            j = var1;
-            _q.g("Emotes", "Wheel wedge upload failed; drawing plain slot markers", var4);
-            return null;
+   public af(String id, String name, int x, int y, int z, String dimension, int color, boolean visible) {
+      int var10000 = (com.larpclient.DecompiledValues.integer(ge.T));
+      
+      boolean var9 = com.larpclient.DecompiledValues.bool(var10000);
+      String var11 = id;
+      if (!var9) {
+         if (id == null) {
+            throw new IllegalArgumentException("Waypoint without an id");
          }
 
-         r = var2;
-         _q.c("Emotes", "Prepared wheel wedge at {} pixels per GUI unit", var1);
+         var11 = id;
       }
 
-      return r;
-   }
+      if (!var9) {
+         if (var11.isBlank()) {
+            throw new IllegalArgumentException("Waypoint without an id");
+         }
 
-   static void P(GuiGraphicsExtractor var0, int var1, double var2, int var4, int var5, int var6) {
-      af.d var7 = f();
-      if (var7 == null) {
-         double var8 = (var1 - 1) * Math.PI / 2.0;
-         byte var10 = 82;
-         h5.M(var0, (int)Math.round(Math.cos(var8) * var10), (int)Math.round(Math.sin(var8) * var10), 22, var4);
+         var11 = name;
+      }
+
+      if (!var9) {
+         if (var11 == null) {
+            throw new IllegalArgumentException("Invalid waypoint name");
+         }
+
+         var11 = name;
+      }
+
+      if (!var9) {
+         if (var11.isBlank()) {
+            throw new IllegalArgumentException("Invalid waypoint name");
+         }
+
+         var11 = name;
+      }
+
+      if (!var9) {
+         if (var11.length() > 32) {
+            throw new IllegalArgumentException("Invalid waypoint name");
+         }
+
+         var11 = name;
+      }
+
+      var10000 = (com.larpclient.DecompiledValues.integer(var11.equals(cleanName(name))));
+      if (!var9) {
+         if (var10000 == 0) {
+            throw new IllegalArgumentException("Invalid waypoint name");
+         }
+
+         var10000 = Math.abs(x);
+      }
+
+      label104: {
+         if (!var9) {
+            if (var10000 > 30000000) {
+               throw new IllegalArgumentException("Waypoint outside the world");
+            }
+
+            var10000 = z;
+            if (var9) {
+               break label104;
+            }
+
+            var10000 = Math.abs(z);
+         }
+
+         if (var10000 > 30000000) {
+            throw new IllegalArgumentException("Waypoint outside the world");
+         }
+
+         var10000 = Math.abs(y);
+      }
+
+      if (var10000 <= 4096) {
+         String var14 = dimension;
+         if (!var9) {
+            if (dimension == null) {
+               throw new IllegalArgumentException("Waypoint without a dimension");
+            }
+
+            var14 = dimension;
+         }
+
+         var10000 = (com.larpclient.DecompiledValues.integer(var14.isBlank()));
+         if (!var9) {
+            if (var10000 != 0) {
+               throw new IllegalArgumentException("Waypoint without a dimension");
+            }
+
+            var10000 = color | 0xFF000000;
+         }
+
+         color = var10000;
+         this.id = id;
+         this.name = name;
+         this.x = x;
+         this.y = y;
+         this.z = z;
+         this.dimension = dimension;
+         this.color = color;
+         this.visible = visible;
+         if (Module.Z) {
+            ge.T = !var9;
+         }
       } else {
-         var0.pose().pushMatrix();
-
-         try {
-            var0.pose().rotate((float)(var1 * Math.PI / 2.0));
-            var0.pose().translate(0.0F, (float)(-var2));
-            D(var0, var7, 0, var4);
-            if (var5 >>> 24 != 0) {
-               D(var0, var7, 1, var5);
-            }
-
-            if (var6 >>> 24 != 0) {
-               D(var0, var7, 2, var6);
-            }
-         } finally {
-            var0.pose().popMatrix();
-         }
+         throw new IllegalArgumentException("Waypoint outside the world");
       }
    }
 
-   private static void D(GuiGraphicsExtractor var0, af.d var1, int var2, int var3) {
-      var0.blit(RenderPipelines.GUI_TEXTURED, n, p, -117, 0.0F, var1.T * var2, w, O, var1.X, var1.T, var1.X, var1.T * 3, oa.e(var3));
+   public af withVisible(boolean var1) {
+      return new af(this.id, this.name, this.x, this.y, this.z, this.dimension, this.color, var1);
    }
 
-   private static final class d extends ReloadableTexture {
-      final int u;
-      final int X;
-      final int T;
+   public af edited(String var1, pf.w var2, int var3) {
+      return new af(this.id, var1, var2.x(), var2.y(), var2.z(), this.dimension, var3, this.visible);
+   }
 
-      d(int var1) {
-         super(af.n);
-         this.u = var1;
-         this.X = af.w * var1;
-         this.T = af.O * var1;
-      }
+   public pf.w position() {
+      return new pf.w(this.x, this.y, this.z);
+   }
 
-      public TextureContents loadContents(ResourceManager var1) {
-         NativeImage var2 = new NativeImage(this.X, this.T * 3, false);
+   public static String cleanName(String var0) {
+      boolean var1 = ge.T;
+      String var10000 = var0;
+      if (!var1) {
+         if (var0 != null) {
+            StringBuilder var2 = new StringBuilder();
+            var0.codePoints().filter(var0x -> {
+               boolean var1x = ge.T;
+               int var10000x = var0x;
+               if (!var1x) {
+                  if (Character.isISOControl(var0x)) {
+                     return false;
+                  }
 
-         try {
-            for (int var3 = 0; var3 < this.T; var3++) {
-               for (int var4 = 0; var4 < this.X; var4++) {
-                  double var5 = af.p + (var4 + 0.5) / this.u;
-                  double var7 = -117.0 + (var3 + 0.5) / this.u;
-                  double var9 = af.T(var5, var7);
-                  double var11 = this.d(var9);
-                  double var13 = this.d(var9) - this.d(var9 - 1.1);
-                  double var15 = Math.min(var11, this.d(Math.hypot(var5, var7) - 112.5));
-                  var2.setPixel(var4, var3, (int)Math.round(var11 * 255.0) << 24 | 16777215);
-                  var2.setPixel(var4, var3 + this.T, (int)Math.round(Math.max(0.0, var13) * 255.0) << 24 | 16777215);
-                  var2.setPixel(var4, var3 + this.T * 2, (int)Math.round(var15 * 255.0) << 24 | 16777215);
+                  var10000x = var0x;
                }
-            }
 
-            return new TextureContents(var2, new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0.0F));
-         } catch (RuntimeException var17) {
-            var2.close();
-            throw var17;
+               return (boolean)(var1x ? (var10000x != 0) : var10000x != 167);
+            }).forEach(var1x -> {
+               boolean var2x = ge.T;
+               if (!var2x && var2.length() + Character.charCount(var1x) <= 32) {
+                  var2.appendCodePoint(var1x);
+               }
+            });
+            return var2.toString().strip();
          }
+
+         var10000 = "";
       }
 
-      private double d(double var1) {
-         return Math.clamp(var1 * this.u + 0.5, 0.0, 1.0);
-      }
+      return var10000;
    }
+
+   public static String dimensionLabel(String var0) {
+      boolean var1;
+      int var10000;
+      String var2 = var0;
+      var1 = ge.T;
+      byte var3 = -1;
+      var10000 = var2.hashCode();
+      label48:
+      if (!var1) {
+         switch (var10000) {
+            case 1104210353:
+               var10000 = (com.larpclient.DecompiledValues.integer(var2.equals("minecraft:overworld")));
+               if (var1) {
+                  break label48;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 0;
+               if (!var1) {
+                  break;
+               }
+            case -1526768685:
+               var10000 = (com.larpclient.DecompiledValues.integer(var2.equals("minecraft:the_nether")));
+               if (var1) {
+                  break label48;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 1;
+               if (!var1) {
+                  break;
+               }
+            case 1731133248:
+               var10000 = (com.larpclient.DecompiledValues.integer(var2.equals("minecraft:the_end")));
+               if (var1) {
+                  break label48;
+               }
+
+               if (var10000 != 0) {
+                  var3 = 2;
+               }
+         }
+
+         var10000 = var3;
+      }
+      return switch (var10000) {
+         case 0 -> "Overworld";
+         case 1 -> "Nether";
+         case 2 -> "The End";
+         default -> {
+            String var4 = var0.substring(var0.indexOf(58) + 1).replace('_', ' ');
+            yield var4;
+            if (!var1) {
+               yield var4.isEmpty() ? var0 : var4.substring(0, 1).toUpperCase(Locale.ROOT) + var4.substring(1);
+            }
+         }
+      };
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

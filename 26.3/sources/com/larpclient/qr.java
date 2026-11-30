@@ -1,13 +1,29 @@
 package com.larpclient;
 
-public interface qr {
-   int Z = 0;
-   int n = 1;
-   int a = 2;
+public final class qr {
+   private double B = Double.NaN;
+   private double A;
+   private double a;
 
-   int larp$headless();
+   public double o(double var1, double var3) {
+      int var5 = gw.v;
+      qr var10000 = this;
+      if (var5 == 0) {
+         if (Double.isFinite(this.B)) {
+            this.a = this.a + Math.max(0.0, var1 - this.B) * this.A * Math.PI * 2.0;
+         }
 
-   a1 larp$korblox();
+         this.B = var1;
+         this.A = var3;
+         var10000 = this;
+      }
 
-   void larp$roblox(int var1, a1 var2);
+      return var10000.a;
+   }
+
+   public void W() {
+      this.B = Double.NaN;
+      this.a = 0.0;
+      this.A = 0.0;
+   }
 }

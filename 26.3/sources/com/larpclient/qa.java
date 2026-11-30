@@ -1,85 +1,167 @@
 package com.larpclient;
 
-public record qa(int width, int height, int rowHeight, int menuWidth, int menuY, int logoSize, int wordmarkWidth) {
-   public static final int WORDMARK_WIDTH = 57;
-   public static final int PLAY_ROWS = 3;
-   public static final int ACTIONS = 6;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.Set;
 
-   public static qa calculate(int var0, int var1) {
-      return calculate(var0, var1, 57);
+public final class qa {
+   private static  Set<String> A;
+   private static  String[] a;
+   private static  String[] b;
+
+   public static void U(JsonObject var0) {
+      com.google.gson.JsonObject var14 = null;
+      com.google.gson.JsonObject var17 = null;
+      int var10000 = kz.z;
+      JsonElement var4 = var0.get("WorldLyrics");
+      int var1 = var10000;
+      JsonElement var12 = var4;
+      if (var1 == 0) {
+         if (!(var4 instanceof JsonObject)) {
+            return;
+         }
+
+         var12 = var4;
+      }
+
+      JsonObject var2 = (JsonObject)var12;
+      JsonObject var13 = var2;
+      if (var1 == 0) {
+         var4 = var2.get("settings");
+         if (!(var4 instanceof JsonObject)) {
+            return;
+         }
+
+         var13 = (JsonObject)var4;
+      }
+
+      JsonObject var3 = var13;
+      if (var1 == 0) {
+         label97: {
+            String var10001;
+            label98: {
+               label99: {
+                  l(var3, "Count", "Density");
+                  l(var3, "Base Scale", "Size");
+                  l(var3, "Primary Color", "Color");
+                  var14 = var3;
+                  var10001 = "Style";
+                  if (var1 == 0) {
+                     if (var3.has(var10001)) {
+                        break label97;
+                     }
+
+                     var14 = var3;
+                     var10001 = "Animation";
+                     if (var1 != 0) {
+                        break label99;
+                     }
+                  }
+
+                  if (!var14.has(var10001)) {
+                     break label97;
+                  }
+
+                  var14 = var3;
+                  var10001 = "Animation";
+                  if (var1 != 0) {
+                     break label98;
+                  }
+               }
+
+               if (!var14.get(var10001).isJsonPrimitive()) {
+                  break label97;
+               }
+
+               var14 = var3;
+               var10001 = "Animation";
+            }
+
+            String var10002;
+            label65: {
+               String var10 = var14.get(var10001).getAsString();
+               var10001 = "Style";
+               var10002 = var10;
+               if (var1 == 0) {
+                  if (var10.equals("DREAMY")) {
+                     var10002 = "Dreamy";
+                     break label65;
+                  }
+
+                  var10002 = var10;
+               }
+
+               if (var1 == 0) {
+                  var10002 = var10002.equals("FLOATING") ? "Floating" : "Calm";
+               }
+            }
+
+            var3.addProperty(var10001, var10002);
+         }
+
+         for (String var5 : A) {
+            var10000 = (int)var3;
+            if (var1 == 0) {
+               if (!var3.has(var5)) {
+                  continue;
+               }
+
+               var10000 = (int)var2.get("legacySettings");
+            }
+
+            label55: {
+               Object var8 = var10000;
+               Object var16 = var8;
+               if (var1 == 0) {
+                  if (!(var8 instanceof JsonObject)) {
+                     var17 = new JsonObject();
+                     break label55;
+                  }
+
+                  var16 = var8;
+               }
+
+               JsonObject var7 = (JsonObject)var16;
+               var17 = var7;
+            }
+
+            JsonObject var6 = var17;
+            var6.add(var5, var3.remove(var5));
+            var2.add("legacySettings", var6);
+            if (var1 != 0) {
+               break;
+            }
+         }
+      }
    }
 
-   public static qa calculate(int var0, int var1, int var2) {
-      int var3 = utilityHeight(var1);
-      int var4 = var1 < 220 ? 16 : (var1 < 300 ? 22 : (var1 < 360 ? 30 : 38));
-      int var5 = utilityHeight(var1);
-      int var6 = gap(var1);
-      int var7 = groupGap(var1);
-      int var8 = var4 + brandGap(var1);
-      int var9 = var8 + var3 * 3 + var6 * 2 + var7 + var5 * 2 + var6 + quitGap(var1) + quitHeight(var1);
-      int var10 = Math.max(34, (var1 - var9) / 2 - 4);
-      return new qa(var0, var1, var3, Math.min(208, var0 - 40), var10 + var8, var4, Math.max(1, var2));
+   private static void l(JsonObject var0, String var1, String var2) {
+      int var3 = kz.z;
+      JsonObject var10000 = var0;
+      if (var3 == 0) {
+         if (var0.has(var2)) {
+            return;
+         }
+
+         var10000 = var0;
+      }
+
+      if (var3 == 0) {
+         if (!var10000.has(var1)) {
+            return;
+         }
+
+         var10000 = var0;
+      }
+
+      var10000.add(var2, var0.get(var1).deepCopy());
    }
 
-   private static int gap(int var0) {
-      return var0 < 220 ? 2 : 4;
+   private qa() {
    }
 
-   private static int groupGap(int var0) {
-      return var0 < 220 ? 5 : (var0 < 300 ? 8 : 12);
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   private static int utilityHeight(int var0) {
-      return var0 < 220 ? 18 : (var0 < 240 ? 20 : (var0 < 300 ? 22 : 28));
-   }
-
-   private static int quitGap(int var0) {
-      return var0 < 220 ? 4 : (var0 < 300 ? 8 : 12);
-   }
-
-   private static int quitHeight(int var0) {
-      return var0 < 220 ? 14 : 18;
-   }
-
-   private static int brandGap(int var0) {
-      return var0 < 220 ? 8 : (var0 < 300 ? 12 : 24);
-   }
-
-   public float brandScale() {
-      return this.height < 220 ? 1.0F : (this.height < 300 ? 1.25F : 1.75F);
-   }
-
-   public int lockupGap() {
-      return Math.round(this.logoSize * 0.26F);
-   }
-
-   public _c.f navigation(int var1) {
-      int var2 = (this.width - this.menuWidth) / 2;
-      int var3 = this.menuY + this.rowHeight * 3 + gap(this.height) * 2 + groupGap(this.height);
-
-      return switch (var1) {
-         case 0, 1, 2 -> new _c.f(var2, this.menuY + var1 * (this.rowHeight + gap(this.height)), this.menuWidth, this.rowHeight);
-         case 3, 4 -> new _c.f(var2, var3 + (var1 - 3) * (utilityHeight(this.height) + gap(this.height)), this.menuWidth, utilityHeight(this.height));
-         case 5 -> new _c.f(this.width / 2 - 50, var3 + utilityHeight(this.height) * 2 + gap(this.height) + quitGap(this.height), 100, quitHeight(this.height));
-         default -> throw new IllegalArgumentException("Unknown root menu action");
-      };
-   }
-
-   public _c.f logo() {
-      int var1 = (int)Math.ceil(this.wordmarkWidth * this.brandScale());
-      return new _c.f(
-         (this.width - this.logoSize - this.lockupGap() - var1) / 2, this.menuY - brandGap(this.height) - this.logoSize, this.logoSize, this.logoSize
-      );
-   }
-
-   public _c.f title() {
-      _c.f var1 = this.logo();
-      int var2 = (int)Math.ceil(this.wordmarkWidth * this.brandScale());
-      int var3 = (int)Math.ceil(9.0F * this.brandScale());
-      return new _c.f(var1.x() + this.logoSize + this.lockupGap(), var1.y() + (this.logoSize - var3) / 2, var2, var3);
-   }
-
-   public _c.f account() {
-      return new _c.f(12, 10, Math.min(140, (this.width - 32) / 2), 22);
-   }
+   private static String a(int var0, int var1) { return ""; }
 }

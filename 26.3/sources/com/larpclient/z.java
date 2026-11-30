@@ -1,388 +1,527 @@
 package com.larpclient;
 
-import java.awt.BasicStroke;
-import java.awt.Font;
-import java.awt.FontFormatException;
-import java.awt.Shape;
-import java.awt.font.FontRenderContext;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
-import java.awt.geom.PathIterator;
-import java.awt.geom.Rectangle2D;
-import java.awt.geom.Path2D.Double;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
-public final class z {
-   public static final String A = "Draw Your Own";
-   public static final List<String> G = List.of("Star of David", "67", "Draw Your Own", "Cross", "Dot", "Heart", "Star", "Crown");
-   private static final List<String> f = List.of("Star of David", "Cross");
-   private static final double h = 7.0;
-   public static final double l = 0.65;
-   public static final double X = 1.0;
-   public static final double R = 0.5;
-   public static final double Y = 8.0;
-   private static final int p = 8;
-   static final String P = "/assets/larp-client/font/semibold.ttf";
-   private static Shape O;
-   private final z.q E;
-   private final double k;
-   private final double U;
-   private final double j;
-   private final boolean W;
-   private final Area o;
+public final class z implements a4 {
+   private static  String K;
+   static final char k = '\u001f';
+   private static  List<String> w;
+   private static final long r = 3000000000L;
+   private final mt S;
+   private volatile Process e;
+   private boolean R;
+   private boolean x;
+   private boolean p;
+   private boolean Q;
+   private boolean q;
+   private long s;
+   private IOException t;
+   private static  String[] a;
+   private static  String[] b;
 
-   public z(z.q var1) {
-      this.E = var1;
-      double var2 = var1.scale;
-      long var4 = Math.max(1L, Math.round(var1.thickness * var2));
-      this.k = var2 >= 1.0 ? var4 / var2 : var1.thickness;
-      this.U = var1.outline ? Math.min(1.0, Math.max(1L, Math.round(0.65 * var2)) / var2) : 0.0;
-      double var6 = var1.size / 7.0;
-      long var8 = (long)Math.floor(var6 * var2 + 1.0E-9);
-      this.j = var2 >= 1.0 && var8 >= 1L ? var8 / var2 : var6;
-      this.W = (boolean)((!a(var1.style) || var4 % 2L != 1L) && (!"Draw Your Own".equals(var1.style) || !(var2 >= 1.0) || var8 % 2L != 1L) ? 0 : 1);
-      this.o = this.l();
+   public z() {
+      this(mt.W());
    }
 
-   public static boolean a(String var0) {
-      return f.contains(var0);
+   public z(mt var1) {
+      this.S = var1;
    }
 
-   public static double X(double var0) {
-      return Math.clamp(Math.round(var0 * 8.0) / 8.0, 0.5, 8.0);
-   }
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   @Override
+   public my read() throws IOException, InterruptedException {
+      int var1 = m0.u;
+      z var10000 = this;
+      if (var1 == 0) {
+         if (this.B()) {
+            return null;
+         }
 
-   public static int N(int var0, int var1, boolean var2) {
-      return (int)Math.ceil(Math.max(var0 + var1 / 2.0, var0 / 2.0 + var1) + (var2 ? 1.0 : 0.0) + 1.0);
-   }
-
-   public static int U(String var0, int var1, int var2, boolean var3) {
-      return !"Draw Your Own".equals(var0) ? N(var1, var2, var3) : (int)Math.ceil(7.5 * var1 / 7.0 * Math.sqrt(2.0) + (var3 ? 1.0 : 0.0) + 1.0);
-   }
-
-   public boolean T(double var1, double var3) {
-      return this.o.contains(var1, var3);
-   }
-
-   private double a(double var1) {
-      if (this.E.scale < 1.0) {
-         return var1;
+         var10000 = this;
       }
 
-      double var3 = this.W ? 0.5 : 0.0;
-      return (Math.round(var1 * this.E.scale - var3) + var3) / this.E.scale;
-   }
-
-   private Area l() {
-      double var1 = this.E.size;
-
-      return switch (this.E.style) {
-         case "Star of David" -> {
-            double var16 = Math.max(var1 - this.k, var1 / 2.0) / 2.0;
-            double var17 = Math.floor(var16 * this.E.scale) / this.E.scale;
-            double var18 = !(this.E.scale < 1.0) && !(var17 <= 0.0) ? var17 : var16;
-            double var19 = 2.0 * var18;
-            double var13 = var19 * Math.sqrt(3.0) / 2.0;
-            Double var15 = new Double();
-            var15.moveTo(0.0, -var19);
-            var15.lineTo(var13, var18);
-            var15.lineTo(-var13, var18);
-            var15.closePath();
-            var15.moveTo(0.0, var19);
-            var15.lineTo(-var13, -var18);
-            var15.lineTo(var13, -var18);
-            var15.closePath();
-            yield new Area(new BasicStroke((float)this.k, 0, 0, 10.0F).createStrokedShape(var15));
-         }
-         case "67" -> l(x(), var1);
-         case "Draw Your Own" -> this.U();
-         case "Cross" -> {
-            double var5 = this.a(Math.max(1.0, var1 * 0.3));
-            double var7 = this.k / 2.0;
-            double var9 = this.a(var1);
-            Area var11 = new Area(new java.awt.geom.Rectangle2D.Double(-var9, -var7, var9 - var5, this.k));
-            var11.add(new Area(new java.awt.geom.Rectangle2D.Double(var5, -var7, var9 - var5, this.k)));
-            var11.add(new Area(new java.awt.geom.Rectangle2D.Double(-var7, var5, this.k, var9 - var5)));
-            var11.add(new Area(new java.awt.geom.Rectangle2D.Double(-var7, -var9, this.k, var9 - var5)));
-            yield var11;
-         }
-         case "Dot" -> S(Math.max(1.0, var1 / 3.0));
-         case "Heart" -> l(v(), var1);
-         case "Star" -> l(X(), var1);
-         case "Crown" -> l(S(), var1);
-         default -> throw new IllegalStateException(this.E.style);
-      };
-   }
-
-   private Area U() {
-      Area var1 = new Area();
-      double var2 = -15.0 * this.j / 2.0;
-
-      for (int var4 = 0; var4 < 15; var4++) {
-         for (int var5 = 0; var5 < 15; var5++) {
-            if (this.E.drawing.k(var5, var4)) {
-               int var6 = var5;
-
-               while (var6 + 1 < 15 && this.E.drawing.k(var6 + 1, var4)) {
-                  var6++;
+      if (var1 == 0) {
+         if (!var10000.S.z("Spotify")) {
+            var10000 = this;
+            if (var1 == 0) {
+               if (this.p) {
+                  throw new IOException("On macOS, lyrics read the Spotify app; set Player to Spotify or Any Player");
                }
 
-               var1.add(new Area(new java.awt.geom.Rectangle2D.Double(var2 + var5 * this.j, var2 + var4 * this.j, (var6 - var5 + 1) * this.j, this.j)));
-               var5 = var6;
+               gw.C("WorldLyrics", "macOS lyrics read the Spotify desktop app only; {} is not readable", this.S.Z());
+               var10000 = this;
             }
+
+            var10000.p = true;
+            throw new IOException("On macOS, lyrics read the Spotify app; set Player to Spotify or Any Player");
          }
+
+         var10000 = this;
       }
 
-      return var1;
-   }
-
-   private static Area S(double var0) {
-      return new Area(new java.awt.geom.Ellipse2D.Double(-var0, -var0, 2.0 * var0, 2.0 * var0));
-   }
-
-   private static Double n(double... var0) {
-      Double var1 = new Double();
-      var1.moveTo(var0[0], var0[1]);
-
-      for (byte var2 = 2; var2 < var0.length; var2 += 2) {
-         var1.lineTo(var0[var2], var0[var2 + 1]);
-      }
-
-      var1.closePath();
-      return var1;
-   }
-
-   private static Area l(Shape var0, double var1) {
-      Rectangle2D var3 = var0.getBounds2D();
-      Area var4 = new Area(var0).createTransformedArea(AffineTransform.getTranslateInstance(-var3.getCenterX(), -var3.getCenterY()));
-      double var5 = 0.0;
-      double[] var7 = new double[6];
-
-      for (PathIterator var8 = var4.getPathIterator(null, 0.001); !var8.isDone(); var8.next()) {
-         if (var8.currentSegment(var7) != 4) {
-            var5 = Math.max(var5, Math.hypot(var7[0], var7[1]));
-         }
-      }
-
-      return var4.createTransformedArea(AffineTransform.getScaleInstance(var1 / var5, var1 / var5));
-   }
-
-   private static Shape v() {
-      Double var0 = new Double();
-
-      for (int var1 = 0; var1 < 160; var1++) {
-         double var2 = var1 * 2 * Math.PI / 160.0;
-         double var4 = Math.sin(var2);
-         double var6 = 16.0 * var4 * var4 * var4;
-         double var8 = -(13.0 * Math.cos(var2) - 5.0 * Math.cos(2.0 * var2) - 2.0 * Math.cos(3.0 * var2) - Math.cos(4.0 * var2));
+      label105: {
+         var10000.p = false;
          if (var1 == 0) {
-            var0.moveTo(var6, var8);
-         } else {
-            var0.lineTo(var6, var8);
+            if (System.nanoTime() - this.s < 0L) {
+               var10000 = this;
+               if (var1 == 0) {
+                  if (this.t == null) {
+                     return null;
+                  }
+
+                  var10000 = this;
+               }
+
+               throw var10000.t;
+            }
+
+            var10000 = this;
+            if (var1 != 0) {
+               break label105;
+            }
+
+            this.t = null;
+         }
+
+         if (!p()) {
+            var10000 = this;
+            if (var1 == 0) {
+               if (this.Q) {
+                  throw new IOException("Spotify desktop app not found in Applications");
+               }
+
+               gw.C("WorldLyrics", "Spotify.app not found in /Applications or ~/Applications");
+               var10000 = this;
+            }
+
+            var10000.Q = true;
+            throw new IOException("Spotify desktop app not found in Applications");
+         }
+
+         this.Q = false;
+
+         try {
+            var10000 = this;
+         } catch (z.q var5) {
+            this.t = var5;
+            this.s = System.nanoTime() + 3000000000L;
+            throw var5;
          }
       }
 
-      var0.closePath();
-      return var0;
-   }
-
-   private static Shape X() {
-      double[] var0 = new double[20];
-
-      for (int var1 = 0; var1 < 10; var1++) {
-         double var2 = (-Math.PI / 2) + var1 * Math.PI / 5.0;
-         double var4 = var1 % 2 == 0 ? 1.0 : 0.46;
-         var0[var1 * 2] = Math.cos(var2) * var4;
-         var0[var1 * 2 + 1] = Math.sin(var2) * var4;
+      String var2;
+      try {
+         var2 = var10000.C();
+      } catch (z.q var4) {
+         this.t = var4;
+         this.s = System.nanoTime() + 3000000000L;
+         throw var4;
       }
 
-      return n(var0);
-   }
-
-   private static Shape S() {
-      Area var0 = new Area(n(-0.9, 0.45, -0.9, -0.4, -0.45, 0.05, 0.0, -0.62, 0.45, 0.05, 0.9, -0.4, 0.9, 0.45));
-      var0.add(new Area(new java.awt.geom.Rectangle2D.Double(-0.9, 0.55, 1.8, 0.32)));
-
-      for (double[] var4 : new double[][]{{-0.9, -0.5}, {0.0, -0.72}, {0.9, -0.5}}) {
-         var0.add(new Area(new java.awt.geom.Ellipse2D.Double(var4[0] - 0.14, var4[1] - 0.14, 0.28, 0.28)));
-      }
-
-      return var0;
-   }
-
-   static synchronized Shape x() {
-      if (O != null) {
-         return O;
-      }
-
-      try (InputStream var0 = z.class.getResourceAsStream("/assets/larp-client/font/semibold.ttf")) {
-         if (var0 == null) {
-            throw new IllegalStateException("Missing /assets/larp-client/font/semibold.ttf");
+      String var8 = var2;
+      if (var1 == 0) {
+         if (var2 == null) {
+            return null;
          }
 
-         Font var1 = Font.createFont(0, var0).deriveFont(100.0F);
-         return O = var1.createGlyphVector(new FontRenderContext(null, true, true), "67").getOutline();
-      } catch (IOException | FontFormatException var5) {
-         throw new IllegalStateException("Could not read the 67 font", var5);
-      }
-   }
-
-   public z.l I() {
-      double var1 = this.E.scale;
-      double var3 = ("Draw Your Own".equals(this.E.style) ? 15.0 * this.j / 2.0 : Math.max(this.E.size + this.k / 2.0, this.E.size / 2.0 + this.k)) + this.U;
-      int var5 = (int)Math.ceil(var3 * var1) + 2;
-      int var6 = 2 * var5 + (this.W ? 1 : 0);
-      int var7 = var6;
-      float[] var8 = this.N(this.o, var6, var7);
-      float[] var9 = var8;
-      if (this.U > 0.0) {
-         Area var10 = new Area(this.o);
-         var10.add(new Area(new BasicStroke((float)(2.0 * this.U), 1, 1).createStrokedShape(this.o)));
-         var9 = this.N(var10, var6, var7);
+         var8 = var2;
       }
 
-      int[] var14 = new int[var6 * var7 * 2];
+      my var3;
+      label107: {
+         var3 = p(var8, System.nanoTime());
+         boolean var9 = var2.isBlank();
+         if (var1 == 0) {
+            if (var9) {
+               this.s = System.nanoTime() + 3000000000L;
+            }
 
-      for (int var11 = 0; var11 < var6 * var7; var11++) {
-         int var12 = U(var8[var11]);
-         int var13 = Math.max(var12, U(var9[var11]));
-         var14[var11] = var12 << 24 | 16777215;
-         var14[var6 * var7 + var11] = var13 - var12 << 24 | 16777215;
-      }
+            var10000 = this;
+            if (var1 != 0) {
+               break label107;
+            }
 
-      return new z.l(var6, var7, var1, var14);
-   }
-
-   private static int U(float var0) {
-      return Math.round(Math.clamp(var0, 0.0F, 1.0F) * 255.0F);
-   }
-
-   private float[] N(Area var1, int var2, int var3) {
-      AffineTransform var4 = new AffineTransform();
-      var4.translate(var2 / 2.0, var3 / 2.0);
-      var4.scale(this.E.scale, this.E.scale);
-      PathIterator var5 = var1.getPathIterator(var4, 0.02);
-      int var6 = var5.getWindingRule() == 0 ? 1 : 0;
-      ArrayList var7 = new ArrayList();
-      double[] var8 = new double[6];
-      double var9 = 0.0;
-      double var11 = 0.0;
-      double var13 = 0.0;
-      double var15 = 0.0;
-
-      while (!var5.isDone()) {
-         switch (var5.currentSegment(var8)) {
-            case 0:
-               var9 = var13 = var8[0];
-               var11 = var15 = var8[1];
-               break;
-            case 1:
-               B(var7, var13, var15, var8[0], var8[1]);
-               var13 = var8[0];
-               var15 = var8[1];
-               break;
-            case 2:
-            case 3:
-            default:
-               throw new IllegalStateException("Unflattened crosshair segment");
-            case 4:
-               B(var7, var13, var15, var9, var11);
-               var13 = var9;
-               var15 = var11;
+            var9 = this.x;
          }
 
-         var5.next();
+         if (!var9) {
+            gw.C("WorldLyrics", "macOS Spotify reader ready through AppleScript");
+            this.x = true;
+         }
+
+         var10000 = this;
       }
 
-      float[] var17 = new float[var2 * var3];
-      double[] var18 = new double[var7.size()];
-      int[] var19 = new int[var7.size()];
-      Integer[] var20 = new Integer[var7.size()];
+      var10000.q = false;
+      return var3;
+   }
 
-      for (int var21 = 0; var21 < var3 * 8; var21++) {
-         double var22 = (var21 + 0.5) / 8.0;
-         int var24 = 0;
+   private static boolean p() {
+      int var10000 = m0.u;
+      String var1 = System.getProperty("user.home", "");
+      int var0 = var10000;
+      boolean var2 = Files.isDirectory(Path.of("/Applications/Spotify.app"));
+      if (var0 == 0) {
+         if (!var2) {
+            String var3 = var1;
+            if (var0 == 0) {
+               if (var1.isEmpty()) {
+                  return false;
+               }
 
-         for (double[] var26 : var7) {
-            if (!(var22 < var26[1]) && !(var22 >= var26[3])) {
-               var18[var24] = var26[0] + (var22 - var26[1]) / (var26[3] - var26[1]) * (var26[2] - var26[0]);
-               var19[var24] = (int)var26[4];
-               var20[var24] = var24++;
+               var3 = var1;
+            }
+
+            var2 = Files.isDirectory(Path.of(var3, "Applications", "Spotify.app"));
+            if (var0 != 0) {
+               return var2;
+            }
+
+            if (!var2) {
+               return false;
             }
          }
 
-         if (var24 >= 2) {
-            Arrays.sort(var20, 0, var24, (var1x, var2x) -> java.lang.Double.compare(var18[var1x], var18[var2x]));
-            int var29 = 0;
-            int var30 = var21 / 8 * var2;
+         var2 = true;
+      }
 
-            for (int var27 = 0; var27 < var24 - 1; var27++) {
-               var29 += var19[var20[var27]];
-               int var28 = var6 != 0 ? ((var29 & 1) != 0 ? 1 : 0) : (var29 != 0 ? 1 : 0);
-               if (var28 != 0) {
-                  Y(var17, var30, var2, var18[var20[var27]], var18[var20[var27 + 1]]);
+      return var2;
+   }
+
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // $VF: Could not create synchronized statement, marking monitor enters and exits
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   private String C() throws IOException, InterruptedException {
+      java.lang.String var32 = null;
+      com.larpclient.z var33 = null;
+      z var3 = this;
+      synchronized (this){} // $VF: monitorenter 
+      int var1 = m0.u;
+      boolean var18 = false /* VF: Semaphore variable */;
+
+      Process var2;
+      try {
+         var18 = true;
+         if (this.R) {
+            // $VF: monitorexit
+            return null;
+         }
+
+         ArrayList var4 = new ArrayList();
+         var4.add("/usr/bin/osascript");
+
+         for (String var6 : w) {
+            var4.add("-e");
+            var4.add(var6);
+            if (var1 != 0) {
+               break;
+            }
+         }
+
+         ProcessBuilder var25 = new ProcessBuilder(var4);
+         var25.environment().put("LANG", "en_US.UTF-8");
+         var25.environment().put("LC_ALL", "en_US.UTF-8");
+
+         try {
+            var2 = var25.start();
+         } catch (IOException var19) {
+            throw new IOException("Cannot run osascript for Spotify lyrics", var19);
+         }
+
+         this.e = var2;
+         // $VF: monitorexit
+         var18 = false;
+      } finally {
+         if (var18) {
+            // $VF: monitorexit
+         }
+      }
+
+      try {
+         var2.getOutputStream().close();
+         CompletableFuture var23 = CompletableFuture.supplyAsync(() -> X(var2.getInputStream()));
+         CompletableFuture var24 = CompletableFuture.supplyAsync(() -> X(var2.getErrorStream()));
+         Object var10000 = var2;
+         if (var1 == 0) {
+            if (!var2.waitFor(3L, TimeUnit.SECONDS)) {
+               throw new IOException("Spotify AppleScript query timed out");
+            }
+
+            var10000 = var23.get(1L, TimeUnit.SECONDS);
+         }
+
+         byte[] var26 = (byte[])var10000;
+         byte[] var27 = (byte[])var24.get(1L, TimeUnit.SECONDS);
+         int var30 = var26.length;
+         if (var1 == 0) {
+            if (var30 > 16384) {
+               throw new IOException("Spotify metadata is too large");
+            }
+
+            var30 = var2.exitValue();
+         }
+
+         if (var30 == 0) {
+            return new String(var26, StandardCharsets.UTF_8).strip();
+         }
+
+         String var7;
+         label245: {
+            label238: {
+               var7 = new String(var27, StandardCharsets.UTF_8).strip();
+               boolean var31 = var7.contains("-1743");
+               if (var1 == 0) {
+                  if (!var31) {
+                     var32 = var7;
+                     if (var1 != 0) {
+                        break label245;
+                     }
+
+                     if (!var7.contains("-1744")) {
+                        var32 = var7;
+                        break label245;
+                     }
+                  }
+
+                  var33 = this;
+                  if (var1 != 0) {
+                     break label238;
+                  }
+
+                  var31 = this.q;
+               }
+
+               if (var31) {
+                  throw new z.q();
+               }
+
+               gw.b("WorldLyrics", "macOS refused Apple events to Spotify ({}); allow your launcher under System Settings > Privacy & Security > Automation > Spotify, then re-enable the lyrics module", var7);
+               var33 = this;
+            }
+
+            var33.q = true;
+            throw new z.q();
+         }
+
+         if (var1 == 0) {
+            if (var32.contains("-600")) {
+               return "";
+            }
+
+            var32 = "WorldLyrics";
+         }
+
+         gw.f(var32, "Spotify AppleScript query failed: " + var7, null);
+         throw new IOException("Spotify AppleScript query failed; retrying");
+      } catch (ExecutionException | TimeoutException var20) {
+         throw new IOException("Spotify AppleScript query failed", var20);
+      } finally {
+         var2.destroyForcibly();
+         this.e = null;
+      }
+   }
+
+   private static byte[] X(InputStream var0) {
+      int var1 = m0.u;
+
+      try {
+         InputStream var2 = var0;
+
+         byte[] var3;
+         try {
+            var3 = var0.readNBytes(16385);
+         } catch (Throwable var6) {
+            if (var1 == 0 && var2 != null) {
+               try {
+                  var2.close();
+               } catch (Throwable var5) {
+                  var6.addSuppressed(var5);
                }
             }
+
+            throw var6;
          }
-      }
 
-      return var17;
-   }
-
-   private static void B(List<double[]> var0, double var1, double var3, double var5, double var7) {
-      if (var3 != var7) {
-         var0.add(var3 < var7 ? new double[]{var1, var3, var5, var7, 1.0} : new double[]{var5, var7, var1, var3, -1.0});
-      }
-   }
-
-   private static void Y(float[] var0, int var1, int var2, double var3, double var5) {
-      var3 = Math.max(0.0, var3);
-      var5 = Math.min(var2, var5);
-      if (!(var5 <= var3)) {
-         float var7 = 0.125F;
-         int var8 = (int)var3;
-         int var9 = Math.min(var2 - 1, (int)Math.ceil(var5) - 1);
-
-         for (int var10 = var8; var10 <= var9; var10++) {
-            var0[var1 + var10] = var0[var1 + var10] + (float)(Math.min(var5, var10 + 1) - Math.max(var3, var10)) * var7;
-         }
-      }
-   }
-
-   public record l(int width, int height, double scale, int[] pixels) {
-   }
-
-   public record q(String style, int size, int thickness, boolean outline, double scale, qj drawing) {
-      public q(String style, int size, int thickness, boolean outline, double scale, qj drawing) {
-         if (z.G.contains(style)
-            && size >= 2
-            && size <= 24
-            && thickness >= 1
-            && thickness <= 5
-            && scale >= 0.5
-            && scale <= 8.0
-            && (!"Draw Your Own".equals(style) || drawing != null)) {
-            if (!"Draw Your Own".equals(style)) {
-               drawing = null;
+         InputStream var10000 = var2;
+         if (var1 == 0) {
+            if (var2 == null) {
+               return var3;
             }
 
-            this.style = style;
-            this.size = size;
-            this.thickness = thickness;
-            this.outline = outline;
-            this.scale = scale;
-            this.drawing = drawing;
-         } else {
-            throw new IllegalArgumentException("Invalid crosshair geometry");
+            var10000 = var2;
+         }
+
+         var10000.close();
+         return var3;
+      } catch (IOException var7) {
+         return new byte[0];
+      }
+   }
+
+   static my p(String var0, long var1) throws IOException {
+      double var17 = 0;
+      int var3 = m0.u;
+      String var10000 = var0;
+      if (var3 == 0) {
+         if (var0.isBlank()) {
+            return null;
+         }
+
+         var10000 = var0;
+      }
+
+      String[] var4 = var10000.split(String.valueOf('\u001f'), -1);
+      String[] var15 = var4;
+      if (var3 == 0) {
+         if (var4.length != 7) {
+            throw new IOException("Spotify returned invalid media metadata");
+         }
+
+         var15 = var4;
+      }
+
+      String var5 = var15[0].strip();
+      String var6 = var4[2].strip();
+      String var7 = var4[3].strip();
+      var10000 = var6;
+      if (var3 == 0) {
+         if (var6.isBlank()) {
+            return null;
+         }
+
+         var10000 = var7;
+      }
+
+      if (var3 == 0) {
+         if (var10000.isBlank()) {
+            return null;
+         }
+
+         var10000 = "stopped";
+      }
+
+      if (!var10000.equals(var5)) {
+         double var8;
+         double var10;
+         try {
+            var8 = Math.max(0.0, Long.parseLong(var4[5].strip()) / 1000.0);
+            var10 = Math.max(0.0, Long.parseLong(var4[6].strip()) / 1000.0);
+         } catch (NumberFormatException var14) {
+            throw new IOException("Spotify returned an invalid timeline", var14);
+         }
+
+         label67: {
+            label88: {
+               double var10001;
+               label89: {
+                  var17 = var8;
+                  if (var3 == 0) {
+                     if (var8 > 0.0) {
+                        var17 = var10;
+                        var10001 = var8 * 10.0;
+                        if (var3 != 0) {
+                           break label89;
+                        }
+
+                        if (var10 > var10001) {
+                           var17 = var10;
+                           var10001 = 1000.0;
+                           if (var3 != 0) {
+                              break label89;
+                           }
+
+                           if (var10 / 1000.0 <= var8 + 1.0) {
+                              var10 /= 1000.0;
+                           }
+                        }
+                     }
+
+                     var17 = var8;
+                  }
+
+                  if (var3 != 0) {
+                     break label88;
+                  }
+
+                  var10001 = 0.0;
+               }
+
+               if (!(var17 > var10001)) {
+                  break label67;
+               }
+
+               var17 = Math.min(var8, var10);
+            }
+
+            var10 = var17;
+         }
+
+         try {
+            return new my(var4[1].strip(), var6, var7, var4[4].strip(), var8, var10, "playing".equals(var5), var1);
+         } catch (IllegalArgumentException var13) {
+            throw new IOException("Spotify returned invalid media metadata", var13);
+         }
+      } else {
+         return null;
+      }
+   }
+
+   private synchronized boolean B() {
+      return this.R;
+   }
+
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // $VF: Could not create synchronized statement, marking monitor enters and exits
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   @Override
+   public void close() {
+      z var3 = this;
+      synchronized (this){} // $VF: monitorenter 
+      int var1 = m0.u;
+      boolean var6 = false /* VF: Semaphore variable */;
+
+      Process var2;
+      try {
+         var6 = true;
+         this.R = true;
+         var2 = this.e;
+         // $VF: monitorexit
+         var6 = false;
+      } finally {
+         if (var6) {
+            // $VF: monitorexit
          }
       }
 
-      public q(String var1, int var2, int var3, boolean var4, double var5) {
-         this(var1, var2, var3, var4, var5, "Draw Your Own".equals(var1) ? qj.K : null);
+      if (var1 == 0 && var2 != null) {
+         var2.destroyForcibly();
       }
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
+   private static final class q extends IOException {
+      private static  String a;
+
+      q() {
+         super(a);
+      }
+
+      // $VF: Irreducible bytecode was duplicated to produce valid code
+      static { /* Obfuscated string initialization removed. */ }
    }
 }

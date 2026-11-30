@@ -1,0 +1,18 @@
+{
+  "pop.shatter": {
+    "sounds": [
+      {
+        "name": "larp-crystal:shatter",
+        "preload": true
+      }
+    ]
+  },
+  "pop.burst": {
+    "sounds": [
+      {
+        "name": "larp-crystal:burst",
+        "preload": true
+      }
+    ]
+  }
+}

@@ -1,107 +1,334 @@
 package com.larpclient;
 
-import java.util.function.IntPredicate;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
 
-record hv(int slotCount, int cursorCount) {
-   static void completeDrawBaseline(int[] var0, int[] var1, int var2, int var3, int var4) {
-      if (var1[var2] >= 1 && (var3 == var2 || var1[var3] == 0 || var0[var3] == var4) && (var3 != var2 || var1[var2] == 1)) {
-         if (--var1[var2] == 0) {
-            var0[var2] = -1;
-         }
+final class hv {
+   final ge n;
+   private final p0 h;
+   private final Map<am, af> t = new IdentityHashMap<>();
+   private String s;
+   private String G = "";
+   private String Z = "";
+   private String R = "";
+   private com.larpclient.module.f p;
+   private String x;
+   private String H = "";
+   private String I = "";
+   private String B = "";
+   private com.larpclient.module.f J;
+   private boolean X;
+   private static  String[] a;
+   private static  String[] b;
 
-         var0[var3] = var4;
-         var1[var3]++;
-      } else {
-         throw new IllegalArgumentException("draw baseline cannot preserve original destination items");
-      }
+   hv(ge var1, p0 var2) {
+      this.n = var1;
+      this.h = var2;
+      this.p = E(var1.X());
    }
 
-   static int dealtSlot(int var0, int[] var1, int[] var2, int[] var3, int[] var4, int var5) {
-      int var6 = -1;
-
-      for (int var7 = 0; var7 < var3.length; var7++) {
-         int var8 = var1[var7] == var0 ? var2[var7] : 0;
-         if (var3[var7] == var0 && var4[var7] == var8 + 1) {
-            if (var7 == var5) {
-               return var7;
-            }
-
-            if (var6 >= 0) {
-               var6 = -2;
-            } else if (var6 != -2) {
-               var6 = var7;
-            }
-         }
-      }
-
-      return var6 < 0 ? -1 : var6;
+   private static com.larpclient.module.f E(int var0) {
+      return new com.larpclient.module.f("Color", "Color of this waypoint's beam and label", var0);
    }
 
-   static hv.f batch(int var0, int var1, int var2, int var3, boolean var4, int var5, int var6) {
-      if (var0 >= 0 && var1 >= 0 && var0 != var1 && var2 <= var5) {
-         int var7 = var2 == 1 ? 0 : 1;
-         hv var8 = plan(var2, 0, var7, true, var5);
-         if (var8 == null) {
-            return null;
-         }
-
-         hv var9 = plan(var3, var8.cursorCount(), 1, var4, var6);
-         if (var9 == null) {
-            return null;
-         }
-
-         hv var10 = var9.cursorCount() == 0 ? new hv(var8.slotCount(), 0) : plan(var8.slotCount(), var9.cursorCount(), 0, true, var5);
-         return var10 == null ? null : new hv.f(var8, var9, var10, var7);
-      } else {
-         return null;
-      }
-   }
-
-   static int pickupCount(int var0) {
-      return var0 / 2 + var0 % 2;
-   }
-
-   static int skipEmptyReturn(int var0, boolean var1, int var2, int var3) {
+   void U() {
+      hv var10 = null;
+      boolean var10000 = mz.Y;
+      this.t.clear();
+      boolean var1 = var10000;
+      hv var7 = this;
       if (!var1) {
-         return var0;
-      } else if (var0 == 2 && pickupCount(var2 + 1) == 1) {
-         return 3;
-      } else {
-         return var0 == 5 && pickupCount(var3) == 1 ? 6 : var0;
-      }
-   }
-
-   static hv plan(int var0, int var1, int var2, boolean var3, int var4) {
-      if (var0 >= 0 && var1 >= 0 && (var2 == 0 || var2 == 1)) {
-         if (var1 != 0) {
-            int var6 = var2 == 1 ? 1 : var1;
-            return var3 && var0 + var6 <= var4 ? new hv(var0 + var6, var1 - var6) : null;
+         this.s = this.n.r();
+         if (this.s == null) {
+            this.h.text("Join a world or server to set waypoints. Each one keeps its own list.");
+            return;
          }
 
-         if (var0 == 0) {
-            return null;
+         this.P();
+         var7 = this;
+      }
+
+      var7.h.A(new a0(this.n.L$Z() ? "Saved on this server" : "Saved in this world"));
+      List var2 = this.n.J();
+      List var8 = var2;
+      if (!var1) {
+         if (var2.isEmpty()) {
+            this.h.text("Nothing saved yet.");
          }
 
-         int var5 = var2 == 0 ? var0 : pickupCount(var0);
-         return new hv(var0 - var5, var5);
-      } else {
-         return null;
-      }
-   }
-
-   record f(hv pickup, hv placement, hv returned, int pickupButton) {
-      int clicks() {
-         return this.placement.cursorCount() == 0 ? 2 : 3;
+         var8 = var2;
       }
 
-      boolean execute(IntPredicate var1) {
-         for (int var2 = 0; var2 < this.clicks(); var2++) {
-            if (!var1.test(var2)) {
-               return false;
+      Iterator var3 = var8.iterator();
+
+      while (true) {
+         if (var3.hasNext()) {
+            label47: {
+               af var4 = (af)var3.next();
+               am var5 = new am(var4.name(), () -> this.H(var4));
+               var5.e = this.n.N(var4);
+               var5.U = true;
+               var5.x = 34;
+               var5.D = var4.id().equals(this.x);
+               var5.v = var4.visible();
+               var5.l = () -> {
+                  boolean var2x = mz.Y;
+                  ge var10000x = this.n;
+                  String var10001 = var4.id();
+                  boolean var10002 = var4.visible();
+                  if (!var2x) {
+                     var10002 = !var10002;
+                  }
+
+                  var10000x.d(var10001, var10002);
+                  this.z();
+               };
+               hv var9 = this;
+               if (!var1) {
+                  this.t.put(var5, var4);
+                  var10 = this;
+                  if (var1) {
+                     break;
+                  }
+
+                  this.h.A(var5);
+                  if (!var4.id().equals(this.x)) {
+                     break label47;
+                  }
+
+                  var9 = this;
+               }
+
+               var9.h(var4);
+            }
+
+            if (!var1) {
+               continue;
             }
          }
 
-         return true;
+         var10 = this;
+         break;
+      }
+
+      String var6 = var10.n.K();
+      if (!var6.isEmpty()) {
+         this.h.text(var6);
       }
    }
+
+   private void P() {
+      this.h.A(new a0("New waypoint"));
+      boolean var10000 = mz.Y;
+      this.F("Name (optional)", this.G, var1x -> this.G = var1x, 32, this::g);
+      this.F("X Y Z (blank uses your position)", this.Z, var1x -> this.Z = var1x, 40, this::g);
+      this.h.A(new ac(this.p));
+      am var2 = this.h.F("Add waypoint", this::g);
+      boolean var1 = var10000;
+      am var3 = var2;
+      boolean var10001 = true;
+      if (!var1) {
+         var2.m = true;
+         var3 = var2;
+         var10001 = !this.n.x();
+      }
+
+      var3.J = var10001;
+      hv var4 = this;
+      if (!var1) {
+         if (this.R.isEmpty()) {
+            return;
+         }
+
+         var4 = this;
+      }
+
+      var4.h.text(this.R);
+   }
+
+   private void h(af var1) {
+      this.F("Name", this.H, var1x -> this.H = var1x, 32, () -> this.y(var1));
+      boolean var10000 = mz.Y;
+      this.F("X Y Z", this.I, var1x -> this.I = var1x, 40, () -> this.y(var1));
+      boolean var2 = var10000;
+      this.h.A(new ac(this.J));
+      Object var3 = new Object();
+      am var4 = this.m("Save", var3, () -> this.y(var1));
+      var4.m = true;
+      hv var6 = this;
+      String var10001 = "Use my position";
+      if (!var2) {
+         this.m(var10001, var3, () -> {
+            this.I = this.n.L$String();
+            this.B = "";
+            this.z();
+         });
+         var6 = this;
+         var10001 = this.X ? "Confirm delete" : "Delete";
+      }
+
+      am var5 = var6.m(var10001, var3, () -> this.M(var1));
+      var5.c = true;
+      var5.m = this.X;
+      hv var7 = this;
+      if (!var2) {
+         if (this.B.isEmpty()) {
+            return;
+         }
+
+         var7 = this;
+      }
+
+      var7.h.text(this.B);
+   }
+
+   private void F(String var1, String var2, Consumer<String> var3, int var4, Runnable var5) {
+      a_ var6 = new a_(var1, var3, var4);
+      var6.h = var2;
+      var6.r(var5);
+      this.h.A(var6);
+   }
+
+   private am m(String var1, Object var2, Runnable var3) {
+      am var4 = new am(var1, var3);
+      var4.R = true;
+      var4.E = var2;
+      var4.x = 24;
+      this.h.A(var4);
+      return var4;
+   }
+
+   private void g() {
+      label27: {
+         String var2;
+         label26: {
+            boolean var1;
+            hv var10000;
+            String var10001;
+            label25: {
+               var1 = mz.Y;
+               var2 = this.n.i(this.G, this.Z, this.p.getValue());
+               if (!var1) {
+                  if (!var2.isEmpty()) {
+                     break label26;
+                  }
+
+                  var10000 = this;
+                  var10001 = this.Z = "";
+                  if (var1) {
+                     break label25;
+                  }
+
+                  this.G = var10001;
+                  this.p = E(this.n.X());
+               }
+
+               var10000 = this;
+               var10001 = this.n.isEnabled() ? "Waypoint added." : "Waypoint added. Turn the module on to see it.";
+            }
+
+            var10000.R = var10001;
+            if (!var1) {
+               break label27;
+            }
+         }
+
+         this.R = var2;
+      }
+
+      this.z();
+   }
+
+   private void H(af var1) {
+      label15: {
+         boolean var10000 = mz.Y;
+         this.X = false;
+         boolean var2 = var10000;
+         hv var3 = this;
+         String var10001 = "";
+         if (!var2) {
+            this.B = "";
+            if (var1.id().equals(this.x)) {
+               this.x = null;
+               if (!var2) {
+                  break label15;
+               }
+            }
+
+            this.x = var1.id();
+            this.H = var1.name();
+            var3 = this;
+            var10001 = pf.d(var1.position());
+         }
+
+         var3.I = var10001;
+         this.J = E(var1.color());
+      }
+
+      this.z();
+   }
+
+   private void y(af var1) {
+      boolean var2 = mz.Y;
+      hv var10000 = this;
+      if (!var2) {
+         this.X = false;
+         this.B = this.n.B(var1.id(), this.H, this.I, this.J.getValue());
+         if (this.B.isEmpty()) {
+            this.x = null;
+         }
+
+         var10000 = this;
+      }
+
+      var10000.z();
+   }
+
+   private void M(af var1) {
+      boolean var2 = mz.Y;
+      hv var10000 = this;
+      if (!var2) {
+         if (!this.X) {
+            this.X = true;
+            this.z();
+            return;
+         }
+
+         this.X = false;
+         this.x = null;
+         this.n.S(var1.id());
+         var10000 = this;
+      }
+
+      var10000.z();
+   }
+
+   private void z() {
+      this.h.T();
+   }
+
+   void R() {
+      boolean var1 = mz.Y;
+      hv var10000 = this;
+      if (!var1) {
+         if (!Objects.equals(this.s, this.n.r())) {
+            this.x = null;
+            this.z();
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      var10000.t.forEach((var1x, var2) -> var1x.e = this.n.N(var2));
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

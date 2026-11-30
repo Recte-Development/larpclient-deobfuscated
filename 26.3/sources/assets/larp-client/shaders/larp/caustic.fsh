@@ -1,5 +1,5 @@
 #version 330
-// Adapted from MoonDLC 1.0.0 CC0 shader; four-iteration fluid field with bounded material response.
+// Adapted from a CC0 shader; four-iteration fluid field with bounded material response.
 in vec3 skyDirection;
 layout(std140) uniform SkyPalette {
     vec4 LarpTimeResolution;

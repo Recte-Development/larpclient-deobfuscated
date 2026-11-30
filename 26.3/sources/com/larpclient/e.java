@@ -1,43 +1,169 @@
 package com.larpclient;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import com.larpclient.module.v6;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 
 public final class e {
-   public static Matrix4f j(Matrix4f var0, qt.v var1, float var2, float var3, float var4, float var5, float var6, boolean var7) {
-      float var8 = 1.8F / var1.height() * var6;
-      return var0.identity()
-         .translate(var2, var3, var4)
-         .rotateY(-var5)
-         .scale(var8, var8 * (var7 ? 0.8333334F : 1.0F), var8)
-         .translate(0.0F, -var1.minimumY(), 0.0F);
+   private static  String[] a;
+   private static  String[] b;
+
+   public static LivingEntity d(String var0) {
+      int var1;
+      Minecraft var2;
+      LivingEntity var3;
+      label120: {
+         label116: {
+            int var10000 = gw.v;
+            var2 = Minecraft.getInstance();
+            var3 = null;
+            var1 = var10000;
+            String var9 = var0;
+            String var10001 = "Auto";
+            if (var1 == 0) {
+               if (var0.equals(var10001)) {
+                  break label116;
+               }
+
+               var9 = var0;
+               var10001 = "Aura";
+            }
+
+            if (!var9.equals(var10001)) {
+               break label120;
+            }
+         }
+
+         v6 var4 = v6.t();
+         v6 var10 = var4;
+         if (var1 == 0) {
+            if (var4 == null) {
+               break label120;
+            }
+
+            var10 = var4;
+         }
+
+         var3 = var10.J();
+      }
+
+      LivingEntity var11 = var3;
+      if (var1 == 0) {
+         label94:
+         if (var3 == null) {
+            label99: {
+               String var12 = var0;
+               if (var1 == 0) {
+                  if (var0.equals("Auto")) {
+                     break label99;
+                  }
+
+                  var12 = var0;
+               }
+
+               if (!var12.equals("Combat")) {
+                  break label94;
+               }
+            }
+
+            var3 = r2.Q();
+         }
+
+         var11 = var3;
+      }
+
+      if (var1 == 0) {
+         label81:
+         if (var11 == null) {
+            label86: {
+               String var13 = var0;
+               if (var1 == 0) {
+                  if (var0.equals("Auto")) {
+                     break label86;
+                  }
+
+                  var13 = var0;
+               }
+
+               if (!var13.equals("Crosshair")) {
+                  break label81;
+               }
+            }
+
+            HitResult var6 = var2.hitResult;
+            HitResult var14 = var6;
+            if (var1 == 0) {
+               if (!(var6 instanceof EntityHitResult)) {
+                  break label81;
+               }
+
+               var14 = var6;
+            }
+
+            EntityHitResult var7 = (EntityHitResult)var14;
+            Entity var8 = var7.getEntity();
+            Entity var15 = var8;
+            if (var1 == 0) {
+               if (!(var8 instanceof LivingEntity)) {
+                  break label81;
+               }
+
+               var15 = var8;
+            }
+
+            LivingEntity var5 = (LivingEntity)var15;
+            var3 = var5;
+         }
+
+         var11 = var3;
+      }
+
+      label123: {
+         if (var1 == 0) {
+            if (var11 == null) {
+               return null;
+            }
+
+            var11 = var3;
+            if (var1 != 0) {
+               break label123;
+            }
+         }
+
+         if (!var11.isAlive()) {
+            return null;
+         }
+
+         var11 = var3;
+      }
+
+      if (var11.level() == var2.level) {
+         var11 = var2.player;
+         if (var1 == 0) {
+            if (var2.player == null) {
+               return null;
+            }
+
+            var11 = var3;
+         }
+
+         if (var1 != 0) {
+            return var11;
+         }
+
+         if (var11.distanceToSqr(var2.player) < 4096.0) {
+            return var3;
+         }
+      }
+
+      return null;
    }
 
-   public static Vector3f x(boolean var0) {
-      return var0 ? new Vector3f(-0.035F, -0.1025F, -0.03F) : new Vector3f(0.066F, -0.105F, -0.053F);
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   public static Vector3f T(qt.v var0, Vector3f var1, float var2, boolean var3) {
-      float var4 = 1.8F / var0.height() * var2;
-      return new Vector3f(var1.x * var4, (var1.y - var0.minimumY()) * var4 * (var3 ? 0.8333334F : 1.0F), var1.z * var4);
-   }
-
-   public static Vector3f x(qt.v var0, boolean var1, float var2, boolean var3) {
-      return T(var0, x(var1), var2, var3);
-   }
-
-   public static void f(PoseStack var0, qt.v var1, boolean var2, float var3, boolean var4, float var5) {
-      K(var0, var1, var2, x(var2), var3, var4, var5);
-   }
-
-   public static void K(PoseStack var0, qt.v var1, boolean var2, Vector3f var3, float var4, boolean var5, float var6) {
-      Vector3f var7 = T(var1, var3, var4, var5);
-      float var8 = var6 * 0.9375F;
-      var0.translate(var7.x / var8, 1.501 - (var7.y + (var5 ? var6 * 0.125F : 0.0F)) / var8, -var7.z / var8);
-      var0.translate((var2 ? 1 : -1) / 16.0F, -0.625F, 0.125F);
-   }
-
-   private e() {
-   }
+   private static String a(int var0, int var1) { return ""; }
 }

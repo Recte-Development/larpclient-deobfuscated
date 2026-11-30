@@ -37,9 +37,7 @@ public final class UpdateService implements AutoCloseable {
    static final String AVAILABLE_MESSAGE = "A signed update is available";
    static final String READY_MESSAGE = "The downloaded update is verified. Press Update to install it when you close Minecraft.";
    static final String CHECK_FAILED_MESSAGE = "Updates could not be checked. Try again later or use the official downloads page.";
-   private volatile UpdateService.Snapshot snapshot = new UpdateService.Snapshot(
-      UpdateService.State.STARTING, null, 0L, "Preparing updates", false, false, 0L, ""
-   );
+   private volatile UpdateService.Snapshot snapshot = new UpdateService.Snapshot(UpdateService.State.STARTING, null, 0L, "Preparing updates", false, false, 0L, "");
    private volatile UpdateTransport.Cancellation token = new UpdateTransport.Cancellation();
    private volatile boolean closed;
    private volatile boolean leaseReady;
@@ -47,6 +45,9 @@ public final class UpdateService implements AutoCloseable {
    private long lastCheckNanos;
    private int failures;
    private boolean initialized;
+   public static int M;
+   private static  String[] a;
+   private static  String[] b;
 
    UpdateService(Identity var1, Host var2, byte[] var3, UpdateStore var4, UpdateTransport var5, Executor var6, Clock var7, BiConsumer<String, Throwable> var8) {
       this.identity = var1;
@@ -68,494 +69,688 @@ public final class UpdateService implements AutoCloseable {
    }
 
    public synchronized void initialize(boolean var1) {
-      if (!this.initialized && !this.closed) {
+      java.lang.String var13 = null;
+      int var2 = M;
+      UpdateService var10000 = this;
+      if (var2 == 0) {
+         if (this.initialized) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      if (var2 == 0) {
+         if (var10000.closed) {
+            return;
+         }
+
          this.initialized = true;
-         long var2 = this.generation.incrementAndGet();
+         var10000 = this;
+      }
+
+      long var3 = var10000.generation.incrementAndGet();
+      this.worker
+         .execute(
+            () -> {
+               try {
+                  this.store.runtimeLease();
+                  this.leaseReady = true;
+                  UpdateService.Snapshot var4 = this.store
+                     .locked(
+                        () -> {
+                           int var1xx = M;
+                           UpdateService var10000x = this;
+                           if (var1xx == 0) {
+                              this.store.floor();
+                              if (this.store.read("trust-state.json") == null) {
+                                 JsonObject var2x = UpdateStore.object();
+                                 var2x.addProperty("authorityVersion", 0);
+                                 var2x.addProperty("sequence", 0);
+                                 var2x.addProperty("releaseId", "");
+                                 var2x.addProperty("sha256", "");
+                                 this.store.write("trust-state.json", var2x);
+                              }
+
+                              var10000x = this;
+                           }
+
+                           boolean var11 = var10000x.installable();
+
+                           UpdateStore.Receipt var3xx;
+                           try {
+                              var3xx = this.store.receipt();
+                           } catch (IOException var9) {
+                              this.log.accept("Installation receipt is invalid; suppressing success notice", var9);
+                              var3xx = null;
+                           }
+
+                           label96: {
+                              UpdateStore.Receipt var12 = var3xx;
+                              if (var1xx == 0) {
+                                 if (var3xx == null) {
+                                    var13 = "";
+                                    break label96;
+                                 }
+
+                                 var12 = var3xx;
+                              }
+
+                              var13 = var12.releaseId() + ":" + var3xx.buildId();
+                           }
+
+                           String var4x = var13;
+                           byte[] var5x = this.store.read("manifest.json");
+                           byte[] var14 = var5x;
+                           if (var1xx == 0) {
+                              if (var5x != null) {
+                                 UpdateManifest.Verified var6;
+                                 try {
+                                    var6 = this.store.verify(var5x, this.trust, this.host, this.clock.instant());
+                                 } catch (IOException var10) {
+                                    IOException var15 = var10;
+                                    if (var1xx == 0) {
+                                       if (var10.getMessage() != null) {
+                                          if (var1xx != 0) {
+                                             throw var10;
+                                          }
+
+                                          if (var10.getMessage().contains("validity period")) {
+                                             this.store.cancelStaged();
+                                             this.log.accept("Staged metadata expired or is outside its validity period; discarded approval and retained rollback protection", var10);
+                                             return new UpdateService.Snapshot(UpdateService.State.CURRENT, null, 0L, "The staged update authorization expired. A fresh check and approval are required.", false, var11, 0L, var4x);
+                                          }
+                                       }
+
+                                       var15 = var10;
+                                    }
+
+                                    throw var15;
+                                 }
+
+                                 UpdateManifest.Release var7 = var6.release();
+                                 var10000x = this;
+                                 if (var1xx == 0) {
+                                    if (!newer(this.identity, var7)) {
+                                       this.store.cancelStaged();
+                                       this.log.accept("Discarded staged release that is already installed or older than the loaded build", null);
+                                       return new UpdateService.Snapshot(UpdateService.State.CURRENT, null, 0L, "The staged release is already installed or older than this build.", false, var11, 0L, var4x);
+                                    }
+
+                                    ArtifactVerifier.verify(this.store.file("artifact.bin"), var7, this.host);
+                                    var10000x = this;
+                                 }
+
+                                 boolean var8 = var10000x.store.pending(var7, this.clock.instant());
+                                 if (var1xx == 0) {
+                                    label83: {
+                                       if (!var8) {
+                                          var10000x = this;
+                                          if (var1xx != 0) {
+                                             break label83;
+                                          }
+
+                                          if (this.store.read("pending.json") != null) {
+                                             this.store.delete("pending.json");
+                                             this.log.accept("Queued update expired; fresh approval is required", null);
+                                          }
+                                       }
+
+                                       var10000x = this;
+                                    }
+
+                                    var10000x.offeredWire = var5x;
+                                 }
+
+                                 return new UpdateService.Snapshot(
+                                    var8 ? UpdateService.State.QUEUED : UpdateService.State.READY,
+                                    var7,
+                                    var7.size(),
+                                    var8 ? "Update ready. It installs when you close Minecraft, and the next launch uses it." : "The downloaded update is verified. Press Update to install it when you close Minecraft.",
+                                    true,
+                                    var11,
+                                    0L,
+                                    var4x
+                                 );
+                              }
+
+                              var14 = this.store.read("pending.json");
+                           }
+
+                           if (var14 != null) {
+                              throw new IOException("Queued approval is missing its staged manifest");
+                           } else {
+                              return new UpdateService.Snapshot(UpdateService.State.CURRENT, null, 0L, "Check for a newer version", false, var11, 0L, var4x);
+                           }
+                        }
+                     );
+                  this.deliver(var3, () -> {
+                     this.snapshot = var4;
+                     if (var1 && var4.state() == UpdateService.State.CURRENT) {
+                        this.check();
+                     }
+                  });
+               } catch (Exception var5) {
+                  this.log.accept("Update initialization failed; installation disabled", var5);
+                  this.deliver(
+                     var3, () -> this.snapshot = new UpdateService.Snapshot(UpdateService.State.ERROR, null, 0L, "Update storage or staged verification failed. Clear the staged update to recover, or use the official downloads page. The client log identifies the failing stage.", false, false, 0L, "")
+                  );
+               }
+            }
+         );
+   }
+
+   public synchronized void check() {
+      long var11 = 0;
+      int var1 = M;
+      UpdateService var10000 = this;
+      if (var1 == 0) {
+         if (this.closed) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      if (var1 == 0) {
+         if (var10000.snapshot.busy()) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      UpdateService.State var10 = var10000.snapshot.state();
+      if (var1 == 0) {
+         if (var10 == UpdateService.State.READY) {
+            return;
+         }
+
+         var10 = this.snapshot.state();
+      }
+
+      if (var10 != UpdateService.State.QUEUED) {
+         label30: {
+            long var2 = System.nanoTime();
+            long var4 = TimeUnit.SECONDS.toNanos(Math.min(300L, 15L << Math.min(this.failures, 4)));
+            if (var1 == 0) {
+               if (this.lastCheckNanos != 0L) {
+                  var11 = var2;
+                  if (var1 != 0) {
+                     break label30;
+                  }
+
+                  if (var2 - this.lastCheckNanos < var4) {
+                     return;
+                  }
+               }
+
+               this.lastCheckNanos = var2;
+            }
+
+            var11 = this.generation.incrementAndGet();
+         }
+
+         long var6 = var11;
+         UpdateTransport.Cancellation var8 = new UpdateTransport.Cancellation();
+         this.token = var8;
+         UpdateService.Snapshot var9 = this.snapshot;
+         this.snapshot = new UpdateService.Snapshot(
+            UpdateService.State.CHECKING, var9.release(), 0L, "Checking for updates", var9.cached(), var9.installable(), var9.checkedAt(), var9.installedNotice()
+         );
          this.worker
             .execute(
                () -> {
                   try {
-                     this.store.runtimeLease();
-                     this.leaseReady = true;
-                     UpdateService.Snapshot var4 = this.store
-                        .locked(
-                           () -> {
-                              this.store.floor();
-                              if (this.store.read("trust-state.json") == null) {
-                                 JsonObject var1xx = UpdateStore.object();
-                                 var1xx.addProperty("authorityVersion", 0);
-                                 var1xx.addProperty("sequence", 0);
-                                 var1xx.addProperty("releaseId", "");
-                                 var1xx.addProperty("sha256", "");
-                                 this.store.write("trust-state.json", var1xx);
-                              }
-
-                              boolean var10 = this.installable();
-
-                              UpdateStore.Receipt var2x;
-                              try {
-                                 var2x = this.store.receipt();
-                              } catch (IOException var8) {
-                                 this.log.accept("Installation receipt is invalid; suppressing success notice", var8);
-                                 var2x = null;
-                              }
-
-                              String var3x = var2x == null ? "" : var2x.releaseId() + ":" + var2x.buildId();
-                              byte[] var4x = this.store.read("manifest.json");
-                              if (var4x != null) {
-                                 UpdateManifest.Verified var5x;
-                                 try {
-                                    var5x = this.store.verify(var4x, this.trust, this.host, this.clock.instant());
-                                 } catch (IOException var9) {
-                                    if (var9.getMessage() != null && var9.getMessage().contains("validity period")) {
-                                       this.store.cancelStaged();
-                                       this.log
-                                          .accept(
-                                             "Staged metadata expired or is outside its validity period; discarded approval and retained rollback protection",
-                                             var9
-                                          );
-                                       return new UpdateService.Snapshot(
-                                          UpdateService.State.CURRENT,
-                                          null,
-                                          0L,
-                                          "The staged update authorization expired. A fresh check and approval are required.",
-                                          false,
-                                          var10,
-                                          0L,
-                                          var3x
-                                       );
-                                    }
-
-                                    throw var9;
-                                 }
-
-                                 UpdateManifest.Release var6 = var5x.release();
-                                 if (!newer(this.identity, var6)) {
-                                    this.store.cancelStaged();
-                                    this.log.accept("Discarded staged release that is already installed or older than the loaded build", null);
-                                    return new UpdateService.Snapshot(
-                                       UpdateService.State.CURRENT,
-                                       null,
-                                       0L,
-                                       "The staged release is already installed or older than this build.",
-                                       false,
-                                       var10,
-                                       0L,
-                                       var3x
-                                    );
-                                 }
-
-                                 ArtifactVerifier.verify(this.store.file("artifact.bin"), var6, this.host);
-                                 boolean var7 = this.store.pending(var6, this.clock.instant());
-                                 if (!var7 && this.store.read("pending.json") != null) {
-                                    this.store.delete("pending.json");
-                                    this.log.accept("Queued update expired; fresh approval is required", null);
-                                 }
-
-                                 this.offeredWire = var4x;
-                                 return new UpdateService.Snapshot(
-                                    var7 ? UpdateService.State.QUEUED : UpdateService.State.READY,
-                                    var6,
-                                    var6.size(),
-                                    var7
-                                       ? "Update ready. It installs when you close Minecraft, and the next launch uses it."
-                                       : "The downloaded update is verified. Press Update to install it when you close Minecraft.",
-                                    true,
-                                    var10,
-                                    0L,
-                                    var3x
-                                 );
-                              } else if (this.store.read("pending.json") != null) {
-                                 throw new IOException("Queued approval is missing its staged manifest");
-                              } else {
-                                 return new UpdateService.Snapshot(UpdateService.State.CURRENT, null, 0L, "Check for a newer version", false, var10, 0L, var3x);
-                              }
-                           }
-                        );
-                     this.deliver(var2, () -> {
-                        this.snapshot = var4;
-                        if (var1 && var4.state() == UpdateService.State.CURRENT) {
-                           this.check();
-                        }
+                     byte[] var5 = this.transport.metadata(this.identity, var8);
+                     var8.check();
+                     UpdateService.Snapshot var10x = this.store.locked(() -> {
+                        var8.check();
+                        UpdateManifest.Verified var4x = this.store.verify(var5, this.trust, this.host, this.clock.instant());
+                        this.store.retain(var4x);
+                        this.store.write("cached-manifest.json", var5);
+                        this.store.retainCheckedAt(var4x.release(), this.clock.instant());
+                        this.offeredWire = var5;
+                        UpdateManifest.Release var5x = var4x.release();
+                        return this.result(var5x, false, this.installable(), var9.installedNotice(), this.clock.instant().getEpochSecond());
                      });
-                  } catch (Exception var5) {
-                     this.log.accept("Update initialization failed; installation disabled", var5);
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           UpdateService.State.ERROR,
-                           null,
-                           0L,
-                           "Update storage or staged verification failed. Clear the staged update to recover, or use the official downloads page. The client log identifies the failing stage.",
-                           false,
-                           false,
-                           0L,
-                           ""
-                        )
-                     );
+                     this.deliver(var6, () -> {
+                        this.failures = 0;
+                        this.snapshot = var10x;
+                     });
+                     this.log.accept("Signed public update check completed", null);
+                  } catch (Exception var9x) {
+                     this.log.accept("Update check failed; attempting verified offline cache", var9x);
+
+                     UpdateService.Snapshot var6x;
+                     try {
+                        var6x = this.store
+                           .locked(
+                              () -> {
+                                 byte[] var2xx = this.store.read("cached-manifest.json");
+                                 if (var2xx == null) {
+                                    throw new IOException("No verified cache");
+                                 }
+
+                                 UpdateManifest.Verified var3x = this.store.verify(var2xx, this.trust, this.host, this.clock.instant());
+                                 this.offeredWire = var2xx;
+                                 long var4x = this.store.cacheCheckedAt(var3x.release(), this.clock.instant());
+                                 UpdateService.Snapshot var6xx = this.result(var3x.release(), true, this.installable(), var9.installedNotice(), var4x);
+                                 return new UpdateService.Snapshot(
+                                    var6xx.state(),
+                                    var6xx.release(),
+                                    0L,
+                                    "Offline. Showing a previously verified release; installation still revalidates expiry.",
+                                    true,
+                                    var6xx.installable(),
+                                    var6xx.checkedAt(),
+                                    var6xx.installedNotice()
+                                 );
+                              }
+                           );
+                     } catch (Exception var8x) {
+                        var6x = new UpdateService.Snapshot(
+                           UpdateService.State.ERROR, null, 0L, "Updates could not be checked. Try again later or use the official downloads page.", false, var9.installable(), 0L, var9.installedNotice()
+                        );
+                     }
+
+                     UpdateService.Snapshot var7 = var6x;
+                     this.deliver(var6, () -> {
+                        this.failures++;
+                        this.snapshot = var7;
+                     });
                   }
                }
             );
-      }
-   }
-
-   public synchronized void check() {
-      if (!this.closed && !this.snapshot.busy() && this.snapshot.state() != UpdateService.State.READY && this.snapshot.state() != UpdateService.State.QUEUED) {
-         long var1 = System.nanoTime();
-         long var3 = TimeUnit.SECONDS.toNanos(Math.min(300L, 15L << Math.min(this.failures, 4)));
-         if (this.lastCheckNanos == 0L || var1 - this.lastCheckNanos >= var3) {
-            this.lastCheckNanos = var1;
-            long var5 = this.generation.incrementAndGet();
-            UpdateTransport.Cancellation var7 = new UpdateTransport.Cancellation();
-            this.token = var7;
-            UpdateService.Snapshot var8 = this.snapshot;
-            this.snapshot = new UpdateService.Snapshot(
-               UpdateService.State.CHECKING,
-               var8.release(),
-               0L,
-               "Checking for updates",
-               var8.cached(),
-               var8.installable(),
-               var8.checkedAt(),
-               var8.installedNotice()
-            );
-            this.worker
-               .execute(
-                  () -> {
-                     try {
-                        byte[] var5x = this.transport.metadata(this.identity, var7);
-                        var7.check();
-                        UpdateService.Snapshot var10 = this.store.locked(() -> {
-                           var7.check();
-                           UpdateManifest.Verified var4 = this.store.verify(var5x, this.trust, this.host, this.clock.instant());
-                           this.store.retain(var4);
-                           this.store.write("cached-manifest.json", var5x);
-                           this.store.retainCheckedAt(var4.release(), this.clock.instant());
-                           this.offeredWire = var5x;
-                           UpdateManifest.Release var5xx = var4.release();
-                           return this.result(var5xx, false, this.installable(), var8.installedNotice(), this.clock.instant().getEpochSecond());
-                        });
-                        this.deliver(var5, () -> {
-                           this.failures = 0;
-                           this.snapshot = var10;
-                        });
-                        this.log.accept("Signed public update check completed", null);
-                     } catch (Exception var9) {
-                        this.log.accept("Update check failed; attempting verified offline cache", var9);
-
-                        UpdateService.Snapshot var6;
-                        try {
-                           var6 = this.store
-                              .locked(
-                                 () -> {
-                                    byte[] var2x = this.store.read("cached-manifest.json");
-                                    if (var2x == null) {
-                                       throw new IOException("No verified cache");
-                                    }
-
-                                    UpdateManifest.Verified var3xx = this.store.verify(var2x, this.trust, this.host, this.clock.instant());
-                                    this.offeredWire = var2x;
-                                    long var4 = this.store.cacheCheckedAt(var3xx.release(), this.clock.instant());
-                                    UpdateService.Snapshot var6x = this.result(var3xx.release(), true, this.installable(), var8.installedNotice(), var4);
-                                    return new UpdateService.Snapshot(
-                                       var6x.state(),
-                                       var6x.release(),
-                                       0L,
-                                       "Offline. Showing a previously verified release; installation still revalidates expiry.",
-                                       true,
-                                       var6x.installable(),
-                                       var6x.checkedAt(),
-                                       var6x.installedNotice()
-                                    );
-                                 }
-                              );
-                        } catch (Exception var8x) {
-                           var6 = new UpdateService.Snapshot(
-                              UpdateService.State.ERROR,
-                              null,
-                              0L,
-                              "Updates could not be checked. Try again later or use the official downloads page.",
-                              false,
-                              var8.installable(),
-                              0L,
-                              var8.installedNotice()
-                           );
-                        }
-
-                        UpdateService.Snapshot var7x = var6;
-                        this.deliver(var5, () -> {
-                           this.failures++;
-                           this.snapshot = var7x;
-                        });
-                     }
-                  }
-               );
-         }
       }
    }
 
    private UpdateService.Snapshot result(UpdateManifest.Release var1, boolean var2, boolean var3, String var4, long var5) throws IOException {
       boolean var7 = newer(this.identity, var1);
       return new UpdateService.Snapshot(
-         var7 ? UpdateService.State.AVAILABLE : UpdateService.State.CURRENT,
-         var1,
-         0L,
-         var7 ? "A signed update is available" : "You are using the current version",
-         var2,
-         var3,
-         var5,
-         var4
+         var7 ? UpdateService.State.AVAILABLE : UpdateService.State.CURRENT, var1, 0L, var7 ? "A signed update is available" : "You are using the current version", var2, var3, var5, var4
       );
    }
 
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    static boolean newer(Identity var0, UpdateManifest.Release var1) throws IOException {
-      if (var0.buildId().equals(var1.buildId())) {
-         return false;
-      }
+      int var2 = M;
+      String var10000 = var0.buildId();
+      label25:
+      if (var2 != 0) {
+         try {
+            int var6 = Version.parse(var10000).compareTo(Version.parse(var0.version()));
+            if (var2 == 0) {
+               var6 = var6 > 0 ? 1 : 0;
+            }
 
-      try {
-         return Version.parse(var1.version()).compareTo(Version.parse(var0.version())) > 0;
-      } catch (VersionParsingException var3) {
-         throw new IOException("Cannot compare installed and proposed version", var3);
+            return (boolean)(var6 != 0);
+         } catch (VersionParsingException var4) {
+            throw new IOException("Cannot compare installed and proposed version", var4);
+         }
+      } else {
+         if (var10000.equals(var1.buildId())) {
+            return false;
+         }
+
+         try {
+            var10000 = var1.version();
+            break label25;
+         } catch (VersionParsingException var5) {
+            throw new IOException("Cannot compare installed and proposed version", var5);
+         }
       }
    }
 
    public synchronized void download() {
-      UpdateService.Snapshot var1 = this.snapshot;
-      if (!this.closed && this.leaseReady && var1.state() == UpdateService.State.AVAILABLE && var1.installable() && var1.release() != null) {
-         long var2 = this.generation.incrementAndGet();
-         UpdateTransport.Cancellation var4 = new UpdateTransport.Cancellation();
-         this.token = var4;
-         byte[] var5 = (byte[])this.offeredWire.clone();
-         UpdateManifest.Release var6 = var1.release();
-         this.snapshot = new UpdateService.Snapshot(
-            UpdateService.State.DOWNLOADING, var6, 0L, "Downloading approved release", var1.cached(), true, var1.checkedAt(), var1.installedNotice()
-         );
-         this.worker
-            .execute(
-               () -> {
-                  try {
-                     this.store
-                        .locked(
-                           () -> {
-                              var4.check();
-                              UpdateManifest.Verified var6xx = this.store.verify(var5, this.trust, this.host, this.clock.instant());
-                              if (var6xx.release().equals(var6) && this.installable()) {
-                                 this.store.delete("download.part");
-                                 Path var7 = this.store.file("download.part");
+      UpdateService.Snapshot var2 = this.snapshot;
+      int var1 = M;
+      UpdateService var10000 = this;
+      if (var1 == 0) {
+         if (this.closed) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      if (var10000.leaseReady) {
+         UpdateService.Snapshot var8 = var2;
+         if (var1 == 0) {
+            if (var2.state() != UpdateService.State.AVAILABLE) {
+               return;
+            }
+
+            var8 = var2;
+         }
+
+         if (var1 == 0) {
+            if (!var8.installable()) {
+               return;
+            }
+
+            var8 = var2;
+         }
+
+         if (var8.release() != null) {
+            long var3 = this.generation.incrementAndGet();
+            UpdateTransport.Cancellation var5 = new UpdateTransport.Cancellation();
+            this.token = var5;
+            byte[] var6 = (byte[])this.offeredWire.clone();
+            UpdateManifest.Release var7 = var2.release();
+            this.snapshot = new UpdateService.Snapshot(
+               UpdateService.State.DOWNLOADING, var7, 0L, "Downloading approved release", var2.cached(), true, var2.checkedAt(), var2.installedNotice()
+            );
+            this.worker
+               .execute(
+                  () -> {
+                     try {
+                        this.store
+                           .locked(
+                              () -> {
+                                 int var6xx;
+                                 UpdateService var10x;
+                                 label33: {
+                                    int var10000x = M;
+                                    var5.check();
+                                    var6xx = var10000x;
+                                    UpdateManifest.Verified var7x = this.store.verify(var6, this.trust, this.host, this.clock.instant());
+                                    boolean var9x = var7x.release().equals(var7);
+                                    if (var6xx == 0) {
+                                       if (!var9x) {
+                                          throw new IOException("Update approval is no longer valid");
+                                       }
+
+                                       var10x = this;
+                                       if (var6xx != 0) {
+                                          break label33;
+                                       }
+
+                                       var9x = this.installable();
+                                    }
+
+                                    if (!var9x) {
+                                       throw new IOException("Update approval is no longer valid");
+                                    }
+
+                                    this.store.delete("download.part");
+                                    var10x = this;
+                                 }
+
+                                 Path var8x = var10x.store.file("download.part");
                                  this.transport
                                     .download(
-                                       var6,
                                        var7,
-                                       var4,
-                                       var4xxx -> this.deliver(
-                                          var2,
+                                       var8x,
+                                       var5,
+                                       var4xx -> this.deliver(
+                                          var3,
                                           () -> {
-                                             UpdateService.Snapshot var4xxxx = this.snapshot;
+                                             UpdateService.Snapshot var4xxx = this.snapshot;
                                              this.snapshot = new UpdateService.Snapshot(
                                                 UpdateService.State.DOWNLOADING,
-                                                var6,
-                                                var4xxx,
-                                                var4xxxx.message(),
-                                                var4xxxx.cached(),
-                                                var4xxxx.installable(),
-                                                var4xxxx.checkedAt(),
-                                                var4xxxx.installedNotice()
+                                                var7,
+                                                var4xx,
+                                                var4xxx.message(),
+                                                var4xxx.cached(),
+                                                var4xxx.installable(),
+                                                var4xxx.checkedAt(),
+                                                var4xxx.installedNotice()
                                              );
                                           }
                                        )
                                     );
-                                 var4.check();
-                                 ArtifactVerifier.verify(var7, var6, this.host);
-                                 var4.check();
-                                 this.store.verify(var5, this.trust, this.host, this.clock.instant());
-                                 if (!this.installable()) {
-                                    throw new IOException("This client can no longer install updates in place");
+                                 var5.check();
+                                 if (var6xx == 0) {
+                                    ArtifactVerifier.verify(var8x, var7, this.host);
+                                    var5.check();
+                                    this.store.verify(var6, this.trust, this.host, this.clock.instant());
+                                    if (!this.installable()) {
+                                       throw new IOException("This client can no longer install updates in place");
+                                    }
+
+                                    this.store.delete("pending.json");
+                                    Files.move(var8x, this.store.file("artifact.bin"), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
                                  }
 
-                                 this.store.delete("pending.json");
-                                 Files.move(var7, this.store.file("artifact.bin"), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                                 this.store.write("manifest.json", var5);
+                                 this.store.write("manifest.json", var6);
                                  this.store.syncDirectory();
-                                 this.store.queue(var6, this.clock.instant());
+                                 this.store.queue(var7, this.clock.instant());
                                  return null;
-                              } else {
-                                 throw new IOException("Update approval is no longer valid");
                               }
-                           }
+                           );
+                        this.deliver(
+                           var3,
+                           () -> this.snapshot = new UpdateService.Snapshot(
+                              UpdateService.State.QUEUED, var7, var7.size(), "Update ready. It installs when you close Minecraft, and the next launch uses it.", var2.cached(), true, var2.checkedAt(), var2.installedNotice()
+                           )
                         );
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           UpdateService.State.QUEUED,
-                           var6,
-                           var6.size(),
-                           "Update ready. It installs when you close Minecraft, and the next launch uses it.",
-                           var1.cached(),
-                           true,
-                           var1.checkedAt(),
-                           var1.installedNotice()
-                        )
-                     );
-                     this.log
-                        .accept("Update download passed signature, digest, archive and compatibility verification; it installs after Minecraft closes", null);
-                  } catch (Exception var10) {
-                     try {
-                        this.store.locked(() -> {
-                           this.store.delete("download.part");
-                           return null;
-                        });
-                     } catch (IOException var9) {
-                        var10.addSuppressed(var9);
-                     }
+                        this.log.accept("Update download passed signature, digest, archive and compatibility verification; it installs after Minecraft closes", null);
+                     } catch (Exception var10) {
+                        try {
+                           this.store.locked(() -> {
+                              this.store.delete("download.part");
+                              return null;
+                           });
+                        } catch (IOException var9) {
+                           var10.addSuppressed(var9);
+                        }
 
-                     this.log.accept("Update download failed; the installed mod is unchanged", var10);
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           UpdateService.State.AVAILABLE,
-                           var6,
-                           0L,
-                           "Download failed. Try again, or use the official download page.",
-                           var1.cached(),
-                           var1.installable(),
-                           var1.checkedAt(),
-                           var1.installedNotice()
-                        )
-                     );
+                        this.log.accept("Update download failed; the installed mod is unchanged", var10);
+                        this.deliver(
+                           var3,
+                           () -> this.snapshot = new UpdateService.Snapshot(
+                              UpdateService.State.AVAILABLE,
+                              var7,
+                              0L,
+                              "Download failed. Sign in with an active license and try again, or use the official download page.",
+                              var2.cached(),
+                              var2.installable(),
+                              var2.checkedAt(),
+                              var2.installedNotice()
+                           )
+                        );
+                     }
                   }
-               }
-            );
+               );
+            return;
+         }
       }
    }
 
    public synchronized void queue() {
-      UpdateService.Snapshot var1 = this.snapshot;
-      if (!this.closed && this.leaseReady && var1.state() == UpdateService.State.READY && var1.installable()) {
-         long var2 = this.generation.incrementAndGet();
-         byte[] var4 = (byte[])this.offeredWire.clone();
-         UpdateManifest.Release var5 = var1.release();
-         this.snapshot = new UpdateService.Snapshot(
-            UpdateService.State.CHECKING,
-            var5,
-            var5.size(),
-            "Revalidating installation approval",
-            var1.cached(),
-            true,
-            var1.checkedAt(),
-            var1.installedNotice()
-         );
-         this.worker
-            .execute(
-               () -> {
-                  try {
-                     this.store.locked(() -> {
-                        UpdateManifest.Verified var3x = this.store.verify(var4, this.trust, this.host, this.clock.instant());
-                        if (var3x.release().equals(var5) && newer(this.identity, var5)) {
-                           ArtifactVerifier.verify(this.store.file("artifact.bin"), var5, this.host);
-                           this.store.queue(var5, this.clock.instant());
-                           return null;
-                        } else {
-                           throw new IOException("Release approval mismatch or version downgrade");
-                        }
-                     });
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           UpdateService.State.QUEUED,
-                           var5,
-                           var5.size(),
-                           "Update ready. It installs when you close Minecraft, and the next launch uses it.",
-                           var1.cached(),
-                           true,
-                           var1.checkedAt(),
-                           var1.installedNotice()
-                        )
-                     );
-                     this.log.accept("Exact verified release approved; it installs after Minecraft closes", null);
-                  } catch (Exception var7) {
-                     this.log.accept("Installation approval failed", var7);
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           UpdateService.State.READY,
-                           var5,
-                           var5.size(),
-                           "Approval failed. Cancel this download and check again.",
-                           var1.cached(),
-                           true,
-                           var1.checkedAt(),
-                           var1.installedNotice()
-                        )
-                     );
-                  }
-               }
+      UpdateService.Snapshot var2 = this.snapshot;
+      int var1 = M;
+      UpdateService var10000 = this;
+      if (var1 == 0) {
+         if (this.closed) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      if (var10000.leaseReady) {
+         UpdateService.Snapshot var7 = var2;
+         if (var1 == 0) {
+            if (var2.state() != UpdateService.State.READY) {
+               return;
+            }
+
+            var7 = var2;
+         }
+
+         if (var7.installable()) {
+            long var3 = this.generation.incrementAndGet();
+            byte[] var5 = (byte[])this.offeredWire.clone();
+            UpdateManifest.Release var6 = var2.release();
+            this.snapshot = new UpdateService.Snapshot(
+               UpdateService.State.CHECKING, var6, var6.size(), "Revalidating installation approval", var2.cached(), true, var2.checkedAt(), var2.installedNotice()
             );
+            this.worker
+               .execute(
+                  () -> {
+                     try {
+                        this.store.locked(() -> {
+                           UpdateService var6x;
+                           label24: {
+                              int var10000x = M;
+                              UpdateManifest.Verified var4 = this.store.verify(var5, this.trust, this.host, this.clock.instant());
+                              int var3xx = var10000x;
+                              boolean var5xx = var4.release().equals(var6);
+                              if (var3xx == 0) {
+                                 if (!var5xx) {
+                                    throw new IOException("Release approval mismatch or version downgrade");
+                                 }
+
+                                 var6x = this;
+                                 if (var3xx != 0) {
+                                    break label24;
+                                 }
+
+                                 var5xx = newer(this.identity, var6);
+                              }
+
+                              if (!var5xx) {
+                                 throw new IOException("Release approval mismatch or version downgrade");
+                              }
+
+                              ArtifactVerifier.verify(this.store.file("artifact.bin"), var6, this.host);
+                              var6x = this;
+                           }
+
+                           var6x.store.queue(var6, this.clock.instant());
+                           return null;
+                        });
+                        this.deliver(
+                           var3,
+                           () -> this.snapshot = new UpdateService.Snapshot(
+                              UpdateService.State.QUEUED, var6, var6.size(), "Update ready. It installs when you close Minecraft, and the next launch uses it.", var2.cached(), true, var2.checkedAt(), var2.installedNotice()
+                           )
+                        );
+                        this.log.accept("Exact verified release approved; it installs after Minecraft closes", null);
+                     } catch (Exception var7x) {
+                        this.log.accept("Installation approval failed", var7x);
+                        this.deliver(
+                           var3,
+                           () -> this.snapshot = new UpdateService.Snapshot(
+                              UpdateService.State.READY, var6, var6.size(), "Approval failed. Cancel this download and check again.", var2.cached(), true, var2.checkedAt(), var2.installedNotice()
+                           )
+                        );
+                     }
+                  }
+               );
+            return;
+         }
       }
    }
 
    public synchronized void cancel() {
-      if (!this.closed && this.snapshot.state() != UpdateService.State.STARTING && this.snapshot.state() != UpdateService.State.CANCELLING) {
-         UpdateService.Snapshot var1 = this.snapshot;
-         long var2 = this.generation.incrementAndGet();
-         this.token.cancel();
-         this.snapshot = new UpdateService.Snapshot(
-            UpdateService.State.CANCELLING,
-            var1.release(),
-            var1.downloaded(),
-            "Cancelling update",
-            var1.cached(),
-            var1.installable(),
-            var1.checkedAt(),
-            var1.installedNotice()
-         );
-         this.worker
-            .execute(
-               () -> {
-                  try {
-                     this.store.locked(() -> {
-                        this.store.cancelStaged();
-                        return null;
-                     });
-                     boolean var4 = this.installable();
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           var1.release() != null && this.safeNewer(var1.release()) ? UpdateService.State.AVAILABLE : UpdateService.State.CURRENT,
-                           var1.release(),
-                           0L,
-                           "Update cancelled. The installed mod is unchanged.",
-                           var1.cached(),
-                           var4,
-                           var1.checkedAt(),
-                           var1.installedNotice()
-                        )
-                     );
-                  } catch (Exception var5) {
-                     this.log.accept("Update cancellation failed; queued approval could not be removed", var5);
-                     this.deliver(
-                        var2,
-                        () -> this.snapshot = new UpdateService.Snapshot(
-                           UpdateService.State.ERROR,
-                           var1.release(),
-                           0L,
-                           "Could not remove queued approval. Inspect the update folder before the next configured launch.",
-                           var1.cached(),
-                           false,
-                           var1.checkedAt(),
-                           var1.installedNotice()
-                        )
-                     );
-                  }
-               }
-            );
+      int var1 = M;
+      UpdateService var10000 = this;
+      if (var1 == 0) {
+         if (this.closed) {
+            return;
+         }
+
+         var10000 = this;
       }
+
+      label32: {
+         UpdateService.Snapshot var5 = var10000.snapshot;
+         if (var1 == 0) {
+            if (var10000.snapshot.state() == UpdateService.State.STARTING) {
+               return;
+            }
+
+            var10000 = this;
+            if (var1 != 0) {
+               break label32;
+            }
+
+            var5 = this.snapshot;
+         }
+
+         if (var5.state() == UpdateService.State.CANCELLING) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      UpdateService.Snapshot var2 = var10000.snapshot;
+      long var3 = this.generation.incrementAndGet();
+      this.token.cancel();
+      this.snapshot = new UpdateService.Snapshot(
+         UpdateService.State.CANCELLING,
+         var2.release(),
+         var2.downloaded(),
+         "Cancelling update",
+         var2.cached(),
+         var2.installable(),
+         var2.checkedAt(),
+         var2.installedNotice()
+      );
+      this.worker
+         .execute(
+            () -> {
+               try {
+                  this.store.locked(() -> {
+                     this.store.cancelStaged();
+                     return null;
+                  });
+                  boolean var4 = this.installable();
+                  this.deliver(
+                     var3,
+                     () -> this.snapshot = new UpdateService.Snapshot(
+                        var2.release() != null && this.safeNewer(var2.release()) ? UpdateService.State.AVAILABLE : UpdateService.State.CURRENT,
+                        var2.release(),
+                        0L,
+                        "Update cancelled. The installed mod is unchanged.",
+                        var2.cached(),
+                        var4,
+                        var2.checkedAt(),
+                        var2.installedNotice()
+                     )
+                  );
+               } catch (Exception var5x) {
+                  this.log.accept("Update cancellation failed; queued approval could not be removed", var5x);
+                  this.deliver(
+                     var3,
+                     () -> this.snapshot = new UpdateService.Snapshot(
+                        UpdateService.State.ERROR, var2.release(), 0L, "Could not remove queued approval. Inspect the update folder before the next configured launch.", var2.cached(), false, var2.checkedAt(), var2.installedNotice()
+                     )
+                  );
+               }
+            }
+         );
    }
 
    private boolean installable() {
+      int var1 = M;
+
       try {
-         return this.leaseReady && !this.host.platform().equals("other") && this.store.installable();
-      } catch (IOException var2) {
+         UpdateService var10000 = this;
+         if (var1 == 0) {
+            if (!this.leaseReady) {
+               return false;
+            }
+
+            var10000 = this;
+         }
+
+         if (var1 == 0) {
+            if (var10000.host.platform().equals("other")) {
+               return false;
+            }
+
+            var10000 = this;
+         }
+
+         boolean var4 = var10000.store.installable();
+         return var1 != 0 ? var4 : var4;
+      } catch (IOException var3) {
          return false;
       }
    }
@@ -574,7 +769,17 @@ public final class UpdateService implements AutoCloseable {
 
    private void deliver(long var1, Runnable var3) {
       this.callbacks.execute(() -> {
-         if (!this.closed && this.generation.get() == var1) {
+         int var4 = M;
+         UpdateService var10000 = this;
+         if (var4 == 0) {
+            if (this.closed) {
+               return;
+            }
+
+            var10000 = this;
+         }
+
+         if (var10000.generation.get() == var1) {
             var3.run();
          }
       });
@@ -598,6 +803,11 @@ public final class UpdateService implements AutoCloseable {
       this.transport.close();
    }
 
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
    public record Snapshot(
       UpdateService.State state,
       UpdateManifest.Release release,
@@ -609,22 +819,47 @@ public final class UpdateService implements AutoCloseable {
       String installedNotice
    ) {
       public boolean busy() {
-         return this.state == UpdateService.State.STARTING
-            || this.state == UpdateService.State.CHECKING
-            || this.state == UpdateService.State.DOWNLOADING
-            || this.state == UpdateService.State.CANCELLING;
+         int var1 = UpdateService.M;
+         UpdateService.Snapshot var10000 = this;
+         if (var1 == 0) {
+            if (this.state == UpdateService.State.STARTING) {
+               return true;
+            }
+
+            var10000 = this;
+         }
+
+         UpdateService.State var2 = var10000.state;
+         if (var1 == 0) {
+            if (var10000.state == UpdateService.State.CHECKING) {
+               return true;
+            }
+
+            if (var1 != 0) {
+               return this.state == UpdateService.State.CANCELLING;
+            }
+
+            var2 = this.state;
+         }
+
+         return var2 == UpdateService.State.DOWNLOADING ? true : this.state == UpdateService.State.CANCELLING;
       }
    }
 
    public enum State {
-      STARTING,
-      CHECKING,
-      CURRENT,
-      AVAILABLE,
-      DOWNLOADING,
-      READY,
-      QUEUED,
-      CANCELLING,
-      ERROR;
+      STARTING(),
+      CHECKING(),
+      CURRENT(),
+      AVAILABLE(),
+      DOWNLOADING(),
+      READY(),
+      QUEUED(),
+      CANCELLING(),
+      ERROR();
+
+      // $VF: Irreducible bytecode was duplicated to produce valid code
+      // $VF: Failed to inline enum fields
+      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+      
    }
 }

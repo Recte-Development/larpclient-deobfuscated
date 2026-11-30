@@ -1,112 +1,169 @@
 package com.larpclient;
 
-import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.larpclient.module.Module;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 public final class hg {
-   public static final double q = 1.7;
-   public static final double r = 0.85;
-   public static final double g = 1.85;
-   public static final double f = 1.02;
-   public static final hg.k c = new hg.k(new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 1.0, 0.0), new Vec3(0.0, 0.0, 1.0));
+   private static  ArrayDeque<String> m;
+   private static String t;
+   private static  Set<String> z;
+   private static  Pattern E;
+   private static  String[] a;
+   private static  String[] b;
 
-   public static double j(double var0) {
-      return n5.g((var0 - 0.85) / 1.0);
+   public static String q(String var0) {
+      return var0 == null ? "" : E.matcher(var0).replaceAll("[redacted]").replaceAll("(?:[A-Za-z]:\\\\|/home/|/Users/)[^\\s\"']+", "[path]").replace('§', ' ');
    }
 
-   public static Vec3 Y(n5 var0, double var1) {
-      double var3 = Math.sin(Math.max(0.0, var1 - 1.85) * 2.4) * 0.045;
-      return var0.r.add(0.0, 2.75 + var3, 0.0);
+   public static synchronized void m(String var0, hg.l var1) {
+      C(var0, var1.name());
    }
 
-   public static hg.k M(Vec3 var0, Vec3 var1, Vec3 var2, Vec3 var3) {
-      Vec3 var4 = var1.subtract(var0);
-      if (var4.lengthSqr() < 1.0E-10) {
-         var4 = var2.cross(var3);
-      }
-
-      if (var4.lengthSqr() < 1.0E-10) {
-         var4 = c.normal;
-      }
-
-      var4 = var4.normalize();
-      Vec3 var5 = var2.subtract(var4.scale(var2.dot(var4)));
-      if (var5.lengthSqr() < 1.0E-10) {
-         var5 = var3.cross(var4);
-      }
-
-      if (var5.lengthSqr() < 1.0E-10) {
-         Vec3 var6 = Math.abs(var4.y) < 0.9 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(0.0, 0.0, 1.0);
-         var5 = var6.cross(var4);
-      }
-
-      var5 = var5.normalize();
-      return new hg.k(var5, var4.cross(var5).normalize(), var4);
-   }
-
-   public static hg.h T(n5 var0, double var1, hg.k var3, int var4) {
-      n.p var5 = b4.i.get(var4);
-      Vec3 var6 = Y(var0, var1).add(var3.normal.scale(var4 < 3 ? 0.035 : -0.035));
-      return new hg.h(i(var6, var3, var5.from()), i(var6, var3, var5.to()));
-   }
-
-   private static Vec3 i(Vec3 var0, hg.k var1, Vec3 var2) {
-      return var0.add(var1.right.scale(var2.x * 1.02)).add(var1.up.scale(-var2.z * 1.02));
-   }
-
-   private static Quaternionf s(hg.k var0) {
-      Vec3 var1 = var0.right.scale(-1.0);
-      Vec3 var2 = var0.up;
-      Vec3 var3 = var0.normal.scale(-1.0);
-      return new Quaternionf()
-         .setFromNormalized(
-            new Matrix3f()
-               .setColumn(0, new Vector3f((float)var1.x, (float)var1.y, (float)var1.z))
-               .setColumn(1, new Vector3f((float)var2.x, (float)var2.y, (float)var2.z))
-               .setColumn(2, new Vector3f((float)var3.x, (float)var3.y, (float)var3.z))
-         );
-   }
-
-   public static n5.p k(n5 var0, int var1, double var2, hg.k var4) {
-      double var5 = j(var2);
-      double var7 = 1.7 * n5.g(var2 / 0.85);
-      double var9 = n5.H(var1, var0.Q) / 16.0 * 0.9375;
-      double var11 = (24.0 - n5.a[var1][1]) / 16.0 * 0.9375;
-      Vec3 var13 = var0.r.add(0.0, 1.05 + var7, 0.0).add(var4.right.scale(var9)).add(var4.up.scale(var11 - 1.05));
-      hg.h var14 = T(var0, var2, var4, var1);
-      double var15 = var1 < 2 ? 0.5 : (!var0.Q || var1 != 2 && var1 != 3 ? 0.25 : 0.1875);
-      double var17 = var1 == 0 ? 0.5 : 0.75;
-      double var19 = var1 == 0 ? 0.5 : 0.25;
-      double var21 = var1 == 1 ? 0.22 : 0.18;
-      Vec3 var23 = new Vec3(var21 / (var15 * 0.9375), var14.length() / (var17 * 0.9375), 0.14 / (var19 * 0.9375));
-      n.p var24 = b4.i.get(var1);
-      Vec3 var25 = var24.to().subtract(var24.from()).normalize();
-      double var26 = Math.atan2(-var25.x, var25.z);
-      Quaternionf var28 = s(var4).rotateZ((float)(var26 * var5));
-      Vec3 var29 = var13.lerp(var14.center(), var5).add(var4.normal.scale(Math.sin(var5 * Math.PI) * 0.18 * (var1 < 3 ? 1 : -1)));
-      double var30 = n5.g((4.6 - var2) / 0.75);
-      return new n5.p(var29, 0.0, 0.0, 0.0, 1.0, var30, 0.0, false, var28, new Vec3(1.0, 1.0, 1.0).lerp(var23, var5));
-   }
-
-   private hg() {
-   }
-
-   public record h(Vec3 from, Vec3 to) {
-      public Vec3 center() {
-         return this.from.lerp(this.to, 0.5);
-      }
-
-      public Vec3 tangent() {
-         return this.to.subtract(this.from).normalize();
-      }
-
-      public double length() {
-         return this.from.distanceTo(this.to);
+   public static synchronized void L(String var0, String var1, Throwable var2) {
+      if (z.contains(var0)) {
+         C(var0, var1 + " event");
+         if (var2 != null) {
+            t = "[Larp/" + var0 + "] " + var2.getClass().getSimpleName();
+         }
       }
    }
 
-   public record k(Vec3 right, Vec3 up, Vec3 normal) {
+   private static void C(String var0, String var1) {
+      if (z.contains(var0)) {
+         if (m.size() == 80) {
+            m.removeFirst();
+         }
+
+         m.addLast("[Larp/" + var0 + "] " + var1);
+      }
+   }
+
+   public static synchronized String m() {
+      return String.join("\n", m);
+   }
+
+   public static synchronized String T() {
+      return t;
+   }
+
+   public static JsonObject K(String var0, String var1, String var2, String var3, List<String> var4) {
+      int var5 = rd.E;
+      String var10000 = var0;
+      if (var5 == 0) {
+         var0 = q(var0).trim();
+         var1 = q(var1).trim();
+         if (var0.isEmpty()) {
+            throw new IllegalArgumentException("Enter a title (1\u2013120 characters) and description (10\u20134000 characters).");
+         }
+
+         var10000 = var0;
+      }
+
+      int var9 = var10000.length();
+      if (var5 == 0) {
+         if (var9 > 120) {
+            throw new IllegalArgumentException("Enter a title (1\u2013120 characters) and description (10\u20134000 characters).");
+         }
+
+         var9 = var1.length();
+      }
+
+      if (var5 == 0) {
+         if (var9 < 10) {
+            throw new IllegalArgumentException("Enter a title (1\u2013120 characters) and description (10\u20134000 characters).");
+         }
+
+         var9 = var1.length();
+      }
+
+      if (var9 <= 4000) {
+         JsonObject var6;
+         String var10001;
+         String var10002;
+         label74: {
+            var6 = new JsonObject();
+            var6.addProperty("title", var0);
+            var6.addProperty("description", var1);
+            var6.addProperty("minecraftVersion", rd.V);
+            var6.addProperty("larpVersion", rd.p);
+            var6.addProperty("fabricVersion", q(var2));
+            var10001 = "operatingSystem";
+            var10002 = var3;
+            String var10003 = "Windows";
+            if (var5 == 0) {
+               if (var3.contains(var10003)) {
+                  var10002 = "Windows";
+                  break label74;
+               }
+
+               var10002 = var3;
+               var10003 = "Mac";
+            }
+
+            if (var5 == 0) {
+               if (var10002.contains(var10003)) {
+                  var10002 = "macOS";
+                  break label74;
+               }
+
+               var10002 = var3;
+               if (var5 != 0) {
+                  break label74;
+               }
+
+               var10003 = "Linux";
+            }
+
+            var10002 = var10002.contains(var10003) ? "Linux" : "Other";
+         }
+
+         var6.addProperty(var10001, var10002);
+         JsonArray var7 = new JsonArray();
+         var4.stream().sorted().limit(200L).filter(var0x -> var0x.matches("[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}")).forEach(var7::add);
+         var6.add("enabledModules", var7);
+         var6.addProperty("logs", m());
+         JsonObject var10 = var6;
+         if (var5 == 0) {
+            var6.addProperty("exception", T());
+            if (var6.toString().getBytes(StandardCharsets.UTF_8).length > 32768) {
+               throw new h9(413, "REQUEST_TOO_LARGE");
+            }
+
+            var10 = var6;
+         }
+
+         if (Module.Z) {
+            rd.E = ++var5;
+         }
+
+         return var10;
+      } else {
+         throw new IllegalArgumentException("Enter a title (1\u2013120 characters) and description (10\u20134000 characters).");
+      }
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
+   public enum l {
+      N(),
+      h(),
+      n(),
+      t(),
+      g(),
+      J();
+
+      // $VF: Irreducible bytecode was duplicated to produce valid code
+      // $VF: Failed to inline enum fields
+      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+      
    }
 }

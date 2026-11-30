@@ -1,141 +1,161 @@
 package com.larpclient;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.world.phys.Vec3;
+import com.larpclient.module.Module;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.Locale;
 
-public final class pw {
-   private final ArrayDeque<pw.l> R = new ArrayDeque<>();
-   private double P = -100.0;
-   private Vec3 h;
-   private boolean B;
-   private List<pw.h> f = List.of();
-   private boolean K;
-   public double k = 1.2;
-   public double e = 2.4;
-   public double x = 0.45;
-   public int E = 6;
-   public int b = -8798209;
-   public boolean a = (boolean)1;
-   public String I = "Original";
-   public String G = "Smooth";
+public record pw(int mapId, String image, String fit, boolean visible) {
+   public static final int MAX_PATH = 1024;
+   private static  String[] a;
+   private static  String[] b;
 
-   public boolean C() {
-      return this.K;
-   }
-
-   public void l(Vec3 var1) {
-      if (this.B) {
-         this.B = (boolean)0;
-         this.F();
+   public pw(int mapId, String image, String fit, boolean visible) {
+      boolean var10000 = s2.Q;
+      
+      boolean var5 = var10000;
+      if (mapId < 0) {
+         throw new IllegalArgumentException("Map IDs are 0 or more");
       }
 
-      ArrayList var2 = new ArrayList();
-      this.K = (boolean)0;
-
-      for (pw.l var4 : this.R) {
-         EntityRenderState var5 = var4.state;
-         double var6 = var5.x - var1.x;
-         double var8 = var5.y - var1.y;
-         double var10 = var5.z - var1.z;
-         if (!(var6 * var6 + var8 * var8 + var10 * var10 > 2304.0)) {
-            double var12 = Math.clamp((hz.Q() - var4.born) / var4.lifetime, 0.0, 1.0);
-            double var14 = this.x * (this.G.equals("Linear") ? 1.0 - var12 : pr.k(1.0 - var12));
-            if (!(var14 <= 0.0)) {
-               w7.b var16 = switch (this.I) {
-                  case "Original" -> w7.b.n;
-                  case "Silhouette" -> w7.b.q;
-                  case "Hologram" -> w7.b.Q;
-                  default -> w7.b.E;
-               };
-               var2.add(new pw.h(var5, var16, this.I.equals("Theme Tint") ? c.y : this.b, var14, this.a));
-               this.K = this.K | this.a;
-            }
+      String var7 = image;
+      if (!var5) {
+         if (image == null) {
+            throw new IllegalArgumentException("Choose an image file");
          }
+
+         var7 = image;
       }
 
-      this.f = List.copyOf(var2);
-   }
+      if (!var5) {
+         if (var7.isBlank()) {
+            throw new IllegalArgumentException("Choose an image file");
+         }
 
-   public void R() {
-      while (this.R.size() > Math.clamp(this.E, 1, 12)) {
-         this.R.removeFirst();
+         var7 = image;
       }
 
-      this.R.removeIf(var0 -> hz.S() - var0.born >= var0.lifetime);
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1.player == null || !var1.player.isAlive()) {
-         this.t();
+      if (!var5) {
+         if (var7.length() > 1024) {
+            throw new IllegalArgumentException("Choose an image file");
+         }
+
+         var7 = image;
+      }
+
+      if (!var5) {
+         if (var7.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("Choose an image file");
+         }
+
+         var7 = h1.a.M(fit).J;
+      }
+
+      fit = var7;
+      this.mapId = mapId;
+      this.image = image;
+      this.fit = fit;
+      this.visible = visible;
+      if (Module.Z) {
+         s2.Q = !var5;
       }
    }
 
-   public void g() {
-      this.B = (boolean)1;
+   public pw withVisible(boolean var1) {
+      return new pw(this.mapId, this.image, this.fit, var1);
    }
 
-   private void F() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1.player != null && var1.player.isAlive()) {
-         double var2 = hz.S();
-         Vec3 var4 = var1.player.position();
-         if (!(var2 - this.P < this.k) && (this.h == null || !(this.h.distanceToSqr(var4) < 0.04))) {
-            if (this.h == null) {
-               this.h = var4;
-               this.P = var2;
-            } else if (this.h.distanceToSqr(var4) > 64.0) {
-               this.t();
-               this.h = var4;
-               this.P = var2;
-            } else {
-               EntityRenderState var5 = w7.u(var1.player, 1.0F);
-               var5.nameTag = null;
-               var5.scoreText = null;
-               var5.shadowPieces.clear();
-               var5.outlineColor = 0;
+   public String fileName() {
+      boolean var1 = s2.Q;
 
-               while (this.R.size() >= Math.clamp(this.E, 1, 12)) {
-                  this.R.removeFirst();
+      try {
+         Path var2 = Path.of(this.image).getFileName();
+         Path var10000 = var2;
+         if (!var1) {
+            if (var2 == null) {
+               return this.image;
+            }
+
+            var10000 = var2;
+         }
+
+         return var10000.toString();
+      } catch (InvalidPathException var3) {
+         return this.image;
+      }
+   }
+
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   public static int parseId(String var0) {
+      boolean var1;
+      String var6;
+      label52: {
+         var1 = s2.Q;
+         var6 = var0;
+         if (!var1) {
+            if (var0 == null) {
+               var6 = "";
+               break label52;
+            }
+
+            var6 = var0.strip();
+         }
+
+         var6 = var6.toLowerCase(Locale.ROOT);
+      }
+
+      String var2 = var6;
+      var6 = var2;
+      if (!var1) {
+         if (var2.startsWith("#")) {
+            var2 = var2.substring(1);
+         }
+
+         var6 = var2;
+      }
+
+      if (!var1) {
+         if (var6.startsWith("map_")) {
+            var2 = var2.substring(4);
+         }
+
+         var6 = var2;
+      }
+
+      label38:
+      if (var1) {
+         try {
+            int var3 = Integer.parseInt(var6);
+            int var8 = var3;
+            if (!var1) {
+               if (var3 < 0) {
+                  throw new NumberFormatException();
                }
 
-               this.R.addLast(new pw.l(var5, var2, this.e));
-               this.h = var4;
-               this.P = var2;
+               var8 = var3;
             }
+
+            return var8;
+         } catch (NumberFormatException var4) {
+            throw new IllegalArgumentException("Map IDs are whole numbers such as 42");
+         }
+      } else {
+         if (var6.isEmpty()) {
+            throw new IllegalArgumentException("Type a map ID, or hold or look at the map");
+         }
+
+         try {
+            var6 = var2;
+            break label38;
+         } catch (NumberFormatException var5) {
+            throw new IllegalArgumentException("Map IDs are whole numbers such as 42");
          }
       }
    }
 
-   public boolean P() {
-      return this.R.isEmpty();
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   public void t() {
-      this.R.clear();
-      this.f = List.of();
-      this.K = this.B = (boolean)0;
-      this.h = null;
-      this.P = -100.0;
-   }
-
-   public void N(PoseStack var1, wh var2, boolean var3) {
-      long var4 = he.s();
-
-      for (pw.h var7 : this.f) {
-         if (!var3 || var7.bloom) {
-            w7.Q(var7.state, var1, var2, var7.material, var7.color, var7.alpha * (var3 ? 0.5 : 1.0), false);
-         }
-      }
-
-      he.T("GhostEcho", var4);
-   }
-
-   private record h(EntityRenderState state, w7.b material, int color, double alpha, boolean bloom) {
-   }
-
-   private record l(EntityRenderState state, double born, double lifetime) {
-   }
+   private static String a(int var0, int var1) { return ""; }
 }

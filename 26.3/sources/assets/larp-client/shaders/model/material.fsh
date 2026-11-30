@@ -5,17 +5,21 @@ in vec4 vertexColor;
 in float hue;
 in float surfaceLight;
 out vec4 fragColor;
-#if defined(LIQUID_GLASS) || defined(CHAMS_STYLE)
+#if defined(LIQUID_GLASS) || defined(CHAMS_STYLE) || defined(CHAMS_FX)
 in vec3 viewPosition;
 in vec3 viewNormal;
 #endif
 #ifdef LIQUID_GLASS
 in vec3 environmentColor;
+#endif
+#if defined(LIQUID_GLASS) || defined(CHAMS_FX)
 in vec2 faceCoord;
 #endif
 #ifdef CHAMS_STYLE
-in vec3 secondaryColor;
 in float shading;
+#endif
+#if defined(CHAMS_STYLE) || defined(CHAMS_FX)
+in vec3 secondaryColor;
 in float patternScale;
 float cell(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float valueNoise(vec2 p){
@@ -27,6 +31,19 @@ float fbm(vec2 p){
     float sum=0.0,amplitude=.5;
     for(int octave=0;octave<4;octave++){sum+=valueNoise(p)*amplitude;p=p*2.03+vec2(17.1,9.7);amplitude*=.5;}
     return sum/.9375;
+}
+#endif
+#ifdef CHAMS_FX
+in float height;
+in vec3 worldRay;
+vec2 cell2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+float cell3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float valueNoise3(vec3 p){
+    vec3 i=floor(p),f=fract(p);
+    f=f*f*(3.0-2.0*f);
+    vec2 o=vec2(1,0);
+    return mix(mix(mix(cell3(i),cell3(i+o.xyy),f.x),mix(cell3(i+o.yxy),cell3(i+o.xxy),f.x),f.y),
+               mix(mix(cell3(i+o.yyx),cell3(i+o.xyx),f.x),mix(cell3(i+o.yxx),cell3(i+o.xxx),f.x),f.y),f.z);
 }
 #endif
 vec3 rainbow(float h){return clamp(abs(fract(h+vec3(0,2.0/3.0,1.0/3.0))*6.0-3.0)-1.0,0.0,1.0);}
@@ -154,6 +171,115 @@ void main(){
 #elif defined(RAINBOW)
     vec3 c=mix(vec3(1),rainbow(hue),vertexColor.r)*vertexColor.g;
     fragColor=vec4(c*mix(.3,1.0,sqrt(dot(skin.rgb,vec3(.2126,.7152,.0722))))*clamp((surfaceLight-.58)*1.6+.36,.34,1.0),skin.a*vertexColor.a);
+#elif defined(CHAMS_FX)
+    // Entity Chams styles shade the nearest surface into the mask; the post pass outlines, glows and
+    // composites it. Plasma, Force Field and Wireframe are emissive: their brightness becomes coverage.
+    vec3 primary=vertexColor.rgb, second=secondaryColor;
+    vec3 n=normalize(viewNormal), v=normalize(-viewPosition);
+    // Two-sided: flat items and capes seen from behind still face the camera.
+    float facing=abs(dot(n,v));
+    float rim=pow(1.0-facing,2.5);
+    float lit=clamp((surfaceLight-.58)*1.6+.42,.3,1.12);
+    float detail=dot(skin.rgb,vec3(.2126,.7152,.0722));
+    // Skin pixels keep pattern density equal on skins, armor and items regardless of texture size.
+    vec2 texel=texCoord0*vec2(textureSize(Sampler0,0));
+    vec2 p=texel*patternScale/8.0;
+    // Loop phase: every motion uses whole multiples of it, so the wrap is seamless.
+    float t=hue, angle=hue*6.2831853;
+    vec3 c;
+#if defined(FX_PLASMA)
+    vec2 q=p*1.5;
+    vec2 swirl=vec2(cos(angle),sin(angle))*.4;
+    vec2 warp=vec2(fbm(q+swirl),fbm(q+vec2(5.2,1.3)-swirl));
+    float field=fbm(q*1.3+warp*2.4+vec2(-sin(angle*2.0),cos(angle*2.0))*.12);
+    // Iso-lines of the warped field become filaments that travel across the body.
+    float x=field*5.5-t*4.0;
+    float d=abs(fract(x)-.5);
+    float w=fwidth(x);
+    float lod=smoothstep(.2,.7,w);
+    float filament=mix(1.0-smoothstep(0.0,.12+w,d),.35,lod);
+    float core=mix(1.0-smoothstep(0.0,.035+w*.6,d),.08,lod);
+    float surge=.55+.45*sin(angle*3.0+field*12.0);
+    c=second*(.22+.25*fbm(q*.7-swirl))+primary*(.1+filament*(.5+.5*surge)+rim*.55)+vec3(core*surge*.8);
+#elif defined(FX_FORCEFIELD)
+    vec2 q=p*2.6;
+    const vec2 s=vec2(1.0,1.7320508);
+    vec4 centers=floor(vec4(q,q-vec2(.5,1.0))/s.xyxy)+.5;
+    vec4 offsets=vec4(q-centers.xy*s,q-(centers.zw+.5)*s);
+    bool first=dot(offsets.xy,offsets.xy)<dot(offsets.zw,offsets.zw);
+    vec2 local=abs(first?offsets.xy:offsets.zw), id=first?centers.xy:centers.zw+.5;
+    // Zero on the cell border, one half at its center.
+    float edge=.5-max(dot(local,vec2(.5,.8660254)),local.x);
+    float w=fwidth(edge);
+    float lod=smoothstep(.06,.18,w);
+    float line=mix(1.0-smoothstep(.015,.045+w*1.5,edge),.35,lod);
+    float seed=cell(id);
+    // A pulse climbs the body; the cells it crosses light up and fade behind it.
+    float trail=pow(fract(height/2.4-t*3.0+seed*.06),7.0);
+    float spark=step(.82,seed)*pow(.5+.5*sin(angle*5.0+seed*40.0),6.0);
+    c=primary*(.06+.5*rim+.35*trail*(.5+.5*seed)+.4*spark+.12*(1.0-smoothstep(0.0,.5,edge)))
+        +mix(primary,vec3(1),.35+.4*trail)*line*(.55+.45*trail+.5*rim);
+#elif defined(FX_FRACTURE)
+    vec2 q=p*2.2+vec2(fbm(p*1.7),fbm(p*1.7+3.1))*.35;
+    vec2 base=floor(q), fq=fract(q), nearest=vec2(0), nearestCell=vec2(0);
+    float best=8.0;
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+        vec2 o=vec2(i,j), r=o+cell2(base+o)-fq;
+        float dd=dot(r,r);
+        if(dd<best){best=dd;nearest=r;nearestCell=o;}
+    }
+    // Distance to the nearest plate border, measured across the boundary between seeds.
+    float border=8.0;
+    for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
+        vec2 o=nearestCell+vec2(i,j), r=o+cell2(base+o)-fq, gap=r-nearest;
+        if(dot(gap,gap)>1e-5)border=min(border,dot(.5*(nearest+r),normalize(gap)));
+    }
+    float plate=cell(base+nearestCell);
+    float w=fwidth(border);
+    float lod=smoothstep(.05,.16,w);
+    float crack=mix(1.0-smoothstep(0.0,.03+w*1.2,border),.12,lod);
+    float heat=mix(exp(-border*14.0),.25,lod);
+    // Heat pulses rise up the body, offset per plate.
+    float flow=.6+.4*sin(height*5.0-angle*3.0+plate*6.2831853);
+    vec3 crust=second*(.45+.35*plate)*(.8+.4*fbm(q*2.3))*lit*(.85+.3*detail);
+    c=crust+primary*heat*.55*flow+mix(primary,vec3(1),.6*flow)*crack*(.7+.3*flow)+primary*rim*.2;
+#elif defined(FX_GALAXY)
+    // World-fixed directions from the camera, like a night sky seen through the model.
+    vec3 sky=normalize(worldRay)*patternScale;
+    vec3 drift=vec3(cos(angle),sin(angle*2.0)*.5,sin(angle))*.04;
+    float cloud=valueNoise3(sky*9.0+drift*4.0)*.55+valueNoise3(sky*21.0-drift*6.0)*.3+valueNoise3(sky*47.0)*.15;
+    // Dark dust lanes cut through the clouds.
+    float lane=1.0-smoothstep(0.0,.12,abs(valueNoise3(sky*13.0+vec3(7.3,2.1,5.9))-.5));
+    vec3 space=mix(second*.12,second*.9+primary*.25,smoothstep(.3,.8,cloud));
+    space=mix(space,mix(primary,vec3(1),.25),smoothstep(.6,.92,cloud)*.8)*(1.0-.55*lane);
+    float stars=0.0;
+    for(int layer=0;layer<3;layer++){
+        vec3 g=sky*(110.0+float(layer*layer)*45.0+float(layer)*55.0)+float(layer)*17.31;
+        vec3 id=floor(g), f=fract(g)-.5;
+        float seed=cell3(id), size=cell3(id+6.1);
+        vec3 offset=vec3(cell3(id+1.3),cell3(id+2.7),cell3(id+4.1))-.5;
+        // Stars never shrink below a pixel; smaller ones dim instead of flickering.
+        float radius=max(.12+.1*size,length(fwidth(g))*1.1);
+        float glow=1.0-smoothstep(0.0,radius,length(f-offset*.55));
+        float twinkle=.6+.4*sin(angle*float(3+layer*2)+seed*40.0);
+        stars+=step(.8+.04*float(layer),seed)*glow*glow*min(1.0,.14/radius)*twinkle*(1.0-.2*float(layer));
+    }
+    c=space*(.65+.45*lit)+mix(vec3(1),primary,.2)*min(stars,1.5)+primary*rim*.5;
+#elif defined(FX_WIREFRAME)
+    // Every model face is a quad, so its border is the cube's wire, a constant pixel width.
+    vec2 border=min(faceCoord,1.0-faceCoord)/max(fwidth(faceCoord),vec2(1e-5));
+    float wire=1.0-smoothstep(1.0,2.2,min(border.x,border.y));
+    // A faint grid on the skin pixels gives faces depth without crowding the wire.
+    vec2 gp=texel*patternScale, gw=max(fwidth(gp),vec2(1e-5));
+    vec2 gpx=(.5-abs(fract(gp)-.5))/gw;
+    float grid=(1.0-smoothstep(.3,1.1,min(gpx.x,gpx.y)))*(1.0-smoothstep(.2,.45,max(gw.x,gw.y)));
+    float band=pow(fract(height/2.0-t*3.0),10.0);
+    c=primary*(.1+.35*rim+.25*band)+primary*grid*(.1+.3*band)
+        +mix(primary,vec3(1),.45+.45*band)*wire;
+#else
+    c=primary*lit;
+#endif
+    fragColor=vec4(c,vertexColor.a);
 #elif defined(CHAMS_SURFACE)
     // Resolve one nearest cutout surface, retaining only the entity's range fade.
     fragColor=vertexColor;

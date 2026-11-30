@@ -1,292 +1,291 @@
 package com.larpclient;
 
-import com.larpclient.module.Module;
-import java.util.Set;
-import java.util.function.Predicate;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 
-public final class bt {
-   private static final Set<Item> H = Set.of(
-      Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.CHORUS_FRUIT, Items.PUFFERFISH, Items.SPIDER_EYE, Items.POISONOUS_POTATO, Items.SUSPICIOUS_STEW
-   );
-   public static final int r = 10;
-   public static final int U = 150;
-   private final Module J;
-   private int V = 20;
-   private int t = -100;
-   private pt.d b;
-   private boolean o;
-   private boolean Y;
+final class bt {
+   private static  String t;
+   private static final long z = 1500000000L;
+   private static Path y;
+   private static  String[] a;
+   private static  String[] b;
 
-   public bt(Module var1) {
-      this.J = var1;
+   private bt() {
    }
 
-   public void b() {
-      if (this.b != null) {
-         f7.h(this.b);
-      }
+   static synchronized boolean S(String var0) {
+      boolean var18 = false;
+      int var1 = md.n.n;
+      int var10000 = (com.larpclient.DecompiledValues.integer(G()));
+      if (var1 == 0) {
+         if (com.larpclient.DecompiledValues.bool(var10000)) {
+            long var2 = System.nanoTime() + 1500000000L;
 
-      this.b = null;
-      this.o = this.Y = (boolean)0;
-      this.V = 20;
-      this.t = -100;
-   }
+            try {
+               bu var4 = bu.n(var2);
 
-   public void v() {
-      this.b();
-      LocalPlayer var1 = Minecraft.getInstance().player;
-      if (var1 != null) {
-         this.V = var1.getFoodData().getFoodLevel();
-      }
-   }
+               boolean var15;
+               label148: {
+                  label149: {
+                     int var14;
+                     try {
+                        label114: {
+                           var4.h("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", var2, t);
+                           y = Files.createTempFile("larp-streamproof-", ".js");
+                           Files.writeString(y, m(var0), StandardCharsets.UTF_8);
+                           List var5 = var4.h("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "loadScript", var2, y.toString(), t);
+                           label113:
+                           if (var1 == 0) {
+                              if (var5 != null) {
+                                 var10000 = var5.size();
+                                 if (var1 != 0) {
+                                    break label114;
+                                 }
 
-   public static String L() {
-      LocalPlayer var0 = Minecraft.getInstance().player;
-      if (var0 == null) {
-         return null;
-      } else if (var0.isInLava()) {
-         return "In lava";
-      } else {
-         return var0.isUnderWater() && var0.getAirSupply() < var0.getMaxAirSupply() / 3 ? "Low on air" : null;
-      }
-   }
+                                 if (var10000 == 1) {
+                                    Object var7 = var5.getFirst();
+                                    if (var1 != 0) {
+                                       break label113;
+                                    }
 
-   public boolean T(int var1) {
-      LocalPlayer var2 = Minecraft.getInstance().player;
-      int var3 = var2.getFoodData().getFoodLevel();
-      boolean var4 = var2.isUsingItem();
-      if (this.b != null && this.Y && !var4) {
-         _q.c(this.J.getName(), "Finished eating ({}); hunger {}", this.b, var3);
-         f7.h(this.b);
-         this.b = null;
-         this.V = var3;
-      }
+                                    if (var7 instanceof Long var6) {
+                                       if (var1 != 0) {
+                                          break label113;
+                                       }
 
-      this.Y = (boolean)(var4 && this.b != null ? 1 : 0);
-      if (var3 > this.V) {
-         this.V = var3;
-      }
+                                       if (var6 >= 0L) {
+                                          label122: {
+                                             label121: {
+                                                bu var17 = var4;
+                                                String var10001 = "org.kde.KWin";
+                                                String var10002 = "/Scripting/Script" + var6;
+                                                String var10003 = "org.kde.kwin.Script";
+                                                String var10004 = "run";
+                                                long var10005 = var2;
+                                                String[] var10006 = new String[0];
+                                                if (var1 == 0) {
+                                                   if (var4.h(var10001, var10002, var10003, var10004, var2, var10006) != null) {
+                                                      break label121;
+                                                   }
 
-      pt.d var5 = null;
-      int var6 = -1;
-      if (var3 <= 10) {
-         var6 = i();
-         if (var6 >= 0) {
-            var5 = pt.d.p;
-         }
-      }
+                                                   var17 = var4;
+                                                   var10001 = "org.kde.KWin";
+                                                   var10002 = "/" + var6;
+                                                   var10003 = "org.kde.kwin.Script";
+                                                   var10004 = "run";
+                                                   var10005 = var2;
+                                                   var10006 = new String[0];
+                                                }
 
-      if (var5 == null && this.V - var3 >= var1 * 2) {
-         var6 = a(bt::N);
-         if (var6 >= 0) {
-            var5 = pt.d.i;
-         }
-      }
+                                                if (var17.h(var10001, var10002, var10003, var10004, var10005, var10006) == null) {
+                                                   var18 = false;
+                                                   break label122;
+                                                }
+                                             }
 
-      if (var5 == null) {
-         this.s();
-         return false;
-      }
+                                             var18 = true;
+                                          }
 
-      if (this.b != var5) {
-         if (this.b != null) {
-            f7.h(this.b);
-         }
+                                          var7 = var18;
+                                          if (var1 == 0) {
+                                             if (!var7) {
+                                                gw.C("StreamProof", "KWin loaded but did not run the screencast exclusion script");
+                                                P(var4, var2);
+                                                var15 = false;
+                                                break label148;
+                                             }
 
-         _q.z(this.J.getName(), "Eating {} at hunger {}", var5 == pt.d.p ? "food" : "a golden apple", var3);
-      }
+                                             gw.C("StreamProof", "KWin screencast exclusion script running ({}); needs Plasma 6.6 or newer to take effect", t);
+                                          }
 
-      this.b = var5;
-      f7.Q(var5, var6, var5 == pt.d.p ? bt::T : bt::N);
-      return true;
-   }
+                                          var15 = true;
+                                          break label149;
+                                       }
+                                    }
+                                 }
+                              }
 
-   private static boolean T(ItemStack var0) {
-      return var0.get(DataComponents.FOOD) != null && !H.contains(var0.getItem());
-   }
-
-   private static boolean N(ItemStack var0) {
-      return var0.is(Items.GOLDEN_APPLE) || var0.is(Items.ENCHANTED_GOLDEN_APPLE);
-   }
-
-   public void s() {
-      if (this.b != null) {
-         f7.h(this.b);
-      }
-
-      this.b = null;
-      this.Y = (boolean)0;
-   }
-
-   private static int i() {
-      Inventory var0 = Minecraft.getInstance().player.getInventory();
-      int var1 = -1;
-      int var2 = Integer.MIN_VALUE;
-
-      for (int var3 = 0; var3 < 9; var3++) {
-         ItemStack var4 = var0.getItem(var3);
-         FoodProperties var5 = var4.isEmpty() ? null : (FoodProperties)var4.get(DataComponents.FOOD);
-         if (var5 != null && !H.contains(var4.getItem())) {
-            int var6 = var4.is(Items.ROTTEN_FLESH) ? var5.nutrition() - 100 : var5.nutrition();
-            if (var6 > var2) {
-               var2 = var6;
-               var1 = var3;
-            }
-         }
-      }
-
-      return var1;
-   }
-
-   public static int a(Predicate<ItemStack> var0) {
-      Inventory var1 = Minecraft.getInstance().player.getInventory();
-
-      for (int var2 = 0; var2 < 9; var2++) {
-         if (var0.test(var1.getItem(var2))) {
-            return var2;
-         }
-      }
-
-      return -1;
-   }
-
-   public static boolean e(ItemStack var0) {
-      for (Holder var2 : var0.getEnchantments().keySet()) {
-         if (var2.is(Enchantments.MENDING)) {
-            return true;
-         }
-      }
-
-      return false;
-   }
-
-   public static int J(ItemStack var0) {
-      return var0.isDamageableItem() ? var0.getMaxDamage() - var0.getDamageValue() : Integer.MAX_VALUE;
-   }
-
-   public bt.x k(int var1, int var2) {
-      Minecraft var3 = Minecraft.getInstance();
-      LocalPlayer var4 = var3.player;
-      if (var1 >= 0 && var1 <= 8) {
-         ItemStack var5 = var4.getInventory().getItem(var1);
-         int var6 = J(var5);
-         if (var6 == Integer.MAX_VALUE) {
-            this.o = (boolean)0;
-            return bt.x.o;
-         }
-
-         int var7 = this.o ? (var6 < Math.min(var5.getMaxDamage(), var2 + 150) ? 1 : 0) : (var6 <= var2 ? 1 : 0);
-         if (var7 == 0) {
-            if (this.o) {
-               _q.z(this.J.getName(), "Tool repaired to {} uses", var6);
-            }
-
-            this.o = (boolean)0;
-            return bt.x.o;
-         } else {
-            int var8 = a(var0 -> var0.is(Items.EXPERIENCE_BOTTLE));
-            if (e(var5) && var8 >= 0) {
-               if (!this.o) {
-                  _q.z(this.J.getName(), "Repairing tool at {} uses with XP bottles", var6);
-               }
-
-               this.o = (boolean)1;
-               if (var4.getInventory().getSelectedSlot() != var1) {
-                  var4.getInventory().setSelectedSlot(var1);
-               }
-
-               if (_p.Q(this.J)) {
-                  b6.P(this.J, b6.w.x, var4.getYRot(), 88.0F, 0.35);
-               }
-
-               if (var4.getXRot() >= 70.0F && var4.tickCount - this.t >= 4) {
-                  _p.w(this.J, () -> {
-                     int var4x = a(var0 -> var0.is(Items.EXPERIENCE_BOTTLE));
-                     if (var4x >= 0) {
-                        Inventory var5x = var4.getInventory();
-                        var5x.setSelectedSlot(var4x);
-
-                        try {
-                           if (var3.gameMode.useItem(var4, InteractionHand.MAIN_HAND).consumesAction()) {
-                              h8.i(var4, InteractionHand.MAIN_HAND);
+                              gw.C("StreamProof", "KWin did not load the screencast exclusion script; full screen capture stays visible");
+                              A();
                            }
-                        } finally {
-                           var5x.setSelectedSlot(var1);
+
+                           var10000 = 0;
                         }
 
-                        this.t = var4.tickCount;
+                        var14 = var10000;
+                     } catch (Throwable var10) {
+                        if (var1 == 0 && var4 != null) {
+                           try {
+                              var4.close();
+                           } catch (Throwable var9) {
+                              var10.addSuppressed(var9);
+                           }
+                        }
+
+                        throw var10;
                      }
-                  }, () -> var3.player == var4 && this.J.isRuntimeActive() && var4.getXRot() >= 70.0F);
+
+                     bu var21 = var4;
+                     if (var1 == 0) {
+                        if (var4 == null) {
+                           return com.larpclient.DecompiledValues.bool(var14);
+                        }
+
+                        var21 = var4;
+                     }
+
+                     var21.close();
+                     return com.larpclient.DecompiledValues.bool(var14);
+                  }
+
+                  bu var19 = var4;
+                  if (var1 == 0) {
+                     if (var4 == null) {
+                        return var15;
+                     }
+
+                     var19 = var4;
+                  }
+
+                  var19.close();
+                  return var15;
                }
 
-               return bt.x.a;
-            } else {
-               if (this.o) {
-                  _q.z(this.J.getName(), "Stopped repairing at {} uses: {}", var6, e(var5) ? "no XP bottles left in the hotbar" : "no Mending");
+               bu var20 = var4;
+               if (var1 == 0) {
+                  if (var4 == null) {
+                     return var15;
+                  }
+
+                  var20 = var4;
                }
 
-               this.o = (boolean)0;
-               return var6 <= var2 ? bt.x.f : bt.x.o;
+               var20.close();
+               return var15;
+            } catch (IOException | RuntimeException var11) {
+               gw.C("StreamProof", "KWin screencast exclusion unavailable: {}", var11.getMessage());
+               A();
+               return false;
+            } catch (InterruptedException var12) {
+               Thread.currentThread().interrupt();
+               A();
+               return false;
             }
          }
-      } else {
-         this.o = (boolean)0;
-         return bt.x.o;
+
+         var10000 = 0;
       }
+
+      return com.larpclient.DecompiledValues.bool(var10000);
    }
 
-   public boolean t() {
-      return this.o;
-   }
+   static synchronized void J() {
+      bu var10 = null;
+      int var10000 = md.n.n;
+      long var1 = System.nanoTime() + 1500000000L;
+      int var0 = var10000;
 
-   public boolean w(Runnable var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      LocalPlayer var3 = var2.player;
-      int var4 = a(var0 -> var0.is(Items.EXPERIENCE_BOTTLE));
-      if (var4 < 0) {
-         return false;
-      }
+      try {
+         bu var3 = bu.n(var1);
 
-      if (var3.getInventory().getSelectedSlot() != var4) {
-         var3.getInventory().setSelectedSlot(var4);
-      }
-
-      if (_p.Q(this.J)) {
-         b6.P(this.J, b6.w.x, var3.getYRot(), 88.0F, 0.35);
-      }
-
-      if (var3.getXRot() >= 70.0F && var3.tickCount - this.t >= 4 && !var3.isUsingItem()) {
-         _p.w(this.J, () -> {
-            int var4x = a(var0 -> var0.is(Items.EXPERIENCE_BOTTLE));
-            if (var4x >= 0) {
-               var3.getInventory().setSelectedSlot(var4x);
-               if (var2.gameMode.useItem(var3, InteractionHand.MAIN_HAND).consumesAction()) {
-                  h8.i(var3, InteractionHand.MAIN_HAND);
-                  var1.run();
+         label47: {
+            try {
+               var10 = var3;
+               if (var0 != 0) {
+                  break label47;
                }
 
-               this.t = var3.tickCount;
+               P(var3, var1);
+               gw.C("StreamProof", "KWin screencast exclusion script unloaded");
+            } catch (Throwable var7) {
+               if (var0 == 0 && var3 != null) {
+                  try {
+                     var3.close();
+                  } catch (Throwable var6) {
+                     var7.addSuppressed(var6);
+                  }
+               }
+
+               throw var7;
             }
-         }, () -> var2.player == var3 && this.J.isRuntimeActive() && var3.getXRot() >= 70.0F);
+
+            if (var3 == null) {
+               return;
+            }
+
+            var10 = var3;
+         }
+
+         var10.close();
+      } catch (IOException | RuntimeException var8) {
+         gw.b("StreamProof", "Could not unload the KWin screencast exclusion script: {}", var8.getMessage());
+         A();
+      } catch (InterruptedException var9) {
+         Thread.currentThread().interrupt();
+         A();
+      }
+   }
+
+   private static void P(bu var0, long var1) throws IOException, InterruptedException {
+      try {
+         var0.h("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", var1, t);
+      } finally {
+         A();
+      }
+   }
+
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   private static void A() {
+      label22: {
+         int var0 = md.n.n;
+         Path var10000 = y;
+         if (var0 == 0) {
+            if (y == null) {
+               return;
+            }
+
+            try {
+               var10000 = y;
+            } catch (IOException var3) {
+               break label22;
+            }
+         }
+
+         try {
+            Files.deleteIfExists(var10000);
+         } catch (IOException var2) {
+         }
       }
 
-      return true;
+      y = null;
    }
 
-   public enum x {
-      o,
-      a,
-      f;
+   private static boolean G() {
+      int var10000 = md.n.n;
+      String var1 = System.getenv("XDG_CURRENT_DESKTOP") + ":" + System.getenv("KDE_SESSION_VERSION");
+      int var0 = var10000;
+      boolean var2 = var1.toUpperCase(Locale.ROOT).contains("KDE");
+      if (var0 == 0) {
+         var2 = var2 || System.getenv("KDE_FULL_SESSION") != null;
+      }
+
+      return var2;
    }
+
+   static String m(String var0) {
+      String var1 = "\"" + var0.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+      return "function larpHide(w) { if (w && w.caption === "
+         + var1
+         + ") w.excludeFromCapture = true; }\n(workspace.windowList ? workspace.windowList() : workspace.stackingOrder).forEach(larpHide);\nworkspace.windowAdded.connect(larpHide);\n";
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

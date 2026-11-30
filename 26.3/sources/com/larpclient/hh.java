@@ -1,248 +1,303 @@
 package com.larpclient;
 
-import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
+import com.larpclient.module.Module;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
-@Environment(EnvType.CLIENT)
 public final class hh {
-   private static final int l = 3;
-   private static final hh p = new hh();
-   public boolean x;
-   public boolean s;
-   private boolean L;
-   private boolean O;
-   private long r;
-   private int a = -1;
-   private ItemStack y = ItemStack.EMPTY;
+   public static final int Q = 200;
+   private static  DateTimeFormatter E;
+   private static  Object c;
+   private static  ArrayDeque<String> j;
+   private static long V;
+   public static int z;
+   private static  String[] a;
+   private static  String[] b;
 
    private hh() {
    }
 
-   public static hh R() {
-      return p;
+   public static void y(int var0, int var1, int var2) {
+      k("CARD", var0, var1, var2);
    }
 
-   public void b() {
-      this.x = (boolean)(!this.x ? 1 : 0);
+   public static void k(String var0, int var1, int var2, int var3) {
+      x(var0, var1, var2, var3, false);
    }
 
-   public void U(boolean var1) {
-      this.s = (boolean)(var1 && !hk.e().q() ? 1 : 0);
-   }
+   public static void x(String var0, int var1, int var2, int var3, boolean var4) {
+      int var5 = z;
+      int var10000 = var1;
+      if (var5 == 0) {
+         if (var1 < 1) {
+            return;
+         }
 
-   public void T() {
-      this.U(!this.s);
-   }
+         var10000 = var2;
+      }
 
-   public boolean y() {
-      return this.L;
-   }
+      if (var5 == 0) {
+         if (var10000 < 1) {
+            return;
+         }
 
-   public void a() {
-      this.L = (boolean)1;
-   }
+         var10000 = var3;
+      }
 
-   public void o() {
-      this.L = (boolean)0;
-   }
-
-   public boolean P() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (this.s && var1 != null && var1.player != null && var1.level != null && var1.gameMode != null && var1.getConnection() != null) {
-         int var2 = this.t();
-         return var2 >= 0 && var2 < 9;
-      } else {
-         return false;
+      if (var10000 >= 0) {
+         String var6 = J(var0);
+         String var7 = F(N(var0, var1), N(var0, var2), true, var4);
+         T("[" + LocalDateTime.now().format(E) + "] [" + var6 + "] " + var7 + "  (map " + var3 + ")");
       }
    }
 
-   public boolean U() {
-      if (!this.x && !this.s && !this.O) {
-         return false;
+   public static void Q(String var0, String var1) {
+      int var2 = z;
+      String var10000 = var1;
+      if (var2 == 0) {
+         if (var1 == null) {
+            return;
+         }
+
+         var10000 = var1;
       }
 
-      int var1 = this.t();
-      return var1 >= 0 && var1 < 9;
-   }
+      if (var2 == 0) {
+         if (var10000.isBlank()) {
+            return;
+         }
 
-   public void A(int var1) {
-      this.a = var1;
-   }
-
-   public int j() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1 == null || var1.player == null) {
-         return 0;
-      } else {
-         return this.U() && this.a >= 0 && this.a < 9 ? this.a : var1.player.getInventory().getSelectedSlot();
+         var10000 = "[" + LocalDateTime.now().format(E) + "] [" + J(var0) + "] " + var1.replace('\r', ' ').replace('\n', ' ');
       }
+
+      T(var10000);
    }
 
-   public int t() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1 != null && var1.player != null) {
-         Inventory var2 = var1.player.getInventory();
+   public static String N(String var0, int var1) {
+      int var2 = z;
+      int var10000 = (com.larpclient.DecompiledValues.integer(a(-3574, 14999).equals(J(var0))));
+      if (var2 == 0) {
+         if (var10000 != 0) {
+            if (var2 != 0) {
+               return Integer.toString(var1);
+            }
 
-         for (int var3 = 0; var3 < var2.getContainerSize(); var3++) {
-            if (K(var2.getItem(var3))) {
-               return var3;
+            if (var1 == 1) {
+               return "Ace";
             }
          }
 
-         return -1;
-      } else {
-         return -1;
+         var10000 = var1;
       }
+
+      return Integer.toString(var10000);
    }
 
-   private static boolean K(ItemStack var0) {
-      if (var0 != null && !var0.isEmpty() && var0.is(Items.FISHING_ROD)) {
-         Minecraft var1 = Minecraft.getInstance();
-         if (var1 != null && var1.level != null) {
-            Registry var2 = var1.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            Optional var3 = var2.getOptional(Enchantments.LURE);
-            return var3.isEmpty() ? false : EnchantmentHelper.getItemEnchantmentLevel(var2.wrapAsHolder((Enchantment)var3.get()), var0) >= 3;
-         } else {
-            return false;
+   public static String F(String var0, String var1, boolean var2, boolean var3) {
+      String var5 = null;
+      int var4 = z;
+      boolean var10000 = var2;
+      if (var4 == 0) {
+         if (!var2) {
+            return "Unrigged - Real " + var0;
          }
-      } else {
-         return false;
-      }
-   }
 
-   private static boolean a(ItemStack var0) {
-      return var0 != null && !var0.isEmpty() && var0.is(Items.FISHING_ROD);
-   }
-
-   private static ItemStack w(ItemStack var0) {
-      if (!a(var0)) {
-         return var0;
+         var10000 = var3;
       }
 
-      ItemStack var1 = var0.copy();
-      var1.remove(DataComponents.ENCHANTMENTS);
-      var1.remove(DataComponents.STORED_ENCHANTMENTS);
-      var1.remove(DataComponents.ITEM_NAME);
-      var1.remove(DataComponents.CUSTOM_NAME);
-      var1.remove(DataComponents.LORE);
-      return var1;
-   }
+      if (var4 == 0) {
+         String var10001;
+         label66: {
+            if (var10000) {
+               var5 = var0;
+               var10001 = var1;
+               if (var4 != 0) {
+                  break label66;
+               }
 
-   public ItemStack o(int var1, ItemStack var2) {
-      if (var1 < 0) {
-         return var2;
-      } else if ((this.x || this.s || this.O) && var1 == this.t()) {
-         return !this.y.isEmpty() ? this.y : ItemStack.EMPTY;
-      } else {
-         return var2;
-      }
-   }
+               if (!var0.equals(var1)) {
+                  String var6 = var0;
+                  if (var4 == 0) {
+                     var6 = var0.equals("Ace") ? "A" : var0;
+                  }
 
-   public ItemStack w() {
-      return this.y;
-   }
+                  var10001 = var1;
+                  if (var4 == 0) {
+                     var10001 = var1.equals("Ace") ? "A" : var1;
+                  }
 
-   public void m() {
-      this.y = ItemStack.EMPTY;
-   }
-
-   public void I(ItemStack var1) {
-      if (var1 != null && !var1.isEmpty()) {
-         if (this.y.isEmpty()) {
-            this.y = var1.copy();
-         } else if (ItemStack.matches(this.y, var1)) {
-            this.y.grow(var1.getCount());
-            if (this.y.getCount() > this.y.getMaxStackSize()) {
-               this.y.setCount(this.y.getMaxStackSize());
-            }
-         } else {
-            this.y = var1.copy();
-         }
-      }
-   }
-
-   public ItemStack P(int var1, ItemStack var2) {
-      return !this.x && !this.s ? var2 : w(var2);
-   }
-
-   public boolean Y() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1 != null && var1.player != null) {
-         return var1.player.getInventory().getSelectedSlot() == this.t() ? false : a(var1.player.getMainHandItem());
-      } else {
-         return false;
-      }
-   }
-
-   public void c(Minecraft var1) {
-      if (this.s && var1 != null && var1.player != null && var1.gameMode != null) {
-         if (var1.gui.screen() == null) {
-            int var2 = this.t();
-            if (var2 >= 9 && var2 < 36) {
-               long var3 = System.currentTimeMillis();
-               if (var3 - this.r >= 250L) {
-                  this.r = var3;
-                  this.q(var1, var2);
+                  return "[visual] " + var6 + " -> " + var10001;
                }
             }
+
+            var5 = var0;
+            if (var4 != 0) {
+               return "Real " + var0 + " -> " + (var3 ? "Spoofed " : "Rigged ") + var1;
+            }
+
+            var10001 = var1;
          }
+
+         var10000 = var5.equals(var10001);
+      }
+
+      return var10000 ? "Real " + var0 : "Real " + var0 + " -> " + (var3 ? "Spoofed " : "Rigged ") + var1;
+   }
+
+   public static void y(String var0) {
+      int var1 = z;
+      String var10000 = var0;
+      if (var1 == 0) {
+         if (var0 == null) {
+            return;
+         }
+
+         var10000 = var0;
+      }
+
+      if (var1 == 0) {
+         if (var10000.isBlank()) {
+            return;
+         }
+
+         var10000 = "Rig";
+      }
+
+      gw.a(var10000, "{}", var0);
+   }
+
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // $VF: Could not create synchronized statement, marking monitor enters and exits
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   public static List<String> i() {
+      Object var1 = c;
+      synchronized (c){} // $VF: monitorenter 
+      int var0 = z;
+      boolean var4 = false /* VF: Semaphore variable */;
+
+      ArrayList var10000;
+      try {
+         var4 = true;
+         var10000 = new ArrayList<>(j);
+         // $VF: monitorexit
+         var4 = false;
+      } finally {
+         if (var4) {
+            // $VF: monitorexit
+         }
+      }
+
+      if (Module.Z) {
+         z = ++var0;
+      }
+
+      return var10000;
+   }
+
+   public static long d() {
+      synchronized (c) {
+         return V;
       }
    }
 
-   private void q(Minecraft var1, int var2) {
-      Inventory var3 = var1.player.getInventory();
-      int var4 = -1;
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // $VF: Could not create synchronized statement, marking monitor enters and exits
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   public static void t() {
+      Object var1 = c;
+      synchronized (c){} // $VF: monitorenter 
+      int var0 = z;
+      boolean var4 = false /* VF: Semaphore variable */;
 
-      for (int var5 = 0; var5 < 9; var5++) {
-         if (var3.getItem(var5).isEmpty()) {
-            var4 = var5;
+      try {
+         var4 = true;
+         j.clear();
+         V++;
+         // $VF: monitorexit
+         var4 = false;
+      } finally {
+         if (var4) {
+            // $VF: monitorexit
+         }
+      }
+
+      if (var0 != 0) {
+         Module.Z = !Module.Z;
+      }
+   }
+
+   private static String J(String var0) {
+      int var1 = z;
+      String var10000 = var0;
+      if (var1 == 0) {
+         label20:
+         if (var0 != null) {
+            var10000 = var0;
+            if (var1 == 0) {
+               if (var0.isBlank()) {
+                  break label20;
+               }
+
+               var10000 = var0.trim().toUpperCase(Locale.ROOT).replace('_', ' ').replaceAll("[^A-Z0-9 /-]", "");
+            }
+
+            return var10000;
+         }
+
+         var10000 = "GAME";
+      }
+
+      return var10000;
+   }
+
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // $VF: Could not create synchronized statement, marking monitor enters and exits
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   private static void T(String var0) {
+      Object var2 = c;
+      synchronized (c){} // $VF: monitorenter 
+      int var1 = z;
+      boolean var5 = false /* VF: Semaphore variable */;
+
+      try {
+         var5 = true;
+         j.addLast(var0);
+
+         Object var10000;
+         while (true) {
+            if (j.size() > 200) {
+               var10000 = j.removeFirst();
+               if (var1 != 0) {
+                  break;
+               }
+
+               if (var1 == 0) {
+                  continue;
+               }
+            }
+
+            V++;
+            var10000 = var2;
             break;
          }
-      }
 
-      if (var4 < 0) {
-         int var11 = var3.getSelectedSlot();
-         if (var3.getItem(var11).isEmpty()) {
-            var4 = var11;
+         // $VF: monitorexit
+         var5 = false;
+      } finally {
+         if (var5) {
+            // $VF: monitorexit
          }
       }
 
-      if (var4 >= 0) {
-         int var12 = -1;
-
-         for (Slot var7 : var1.player.containerMenu.slots) {
-            if (var7.container == var3 && var7.getContainerSlot() == var2) {
-               var12 = var7.index;
-               break;
-            }
-         }
-
-         if (var12 >= 0) {
-            this.O = (boolean)1;
-
-            try {
-               var1.gameMode.handleContainerInput(var1.player.containerMenu.containerId, var12, var4, ContainerInput.SWAP, var1.player);
-            } finally {
-               this.O = (boolean)0;
-            }
-         }
-      }
+      gw.C("Rig", "{}", var0);
    }
 
-   public String y() {
-      return this.s ? "On" : "Off";
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

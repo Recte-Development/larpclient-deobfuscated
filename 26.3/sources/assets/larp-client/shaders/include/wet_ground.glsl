@@ -1,5 +1,5 @@
 // Shared terrain noise, sky reflection and Wet Ground surface for the vanilla and Sodium
-// terrain materials. Import after the LarpMaterial block.
+// terrain materials and the wet reflection pass. Import after the LarpMaterial block.
 float randomCell(vec2 cell) {
     return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -24,6 +24,8 @@ vec2 rainNormal(vec2 p, float seconds) {
             vec2 offset = q - id - seed;
             float radius = length(offset);
             float envelope = (radius - age * .85) * 16.0;
+            // Five widths from its crest a ring adds under 4e-6 of tilt; skip its sin and exp.
+            if (abs(envelope) > 5.0) continue;
             result += offset / max(radius, .001) * sin(envelope * 3.141593)
                 * exp(-envelope * envelope * .5) * (1.0-age) * (1.0-age);
         }
@@ -56,7 +58,9 @@ float wetSurface(inout vec4 color, vec3 position, vec3 world, float skyLight, ve
     float luminance=dot(color.rgb,vec3(.299,.587,.114));
     vec3 base=mix(color.rgb,mix(vec3(luminance),color.rgb,1.15),damp*(.5+.35*soak));
     base*=mix(1.0,.8,min(1.0,damp*(.35+.4*Sky.a+.45*soak)))*mix(1.0,Wet.w>.5?mix(.6,.46,soak):mix(.78,.56,soak),pool);
-    vec2 tilt=Wet.z>0.0 ? rainNormal(world.xz,WindTime.w)*Wet.z*(1.0-smoothstep(18.0,40.0,distance))*(1.0+Sky.a) : vec2(0);
+    // Ripples fade out by 40 blocks; past that they are not evaluated at all.
+    float ripple=Wet.z>0.0 ? Wet.z*(1.0-smoothstep(18.0,40.0,distance))*(1.0+Sky.a) : 0.0;
+    vec2 tilt=ripple>0.0 ? rainNormal(world.xz,WindTime.w)*ripple : vec2(0);
     vec3 n=normalize(vec3(tilt.x,1,tilt.y));
     vec3 direction=reflect(normalize(position),n);
     float reflectance=mix(.03,.2,soak);

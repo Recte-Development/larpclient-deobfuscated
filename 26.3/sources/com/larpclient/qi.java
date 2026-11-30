@@ -1,58 +1,221 @@
 package com.larpclient;
 
-import java.util.ArrayDeque;
-import java.util.Iterator;
+import com.google.gson.JsonObject;
 
-final class qi {
-   static final int r = 10;
-   static final int y = 4;
-   private final ArrayDeque<qi.z> Z = new ArrayDeque<>();
+public final class qi {
+   private static  String[] a;
+   private static  String[] b;
 
-   void q(long var1) {
-      this.Z.addLast(new qi.z(var1));
-      if (this.Z.size() > 10) {
-         this.Z.removeFirst();
-      }
+   private qi() {
    }
 
-   void M(long var1) {
-      Iterator var3 = this.Z.descendingIterator();
+   public static String M(String var0) {
+      int var10000;
+      String var2 = var0;
+      byte var3 = -1;
+      int var1 = kz.z;
+      var10000 = var2.hashCode();
+      label93:
+      if (var1 == 0) {
+         switch (var10000) {
+            case -1955878649:
+               var10000 = (var2.equals("Normal") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
 
-      while (var3.hasNext()) {
-         qi.z var4 = (qi.z)var3.next();
-         if (var4.V == var1 && !var4.o) {
-            var4.o = (boolean)1;
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 0;
+               if (var1 == 0) {
+                  break;
+               }
+            case -1085510111:
+               var10000 = (var2.equals("Default") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 1;
+               if (var1 == 0) {
+                  break;
+               }
+            case 2433880:
+               var10000 = (var2.equals("None") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 2;
+               if (var1 == 0) {
+                  break;
+               }
+            case 80301850:
+               var10000 = (var2.equals("Swipe") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 3;
+               if (var1 == 0) {
+                  break;
+               }
+            case -1814666802:
+               var10000 = (var2.equals("Smooth") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 4;
+               if (var1 == 0) {
+                  break;
+               }
+            case 79367:
+               var10000 = (var2.equals("Old") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 5;
+               if (var1 == 0) {
+                  break;
+               }
+            case -138073504:
+               var10000 = (var2.equals("Smooth 2") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 6;
+               if (var1 == 0) {
+                  break;
+               }
+            case 81225479:
+               var10000 = (var2.equals("Twist") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var3 = 7;
+               if (var1 == 0) {
+                  break;
+               }
+            case 2583650:
+               var10000 = (var2.equals("Spin") ? 1 : 0);
+               if (var1 != 0) {
+                  break label93;
+               }
+
+               if (var10000 != 0) {
+                  var3 = 8;
+               }
+         }
+
+         var10000 = var3;
+      }
+      return switch (var10000) {
+         case 0, 1, 2 -> "Mode 1";
+         case 3 -> "Mode 2";
+         case 4, 5 -> "Module 6";
+         case 6 -> "Mode 3";
+         case 7 -> "Mode 4";
+         case 8 -> "Mode 5";
+         default -> var0;
+      };
+   }
+
+   public static void d(JsonObject var0) {
+      int var1;
+      JsonObject var10000;
+      String var10001;
+      label51: {
+         var1 = kz.z;
+         var10000 = var0;
+         if (var1 == 0) {
+            if (var0.has("Swing")) {
+               var10000 = var0;
+               var10001 = "Swing";
+               if (var1 != 0) {
+                  break label51;
+               }
+
+               if (var0.get(var10001).isJsonPrimitive()) {
+                  var10000 = var0;
+                  var10001 = "Swing";
+                  if (var1 != 0) {
+                     break label51;
+                  }
+
+                  if (var0.getAsJsonPrimitive(var10001).isString()) {
+                     var0.addProperty("Swing", M(var0.get("Swing").getAsString()));
+                  }
+               }
+            }
+
+            var10000 = var0;
+         }
+
+         var10001 = "Swing Speed";
+      }
+
+      if (var1 == 0) {
+         if (!var10000.has(var10001)) {
             return;
          }
+
+         var10000 = var0;
+         if (var1 != 0) {
+            return;
+         }
+
+         var10001 = "Duration";
       }
-   }
 
-   int L() {
-      int var1 = 0;
-
-      for (qi.z var3 : this.Z) {
-         if (var3.o) {
-            var1++;
+      if (!var10000.has(var10001)) {
+         try {
+            double var2 = var0.get("Swing Speed").getAsDouble();
+            if (Double.isFinite(var2)) {
+               var0.addProperty("Duration", Math.clamp(var2 / 6.0, 0.25, 3.0));
+            }
+         } catch (RuntimeException var4) {
          }
       }
 
-      return var1;
+      var0.remove("Swing Speed");
    }
 
-   boolean V() {
-      return this.L() >= 4;
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   void N() {
-      this.Z.clear();
-   }
-
-   private static final class z {
-      final long V;
-      boolean o;
-
-      z(long var1) {
-         this.V = var1;
-      }
-   }
+   private static String a(int var0, int var1) { return ""; }
 }

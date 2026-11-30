@@ -1,50 +1,162 @@
 package com.larpclient;
 
-import com.mojang.blaze3d.platform.Window;
-import org.joml.Matrix3x2f;
+import java.util.function.IntConsumer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-record az(int width, int height, float scale) {
-   static final int MIN_WIDTH = 640;
-   static final int MIN_HEIGHT = 360;
-   static final int PAIRED_WIDTH = 766;
-   static final double MIN_PAIRED_UNIT = 1.5;
+public final class az extends ab {
+   private static final int[] Q = new int[]{-15198181, -1096636, -429290, -1395960, -14498466, -16337196, -12877066, -5745161, -1292135};
+   private final IntConsumer E;
+   private int e;
 
-   static az from(Window var0) {
-      return from(var0, 1.0);
+   public az(IntConsumer var1) {
+      this.E = var1;
+      this.x = 18;
    }
 
-   static az from(Window var0, double var1) {
-      return calculate(var0.getWidth(), var0.getHeight(), var0.getGuiScale(), var0.calculateScale(2, false), var1);
-   }
+   @Override
+   public void render(GuiGraphicsExtractor var1, int var2, int var3) {
+      az var10 = null;
+      int var10000 = (com.larpclient.DecompiledValues.integer(ab.j));
+      int var5 = Math.max(1, this.y / Q.length);
+      int var6 = Math.min(12, var5 - 1);
+      int var7 = 0;
+      boolean var4 = com.larpclient.DecompiledValues.bool(var10000);
 
-   static az calculate(int var0, int var1, int var2, int var3) {
-      return new az(Math.max(1, Math.ceilDiv(var0, var3)), Math.max(1, Math.ceilDiv(var1, var3)), (float)var3 / var2);
-   }
+      while (var7 < Q.length) {
+         label47: {
+            int var8;
+            label48: {
+               var8 = this.H + var7 * var5;
+               hm.O(var1, var8, this.p + 2, var6, var6, 4, Q[var7]);
+               bo.J(var1, var8, this.p + 2, var6, var6, 4.0F, gb.b(mk.G, 1.6), gb.b(mk.I, 2.0));
+               var10000 = mk.W;
+               if (!var4) {
+                  if (mk.W == Q[var7]) {
+                     bo.M(var1, var8 - 2, this.p, var6 + 4, var6 + 4, 6.0F, gb.n(mk.a, 0.8));
+                  }
 
-   static az calculate(int var0, int var1, int var2, int var3, double var4) {
-      if (var4 != 1.0 && Double.isFinite(var4)) {
-         double var6 = Math.max(var3, Math.min(var0 / 640.0, var1 / 360.0));
-         double var8 = Math.min(var3 * var4, var6);
-         return new az(Math.max(1, (int)Math.ceil(var0 / var8)), Math.max(1, (int)Math.ceil(var1 / var8)), (float)(var8 / var2));
-      } else {
-         return calculate(var0, var1, var2, var3);
+                  var10 = this;
+                  if (var4) {
+                     break label48;
+                  }
+
+                  var10000 = (com.larpclient.DecompiledValues.integer(this.G));
+               }
+
+               if (var10000 == 0) {
+                  break label47;
+               }
+
+               var10 = this;
+            }
+
+            if (!var4) {
+               if (!var10.S) {
+                  break label47;
+               }
+
+               var10 = this;
+            }
+
+            if (var10.e == var7) {
+               hm.B(var1, var8 - 2, this.p, var6 + 4, var6 + 4, 6);
+            }
+         }
+
+         var7++;
+         if (var4) {
+            break;
+         }
       }
    }
 
-   static az paired(Window var0, double var1) {
-      return paired(from(var0, var1), var0.getWidth(), var0.getHeight(), var0.getGuiScale());
-   }
+   @Override
+   public boolean click(double var1, double var3, int var5) {
+      boolean var6 = ab.j;
+      int var10000 = var5;
+      if (!var6) {
+         label20:
+         if (var5 == 0) {
+            az var7 = this;
+            double var10001 = var1;
+            if (!var6) {
+               if (!this.contains(var1, var3)) {
+                  break label20;
+               }
 
-   static az paired(az var0, int var1, int var2, int var3) {
-      if (var0.width() >= 766) {
-         return var0;
+               var7 = this;
+               var10001 = var1 - this.H;
+            }
+
+            var7.e = Math.clamp((int)var10001 / Math.max(1, this.y / Q.length), 0, Q.length - 1);
+            this.E.accept(Q[this.e]);
+            return true;
+         }
+
+         var10000 = 0;
       }
 
-      double var4 = var1 / 766.0;
-      return !(var4 < 1.5) && !(var4 >= var0.scale() * var3) ? new az(766, Math.max(1, (int)Math.ceil(var2 / var4)), (float)(var4 / var3)) : var0;
+      return com.larpclient.DecompiledValues.bool(var10000);
    }
 
-   Matrix3x2f transform() {
-      return new Matrix3x2f().scaling(this.scale);
+   @Override
+   public boolean key(int var1) {
+      boolean var2;
+      label55: {
+         var2 = ab.j;
+         int var10000 = var1;
+         if (!var2) {
+            if (var1 == 263) {
+               break label55;
+            }
+
+            var10000 = var1;
+         }
+
+         if (!var2) {
+            if (var10000 == 262) {
+               break label55;
+            }
+
+            var10000 = var1;
+         }
+
+         if (!var2) {
+            if (var10000 == 32) {
+               break label55;
+            }
+
+            var10000 = var1;
+         }
+
+         if (var2) {
+            return com.larpclient.DecompiledValues.bool(var10000);
+         }
+
+         if (var10000 != 257) {
+            return false;
+         }
+      }
+
+      int var10002;
+      label33: {
+         var10002 = var1;
+         if (!var2) {
+            if (var1 == 263) {
+               var10002 = -1;
+               break label33;
+            }
+
+            var10002 = var1;
+         }
+
+         if (!var2) {
+            var10002 = var10002 == 262 ? 1 : 0;
+         }
+      }
+
+      this.e = Math.floorMod(this.e + var10002, Q.length);
+      this.E.accept(Q[this.e]);
+      return true;
    }
 }

@@ -1,50 +1,109 @@
 package com.larpclient;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import java.util.ArrayList;
-import java.util.List;
+import com.larpclient.loader.nz;
+import com.larpclient.module.Module;
+import com.larpclient.module.vs;
+import net.minecraft.world.phys.Vec3;
 
-public record bx(List<JsonObject> items, int total, int offset, int limit) {
-   public static bx validate(JsonObject var0) {
-      try {
-         int var1 = var0.get("total").getAsInt();
-         int var2 = var0.get("offset").getAsInt();
-         int var3 = var0.get("limit").getAsInt();
-         if (var1 >= 0 && var2 >= 0 && var3 >= 1 && var3 <= 100) {
-            JsonArray var4 = var0.getAsJsonArray("items");
-            if (var4.size() > var3) {
-               throw wr.O();
-            }
+public final class bx {
+   private static  String a;
 
-            ArrayList var5 = new ArrayList();
-
-            for (JsonElement var7 : var4) {
-               JsonObject var8 = _4.J(var7).deepCopy();
-
-               for (String var10 : List.of("description", "author", "minecraftVersion", "larpVersion")) {
-                  if (!var8.has(var10) || var8.get(var10).isJsonNull()) {
-                     var8.addProperty(var10, "");
-                  }
-               }
-
-               st.f(var8, "id");
-               _4.p(_4.m(var8, "name", 32));
-               st.W(var8);
-               _4.m(var8, "description", 4000);
-               _4.m(var8, "author", 160);
-               _4.m(var8, "minecraftVersion", 40);
-               _4.m(var8, "larpVersion", 40);
-               var5.add(var8.deepCopy());
-            }
-
-            return new bx(List.copyOf(var5), var1, var2, var3);
-         } else {
-            throw wr.O();
+   public static Vec3 z(Vec3 var0, boolean var1) {
+      boolean var10000 = qe.L;
+      vs var3 = R();
+      boolean var2 = var10000;
+      nz var4 = var3 == null ? null : vs.m();
+      nz var5 = var4;
+      if (!var2) {
+         if (var4 == null) {
+            return var0;
          }
-      } catch (RuntimeException var11) {
-         throw wr.O();
+
+         var5 = var4;
+      }
+
+      return var5.apply(var0, var1, var3.u(), var3.j());
+   }
+
+   public static void t() {
+      boolean var10000 = qe.L;
+      nz var1 = vs.m();
+      boolean var0 = var10000;
+      nz var2 = var1;
+      if (!var0) {
+         if (var1 == null) {
+            return;
+         }
+
+         var2 = var1;
+      }
+
+      var2.localDamage();
+   }
+
+   public static Vec3 k(Vec3 var0, Vec3 var1) {
+      boolean var10000 = qe.L;
+      nz var3 = vs.m();
+      boolean var2 = var10000;
+      if (var3 == null) {
+         return var1;
+      }
+
+      vs var4;
+      double var5;
+      boolean var10003;
+      label31: {
+         var4 = R();
+         var10003 = var4 != null;
+         vs var10004 = var4;
+         if (!var2) {
+            if (var4 == null) {
+               var5 = 1.0;
+               break label31;
+            }
+
+            var10004 = var4;
+         }
+
+         var5 = var10004.u();
+      }
+
+      vs var10005 = var4;
+      if (!var2) {
+         if (var4 == null) {
+            return var3.localMotion(var0, var1, var10003, var5, 1.0);
+         }
+
+         var10005 = var4;
+      }
+
+      return var3.localMotion(var0, var1, var10003, var5, var10005.j());
+   }
+
+   private static vs R() {
+      boolean var10000 = qe.L;
+      Module var1 = rm.J(a);
+      boolean var0 = var10000;
+      Module var3 = var1;
+      if (!var0) {
+         if (!(var1 instanceof vs)) {
+            return null;
+         }
+
+         var3 = var1;
+      }
+
+      vs var2 = (vs)var3;
+      if (var0) {
+         return var2;
+      } else {
+         return var2.isRuntimeActive() ? var2 : null;
       }
    }
+
+   private bx() {
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 }

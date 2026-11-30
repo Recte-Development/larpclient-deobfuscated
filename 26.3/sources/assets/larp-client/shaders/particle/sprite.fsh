@@ -26,6 +26,10 @@ void main() {
     // Reversed depth clears at zero. Empty sky has no intersection to soften.
     if(scene > 0.0) c.a *= clamp((viewDistance(scene) - viewDistance(gl_FragCoord.z)) / DepthParams.z, 0.0, 1.0);
 #endif
+#ifdef DEPTH_CUTOUT
+    // Depth-only pass for soft sprites: only their dense part hides what draws later, such as clouds.
+    if(c.a<DEPTH_CUTOUT) discard;
+#endif
     if(c.a<0.002) discard;
 #ifdef PREMULTIPLIED
     c.rgb*=c.a;

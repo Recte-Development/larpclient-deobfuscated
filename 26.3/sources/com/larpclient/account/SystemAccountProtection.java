@@ -17,60 +17,136 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public final class SystemAccountProtection implements AccountVault.Protection {
-   private static final byte[] CONTEXT = "LarpClient Microsoft accounts v2".getBytes(StandardCharsets.UTF_8);
-   private static final String SERVICE = "com.larpclient.microsoft-accounts";
+   private static  byte[] CONTEXT;
+   private static  String SERVICE;
+   private static  String[] a;
+   private static  String[] b;
 
    @Override
    public byte[] protect(byte[] var1) throws AccountVault.Failure {
-      try {
-         if (Platform.isWindows()) {
-            return envelope(1, Crypt32Util.cryptProtectData(var1, CONTEXT, 1, "Larp Minecraft accounts", null));
-         }
+      boolean var2 = AccountVault.j;
 
-         String var2 = UUID.randomUUID().toString();
-         if (Platform.isMac()) {
-            mac(var2, var1);
-         } else {
-            if (!Platform.isLinux()) {
-               throw new AccountVault.Failure("Automatic account encryption is unavailable on this system.");
+      try {
+         byte var10000 = (byte)(com.larpclient.DecompiledValues.byteValue(Platform.isWindows()));
+         if (!var2) {
+            if (var10000 == 0) {
+               String var3;
+               label54: {
+                  var3 = UUID.randomUUID().toString();
+                  boolean var6 = Platform.isMac();
+                  if (!var2) {
+                     if (var6) {
+                        mac(var3, var1);
+                        if (!var2) {
+                           break label54;
+                        }
+                     }
+
+                     var6 = Platform.isLinux();
+                  }
+
+                  if (!var6) {
+                     throw new AccountVault.Failure("Automatic account encryption is unavailable on this system.");
+                  }
+
+                  linux(var3, var1);
+                  if (var2) {
+                     throw new AccountVault.Failure("Automatic account encryption is unavailable on this system.");
+                  }
+               }
+
+               var10000 = (byte)(com.larpclient.DecompiledValues.byteValue(Platform.isMac()));
+               if (!var2) {
+                  var10000 = (byte)(var10000 != 0 ? 2 : 3);
+               }
+
+               return envelope(var10000, var3.getBytes(StandardCharsets.US_ASCII));
             }
 
-            linux(var2, var1);
+            var10000 = 1;
          }
 
-         return envelope(Platform.isMac() ? 2 : 3, var2.getBytes(StandardCharsets.US_ASCII));
-      } catch (AccountVault.Failure var3) {
-         throw var3;
-      } catch (RuntimeException | LinkageError var4) {
+         return envelope(var10000, Crypt32Util.cryptProtectData(var1, CONTEXT, 1, "Larp Minecraft accounts", null));
+      } catch (AccountVault.Failure var4) {
+         throw var4;
+      } catch (RuntimeException | LinkageError var5) {
          throw unavailable();
       }
    }
 
    @Override
    public byte[] unprotect(byte[] var1) throws AccountVault.Failure {
+      boolean var2 = AccountVault.j;
+
       try {
-         if (var1.length < 2) {
-            throw unavailable();
-         } else {
-            byte[] var2 = Arrays.copyOfRange(var1, 1, var1.length);
-            if (var1[0] == 1 && Platform.isWindows()) {
-               return Crypt32Util.cryptUnprotectData(var2, CONTEXT, 1, null);
-            } else {
-               String var3 = new String(var2, StandardCharsets.US_ASCII);
-               if (!UUID.fromString(var3).toString().equals(var3)) {
-                  throw unavailable();
-               } else if (var1[0] == 2 && Platform.isMac()) {
-                  return mac(var3, null);
-               } else if (var1[0] == 3 && Platform.isLinux()) {
-                  return linux(var3, null);
-               } else {
-                  throw new AccountVault.Failure("These saved accounts belong to another system. Add them again on this computer.");
+         byte[] var10000 = var1;
+         if (!var2) {
+            if (var1.length < 2) {
+               throw unavailable();
+            }
+
+            var10000 = Arrays.copyOfRange(var1, 1, var1.length);
+         }
+
+         byte[] var3;
+         label71: {
+            var3 = var10000;
+            byte var7 = var1[0];
+            if (!var2) {
+               if (var7 != 1) {
+                  break label71;
                }
+
+               var7 = (byte)(com.larpclient.DecompiledValues.byteValue(Platform.isWindows()));
+            }
+
+            if (var7 != 0) {
+               return Crypt32Util.cryptUnprotectData(var3, CONTEXT, 1, null);
             }
          }
-      } catch (AccountVault.Failure var4) {
-         throw var4;
-      } catch (RuntimeException | LinkageError var5) {
+
+         String var4 = new String(var3, StandardCharsets.US_ASCII);
+         byte var8 = (byte)(com.larpclient.DecompiledValues.byteValue(UUID.fromString(var4).toString().equals(var4)));
+         if (!var2) {
+            if (var8 == 0) {
+               throw unavailable();
+            }
+
+            var8 = var1[0];
+         }
+
+         label64:
+         if (!var2) {
+            if (var8 == 2) {
+               var8 = (byte)(com.larpclient.DecompiledValues.byteValue(Platform.isMac()));
+               if (var2) {
+                  break label64;
+               }
+
+               if (var8 != 0) {
+                  return mac(var4, null);
+               }
+            }
+
+            var8 = var1[0];
+         }
+
+         if (!var2) {
+            if (var8 != 3) {
+               throw new AccountVault.Failure("These saved accounts belong to another system. Add them again on this computer.");
+            }
+
+            var8 = (byte)(com.larpclient.DecompiledValues.byteValue(Platform.isLinux()));
+         }
+
+         if (var8 != 0) {
+            return linux(var4, null);
+         } else {
+            throw new AccountVault.Failure("These saved accounts belong to another system. Add them again on this computer.");
+         }
+      } catch (AccountVault.Failure var5) {
+         throw var5;
+      } catch (RuntimeException | LinkageError var6) {
          throw unavailable();
       }
    }
@@ -97,144 +173,284 @@ public final class SystemAccountProtection implements AccountVault.Protection {
    }
 
    private static byte[] mac(String var0, byte[] var1) throws AccountVault.Failure {
-      NativeLibrary var2 = NativeLibrary.getInstance("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation");
-      NativeLibrary var3 = NativeLibrary.getInstance("/System/Library/Frameworks/Security.framework/Security");
-      Pointer var4 = var2.getFunction("CFDictionaryCreateMutable")
+      NativeLibrary var3 = NativeLibrary.getInstance("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation");
+      NativeLibrary var4 = NativeLibrary.getInstance("/System/Library/Frameworks/Security.framework/Security");
+      Pointer var5 = var3.getFunction("CFDictionaryCreateMutable")
          .invokePointer(
-            new Object[]{
-               null,
-               new NativeLong(0L),
-               var2.getGlobalVariableAddress("kCFTypeDictionaryKeyCallBacks"),
-               var2.getGlobalVariableAddress("kCFTypeDictionaryValueCallBacks")
-            }
+            new Object[]{null, new NativeLong(0L), var3.getGlobalVariableAddress("kCFTypeDictionaryKeyCallBacks"), var3.getGlobalVariableAddress("kCFTypeDictionaryValueCallBacks")}
          );
-      ArrayList var5 = new ArrayList();
-      Pointer var6 = null;
+      boolean var10000 = AccountVault.j;
+      ArrayList var6 = new ArrayList();
+      Pointer var7 = null;
+      boolean var2 = var10000;
 
       try {
-         BiConsumer var7 = (var3x, var4x) -> var2.getFunction("CFDictionarySetValue").invokeVoid(new Object[]{var4, symbol(var3, var3x), var4x});
-         Function var8 = var2x -> {
-            Pointer var3x = var2.getFunction("CFStringCreateWithCString").invokePointer(new Object[]{null, var2x, 134217984});
-            var5.add(var3x);
+         BiConsumer var8 = (var3x, var4x) -> var3.getFunction("CFDictionarySetValue").invokeVoid(new Object[]{var5, symbol(var4, var3x), var4x});
+         Function var9 = var2x -> {
+            Pointer var3x = var3.getFunction("CFStringCreateWithCString").invokePointer(new Object[]{null, var2x, 134217984});
+            var6.add(var3x);
             return var3x;
          };
-         var7.accept("kSecClass", symbol(var3, "kSecClassGenericPassword"));
-         var7.accept("kSecAttrService", (Pointer)var8.apply("com.larpclient.microsoft-accounts"));
-         var7.accept("kSecAttrAccount", (Pointer)var8.apply(var0));
-         var7.accept("kSecUseAuthenticationUI", symbol(var3, "kSecUseAuthenticationUIFail"));
-         if (var1 != null) {
-            Pointer var21 = var2.getFunction("CFDataCreate").invokePointer(new Object[]{null, var1, new NativeLong(var1.length)});
-            var5.add(var21);
-            var7.accept("kSecValueData", var21);
-            var7.accept("kSecAttrLabel", (Pointer)var8.apply("Larp Minecraft accounts"));
-            int var22 = var3.getFunction("SecItemAdd").invokeInt(new Object[]{var4, null});
-            if (var22 != 0) {
-               throw unavailable();
-            } else {
+         var8.accept("kSecClass", symbol(var4, "kSecClassGenericPassword"));
+         var8.accept("kSecAttrService", (Pointer)var9.apply("com.larpclient.microsoft-accounts"));
+         var8.accept("kSecAttrAccount", (Pointer)var9.apply(var0));
+         if (!var2) {
+            var8.accept("kSecUseAuthenticationUI", symbol(var4, "kSecUseAuthenticationUIFail"));
+            if (var1 != null) {
+               Pointer var22 = var3.getFunction("CFDataCreate").invokePointer(new Object[]{null, var1, new NativeLong(var1.length)});
+               var6.add(var22);
+               var8.accept("kSecValueData", var22);
+               var8.accept("kSecAttrLabel", (Pointer)var9.apply("Larp Minecraft accounts"));
+               int var23 = var4.getFunction("SecItemAdd").invokeInt(new Object[]{var5, null});
+               if (var23 != 0) {
+                  throw unavailable();
+               }
+
                return null;
             }
-         } else {
-            var7.accept("kSecReturnData", symbol(var2, "kCFBooleanTrue"));
-            var7.accept("kSecMatchLimit", symbol(var3, "kSecMatchLimitOne"));
-            PointerByReference var9 = new PointerByReference();
-            int var10 = var3.getFunction("SecItemCopyMatching").invokeInt(new Object[]{var4, var9});
-            var6 = var9.getValue();
-            if (var10 == 0 && var6 != null) {
-               long var11 = ((NativeLong)var2.getFunction("CFDataGetLength").invoke(NativeLong.class, new Object[]{var6})).longValue();
-               if (var11 != 32L) {
+
+            var8.accept("kSecReturnData", symbol(var3, "kCFBooleanTrue"));
+            var8.accept("kSecMatchLimit", symbol(var4, "kSecMatchLimitOne"));
+         }
+
+         PointerByReference var10 = new PointerByReference();
+         int var11 = var4.getFunction("SecItemCopyMatching").invokeInt(new Object[]{var5, var10});
+         var7 = var10.getValue();
+         if (var11 == 0) {
+            Object var24 = var7;
+            if (!var2) {
+               if (var7 == null) {
                   throw unavailable();
-               } else {
-                  return var2.getFunction("CFDataGetBytePtr").invokePointer(new Object[]{var6}).getByteArray(0L, 32);
                }
-            } else {
-               throw unavailable();
+
+               var24 = var3.getFunction("CFDataGetLength").invoke(NativeLong.class, new Object[]{var7});
             }
+
+            long var12 = ((NativeLong)var24).longValue();
+            if (var12 != 32L) {
+               throw unavailable();
+            } else {
+               return var3.getFunction("CFDataGetBytePtr").invokePointer(new Object[]{var7}).getByteArray(0L, 32);
+            }
+         } else {
+            throw unavailable();
          }
       } finally {
-         release(var2, var6);
-         release(var2, var4);
+         release(var3, var7);
+         release(var3, var5);
 
-         for (Pointer var18 : var5) {
-            release(var2, var18);
+         for (Pointer var19 : var6) {
+            release(var3, var19);
+            if (var2) {
+               break;
+            }
          }
       }
    }
 
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static byte[] linux(String var0, byte[] var1) throws AccountVault.Failure {
-      NativeLibrary var2 = NativeLibrary.getInstance("secret-1");
-      NativeLibrary var3 = NativeLibrary.getInstance("gio-2.0");
-      NativeLibrary var4 = NativeLibrary.getInstance("gobject-2.0");
-      NativeLibrary var5 = NativeLibrary.getInstance("glib-2.0");
-      Pointer var6 = var2.getFunction("secret_schema_new").invokePointer(new Object[]{"com.larpclient.microsoft-accounts", 0, "vault", 0, null});
-      Pointer var7 = var3.getFunction("g_cancellable_new").invokePointer(new Object[0]);
-      PointerByReference var8 = new PointerByReference();
-      Object var9 = new Object();
-      Pointer[] var10 = new Pointer[]{var7};
+      boolean var10000 = AccountVault.j;
+      NativeLibrary var3 = NativeLibrary.getInstance("secret-1");
+      boolean var2 = var10000;
+      NativeLibrary var4 = NativeLibrary.getInstance("gio-2.0");
+      NativeLibrary var5 = NativeLibrary.getInstance("gobject-2.0");
+      NativeLibrary var6 = NativeLibrary.getInstance("glib-2.0");
+      Pointer var7 = var3.getFunction("secret_schema_new").invokePointer(new Object[]{"com.larpclient.microsoft-accounts", 0, "vault", 0, null});
+      Pointer var8 = var4.getFunction("g_cancellable_new").invokePointer(new Object[0]);
+      PointerByReference var9 = new PointerByReference();
+      Object var10 = new Object();
+      Pointer[] var11 = new Pointer[]{var8};
       CompletableFuture.delayedExecutor(30L, TimeUnit.SECONDS).execute(() -> {
-         synchronized (var9) {
-            if (var10[0] != null) {
-               var3.getFunction("g_cancellable_cancel").invokeVoid(new Object[]{var10[0]});
+         Object var4x = var10;
+         synchronized (var10){} // $VF: monitorenter 
+         boolean var3x = AccountVault.j;
+
+         try {
+            Object var10000x = var11;
+            if (!var3x) {
+               if (var11[0] != null) {
+                  var4.getFunction("g_cancellable_cancel").invokeVoid(new Object[]{var11[0]});
+               }
+
+               var10000x = var4x;
             }
+
+            // $VF: monitorexit
+         } finally {
+            // $VF: monitorexit
          }
       });
-      Pointer var11 = null;
+      Pointer var12 = null;
+      boolean var27 = false /* VF: Semaphore variable */;
 
-      try {
-         if (var1 != null) {
-            int var32 = var2.getFunction("secret_password_store_sync")
-               .invokeInt(new Object[]{var6, "default", "Larp Minecraft accounts", Base64.getEncoder().encodeToString(var1), var7, var8, "vault", var0, null});
-            if (var32 != 0 && var8.getValue() == null) {
-               return null;
-            } else {
+      byte[] var39;
+      label352: {
+         byte[] var40;
+         try {
+            var27 = true;
+            if (var1 != null) {
+               int var38 = var3.getFunction("secret_password_store_sync")
+                  .invokeInt(
+                     new Object[]{var7, "default", "Larp Minecraft accounts", Base64.getEncoder().encodeToString(var1), var8, var9, "vault", var0, null}
+                  );
+               if (var38 == 0 || var9.getValue() != null) {
+                  throw unavailable();
+               }
+
+               var39 = null;
+               var27 = false;
+               break label352;
+            }
+
+            var12 = var3.getFunction("secret_password_lookup_sync").invokePointer(new Object[]{var7, var8, var9, "vault", var0, null});
+            Pointer var46 = var12;
+            if (!var2) {
+               if (var12 == null) {
+                  throw unavailable();
+               }
+
+               var46 = var9.getValue();
+            }
+
+            if (var46 != null) {
                throw unavailable();
             }
-         } else {
-            var11 = var2.getFunction("secret_password_lookup_sync").invokePointer(new Object[]{var6, var7, var8, "vault", var0, null});
-            if (var11 != null && var8.getValue() == null) {
-               byte[] var12 = new byte[44];
 
-               byte[] var13;
-               try {
-                  for (int var14 = 0; var14 < 44; var14++) {
-                     var12[var14] = var11.getByte(var14);
-                     if (var12[var14] == 0) {
-                        throw unavailable();
+            byte[] var13 = new byte[44];
+
+            try {
+               int var15 = 0;
+
+               while (true) {
+                  if (var15 < 44) {
+                     var13[var15] = var12.getByte(var15);
+                     if (!var2) {
+                        if (var2) {
+                           break;
+                        }
+
+                        if (var13[var15] == 0) {
+                           throw unavailable();
+                        }
+
+                        var15++;
+                     }
+
+                     if (!var2) {
+                        continue;
                      }
                   }
 
-                  if (var11.getByte(44L) != 0) {
+                  if (var12.getByte(44L) != 0) {
                      throw unavailable();
                   }
-
-                  var13 = Base64.getDecoder().decode(var12);
-               } finally {
-                  Arrays.fill(var12, (byte)0);
+                  break;
                }
 
-               if (var13.length != 32) {
-                  Arrays.fill(var13, (byte)0);
+               var39 = Base64.getDecoder().decode(var13);
+            } finally {
+               Arrays.fill(var13, (byte)0);
+            }
+
+            byte[] var47 = var39;
+            if (!var2) {
+               if (var39.length != 32) {
+                  Arrays.fill(var39, (byte)0);
                   throw unavailable();
-               } else {
-                  return var13;
                }
-            } else {
-               throw unavailable();
+
+               var47 = var39;
+            }
+
+            var40 = var47;
+            var27 = false;
+         } finally {
+            if (var27) {
+               label359: {
+                  Pointer var44 = var12;
+                  if (!var2) {
+                     if (var12 != null) {
+                        var3.getFunction("secret_password_free").invokeVoid(new Object[]{var12});
+                     }
+
+                     var10000 = (boolean)var9;
+                     if (var2) {
+                        break label359;
+                     }
+
+                     var44 = var9.getValue();
+                  }
+
+                  if (var44 != null) {
+                     var6.getFunction("g_error_free").invokeVoid(new Object[]{var9.getValue()});
+                  }
+
+                  var3.getFunction("secret_schema_unref").invokeVoid(new Object[]{var7});
+                  var10000 = (boolean)var10;
+               }
+
+               synchronized (var10000) {
+                  var11[0] = null;
+                  var5.getFunction("g_object_unref").invokeVoid(new Object[]{var8});
+               }
             }
          }
-      } finally {
-         if (var11 != null) {
-            var2.getFunction("secret_password_free").invokeVoid(new Object[]{var11});
+
+         label361: {
+            Pointer var48 = var12;
+            if (!var2) {
+               if (var12 != null) {
+                  var3.getFunction("secret_password_free").invokeVoid(new Object[]{var12});
+               }
+
+               var10000 = (boolean)var9;
+               if (var2) {
+                  break label361;
+               }
+
+               var48 = var9.getValue();
+            }
+
+            if (var48 != null) {
+               var6.getFunction("g_error_free").invokeVoid(new Object[]{var9.getValue()});
+            }
+
+            var3.getFunction("secret_schema_unref").invokeVoid(new Object[]{var7});
+            var10000 = (boolean)var10;
          }
 
-         if (var8.getValue() != null) {
-            var5.getFunction("g_error_free").invokeVoid(new Object[]{var8.getValue()});
-         }
-
-         var2.getFunction("secret_schema_unref").invokeVoid(new Object[]{var6});
-         synchronized (var9) {
-            var10[0] = null;
-            var4.getFunction("g_object_unref").invokeVoid(new Object[]{var7});
+         synchronized (var10000) {
+            var11[0] = null;
+            var5.getFunction("g_object_unref").invokeVoid(new Object[]{var8});
+            return var40;
          }
       }
+
+      if (var12 != null) {
+         var3.getFunction("secret_password_free").invokeVoid(new Object[]{var12});
+      }
+
+      var10000 = (boolean)var9;
+      if (!var2) {
+         if (var9.getValue() != null) {
+            var6.getFunction("g_error_free").invokeVoid(new Object[]{var9.getValue()});
+         }
+
+         var3.getFunction("secret_schema_unref").invokeVoid(new Object[]{var7});
+         var10000 = (boolean)var10;
+      }
+
+      synchronized (var10000) {
+         var11[0] = null;
+         var5.getFunction("g_object_unref").invokeVoid(new Object[]{var8});
+         return var39;
+      }
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

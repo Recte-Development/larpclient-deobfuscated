@@ -1,5 +1,5 @@
 #version 330
-// Adapted from MoonDLC 1.0.0 CC0 shader; original field math retained.
+// Adapted from a CC0 shader; original field math retained.
 in vec3 skyDirection;
 layout(std140) uniform SkyPalette {
     vec4 LarpTimeResolution;

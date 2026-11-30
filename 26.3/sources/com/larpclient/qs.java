@@ -1,78 +1,178 @@
 package com.larpclient;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
-public final class qs {
-   static final int V = 4000000;
+final class qs {
+   private final pp G;
+   String M = "";
+   int J;
+   int d;
+   long V;
+   boolean I;
+   List<JsonObject> t = List.of();
+   JsonObject e;
+   private static  String[] a;
+   private static  String[] b;
 
-   private qs() {
+   qs(pp var1) {
+      this.G = var1;
    }
 
-   public static String y(String var0) {
-      return var0 + ".order.txt";
+   void i() {
+      this.e = null;
    }
 
-   public static void Q(Path var0, String var1, List<int[]> var2) throws IOException {
-      StringBuilder var3 = new StringBuilder("# Larp build order for ")
-         .append(var1)
-         .append(", ")
-         .append(var2.size())
-         .append(" cells in the order they were placed: x y z in the schematic's own coordinates\n");
+   void z() {
+      boolean var10000 = mz.Y;
+      String var2 = this.M.toLowerCase(Locale.ROOT);
+      Iterator var3 = this.t.iterator();
+      boolean var1 = var10000;
 
-      for (int[] var5 : var2) {
-         var3.append(var5[0]).append(' ').append(var5[1]).append(' ').append(var5[2]).append('\n');
-      }
-
-      Files.createDirectories(var0.toAbsolutePath().getParent());
-      Path var7 = var0.resolveSibling(var0.getFileName() + ".tmp");
-      Files.writeString(var7, var3, StandardCharsets.UTF_8);
-
-      try {
-         Files.move(var7, var0, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-      } catch (AtomicMoveNotSupportedException var6) {
-         Files.move(var7, var0, StandardCopyOption.REPLACE_EXISTING);
-      }
-   }
-
-   public static List<int[]> K(Path var0) throws IOException {
-      return !Files.isRegularFile(var0) ? List.of() : C(Files.readAllLines(var0, StandardCharsets.UTF_8));
-   }
-
-   public static List<int[]> C(List<String> var0) {
-      ArrayList var1 = new ArrayList();
-      HashSet var2 = new HashSet();
-
-      for (String var4 : var0) {
-         String var5 = var4.strip();
-         if (!var5.isEmpty() && !var5.startsWith("#")) {
-            String[] var6 = var5.toLowerCase(Locale.ROOT).split("\\s+");
-            if (var6.length == 3) {
-               try {
-                  int var7 = Integer.parseInt(var6[0]);
-                  int var8 = Integer.parseInt(var6[1]);
-                  int var9 = Integer.parseInt(var6[2]);
-                  if (var2.add(hn.f(var7, var8, var9))) {
-                     var1.add(new int[]{var7, var8, var9});
-                  }
-               } catch (NumberFormatException var10) {
-               }
-
-               if (var1.size() >= 4000000) {
-                  break;
-               }
+      while (var3.hasNext()) {
+         JsonObject var4 = (JsonObject)var3.next();
+         String var5 = h7.w(var4, "name", 32);
+         String var6 = h7.w(var4, "description", 4000);
+         if ((var5 + " " + var6 + " " + h7.w(var4, "author", 160)).toLowerCase(Locale.ROOT).contains(var2)) {
+            this.G.t(var5, h7.w(var4, "author", 160), this.e == var4, () -> {
+               this.e = var4;
+               this.G.N = 0;
+               this.G.build();
+            });
+            if (var1) {
+               break;
             }
          }
       }
-
-      return var1;
    }
+
+   void R() {
+      com.larpclient.pp var7 = null;
+      boolean var1 = mz.Y;
+      qs var10000 = this;
+      if (!var1) {
+         if (this.e == null) {
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      String var10;
+      String var10001;
+      label45: {
+         String var2 = h7.w(var10000.e, "author", 160);
+         var7 = this.G;
+         var10001 = h7.w(this.e, "name", 32);
+         var10 = var2;
+         if (!var1) {
+            if (var2.isBlank()) {
+               var10 = "";
+               break label45;
+            }
+
+            var10 = var2;
+         }
+
+         var10 = "By " + var10;
+      }
+
+      var7.b(var10001, var10);
+      String var3 = h7.w(this.e, "description", 4000);
+      if (!var3.isBlank()) {
+         this.G.text(var3);
+      }
+
+      ArrayList var4 = new ArrayList();
+      String var5 = h7.w(this.e, "minecraftVersion", 160);
+      String var6 = h7.w(this.e, "larpVersion", 160);
+      String var8 = var5;
+      if (!var1) {
+         if (!var5.isBlank()) {
+            var4.add("Minecraft " + var5);
+         }
+
+         var8 = var6;
+      }
+
+      boolean var9 = var8.isBlank();
+      if (!var1) {
+         if (!var9) {
+            var4.add("Larp " + var6);
+         }
+
+         var9 = var4.isEmpty();
+      }
+
+      if (!var9) {
+         this.G.text(String.join(" \u00b7 ", var4));
+      }
+
+      this.G.z("Preview import", () -> this.G.D.s(kd.O(this.e))).m = true;
+   }
+
+   void Y() {
+      this.G.N = 0;
+      this.e = null;
+      this.I = false;
+      this.t = List.of();
+      this.G.S("Loading marketplace...", this.G.aE.X.y("/api/configs?limit=30&offset=" + this.J, false).thenApply(var0 -> {
+         qk.validate(var0);
+         return (JsonObject)var0;
+      }), var1 -> {
+         this.t = qk.validate(var1).items();
+         this.d = var1.get("total").getAsInt();
+         this.I = true;
+         this.G.aU = "Search filters this loaded page (" + this.t.size() + " of " + this.d + ").";
+      });
+   }
+
+   void B() {
+      com.larpclient.qs var3 = null;
+      boolean var1 = mz.Y;
+      long var10000 = this.V;
+      long var10001 = 0L;
+      if (!var1) {
+         if (this.V == 0L) {
+            return;
+         }
+
+         var10000 = System.currentTimeMillis();
+         var10001 = this.V;
+      }
+
+      label33: {
+         long var4;
+         int var2 = (var4 = var10000 - var10001) == 0L ? 0 : (var4 < 0L ? -1 : 1);
+         if (!var1) {
+            if (var2 < 0) {
+               return;
+            }
+
+            var3 = this;
+            if (var1) {
+               break label33;
+            }
+
+            var2 = (this.G.q() ? 1 : 0);
+         }
+
+         if (var2 == 0) {
+            return;
+         }
+
+         this.V = 0L;
+         var3 = this;
+      }
+
+      var3.G.U();
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

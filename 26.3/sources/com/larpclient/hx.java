@@ -1,140 +1,212 @@
 package com.larpclient;
 
-import java.util.Random;
+import java.util.BitSet;
 
 public final class hx {
-   public static final int g = 96;
-   private static final double I = 48.0;
-   private final fe[] n = new fe[96];
-   private final Random a;
-   private final n0 e;
-   private ok P;
-   private boolean N;
-   private double c;
-   private double L;
-   private double C;
-   private double q;
-   private int r;
-   public double S;
-   public double Z;
-   public double X;
-   public double k;
+   public static final int G = 15;
+   public static final int B = 7;
+   private static final int P = 225;
+   private static final int p = 57;
+   public static  hx i;
+   public static  hx u;
+   private final BitSet R;
+   private static  String[] a;
+   private static  String[] b;
 
-   public hx(long var1, ok var3) {
-      this.a = new Random(var1);
-      this.e = new n0(this.a);
-      this.P = var3;
+   private hx(BitSet var1) {
+      this.R = var1;
+   }
 
-      for (int var4 = 0; var4 < 96; var4++) {
-         this.n[var4] = new fe();
+   private static int j(int var0, int var1) {
+      if (var0 >= 0 && var1 >= 0 && var0 < 15 && var1 < 15) {
+         return var1 * 15 + var0;
+      } else {
+         throw new IndexOutOfBoundsException("Cell outside the drawing");
       }
    }
 
-   public fe[] v() {
-      return this.n;
+   public boolean V(int var1, int var2) {
+      return this.R.get(j(var1, var2));
    }
 
-   public double b() {
-      return this.q;
+   public boolean K() {
+      return this.R.isEmpty();
    }
 
-   public void D(ok var1) {
-      this.P = var1;
-      this.c();
+   public int I() {
+      return this.R.cardinality();
    }
 
-   public void c() {
-      this.r++;
-   }
-
-   public void k() {
-      this.N = (boolean)0;
-      this.q = 0.0;
-      this.k = 0.0;
-
-      for (fe var4 : this.n) {
-         var4.Q = (boolean)0;
-         var4.z = fe.q.h;
-         var4.g = var4.C = 0.0;
-         var4.p = "";
-      }
-   }
-
-   public static double j(double var0, double var2) {
-      return -Math.expm1(-var0 * Math.max(0.0, var2));
-   }
-
-   public static double U(double var0) {
-      return Math.atan2(Math.sin(var0), Math.cos(var0));
-   }
-
-   public boolean t(jd var1, double var2, double var4, double var6, double var8, double var10, double var12, double var14, double var16) {
-      var16 = Math.clamp(var16, 0.0, 0.1);
-      double var18 = var2 - this.c;
-      double var20 = var4 - this.L;
-      double var22 = var6 - this.C;
-      int var24 = this.N && var18 * var18 + var20 * var20 + var22 * var22 > 2304.0 ? 1 : 0;
-      if (!this.N || var24 != 0) {
-         this.k();
-         this.S = var2;
-         this.Z = var4;
-         this.X = var6;
-         this.N = (boolean)1;
-         this.k = var1.Y == jd.t.b ? var8 : 0.0;
-      }
-
-      this.c = var2;
-      this.L = var4;
-      this.C = var6;
-      double var25 = j(var1.r, var16);
-      this.S = this.S + (var2 - this.S) * var25;
-      this.Z = this.Z + (var4 - this.Z) * var25;
-      this.X = this.X + (var6 - this.X) * var25;
-      double var27 = var1.Y == jd.t.q ? 0.0 : var8;
-      this.k = U(this.k + U(var27 - this.k) * j(2.5, var16));
-      this.q += var16;
-      int var29 = var12 * var12 + var14 * var14 > 1.0E-4 ? 1 : 0;
-      int var30 = var1.x != jd.l.y && (var1.x != jd.l.O || var29 == 0) ? 0 : 1;
-      double var31 = (var1.x == jd.l.O ? Math.atan2(var12, var14) : var10) - this.k;
-      int var33 = Math.clamp(var1.R, 0, 96);
-
-      for (int var34 = 0; var34 < 96; var34++) {
-         fe var35 = this.n[var34];
-         if (var34 >= var33 || var35.w != this.r) {
-            var35.l();
+   public hx c(int var1, int var2, boolean var3) {
+      int var10000 = gw.v;
+      int var5 = j(var1, var2);
+      int var4 = var10000;
+      Object var7 = this;
+      if (var4 == 0) {
+         if (this.R.get(var5) == var3) {
+            return this;
          }
 
-         if (var35.z != fe.q.h) {
-            bs.m(var35, var1, var16);
-         }
+         var7 = this.R.clone();
+      }
 
-         if (var35.z == fe.q.h && var34 < var33) {
-            var35.C -= var16;
-            if (!(var35.C > 0.0)) {
-               String var36 = this.P.next(this.q, this.a);
-               if (var36 == null || var36.isBlank()) {
-                  var35.C = 0.1;
-               } else if (!this.e.E(var35, this.n, var1, this.a, var31, (boolean)var30)) {
-                  var35.C = 0.75 + this.a.nextDouble() * 0.5;
-               } else {
-                  var35.p = var36;
-                  var35.A = this.a.nextDouble() * 2.0 - 1.0;
-                  var35.t = this.a.nextDouble() * Math.PI * 2.0;
-                  var35.s = 0.5 + this.a.nextDouble() * 0.7;
-                  var35.k = this.a.nextDouble() * Math.PI * 2.0;
-                  var35.d = (this.a.nextDouble() - 0.5) * 0.3;
-                  var35.v = (this.a.nextDouble() - 0.5) * 0.16;
-                  var35.K = var35.S = var35.g = 0.0;
-                  var35.x = var1.m * (0.65 + this.a.nextDouble() * 0.7);
-                  var35.w = this.r;
-                  var35.Q = (boolean)1;
-                  var35.z = fe.q.k;
-                  bs.m(var35, var1, 0.0);
+      BitSet var6 = (BitSet)var7;
+      var6.set(var5, var3);
+      return new hx(var6);
+   }
+
+   public String x() {
+      int var10000 = gw.v;
+      StringBuilder var2 = new StringBuilder(57);
+      int var1 = var10000;
+      int var3 = 0;
+
+      label39:
+      while (true) {
+         var10000 = var3;
+
+         label37:
+         while (var10000 < 57) {
+            int var4 = 0;
+            int var5 = 0;
+
+            while (var5 < 4) {
+               var10000 = (com.larpclient.DecompiledValues.integer(this.R.get(var3 * 4 + var5)));
+               if (var1 != 0) {
+                  continue label37;
+               }
+
+               label31: {
+                  if (var1 == 0) {
+                     if (var10000 == 0) {
+                        break label31;
+                     }
+
+                     var10000 = var4 | 8 >> var5;
+                  }
+
+                  var4 = var10000;
+               }
+
+               var5++;
+               if (var1 != 0) {
+                  break;
                }
             }
+
+            var2.append(Character.forDigit(var4, 16));
+            var3++;
+            if (var1 != 0) {
+               return var2.toString();
+            }
+            continue label39;
          }
+
+         return var2.toString();
+      }
+   }
+
+   public static hx t(String var0) {
+      int var1 = gw.v;
+      String var10000 = var0;
+      if (var1 == 0) {
+         if (var0 == null) {
+            throw new IllegalArgumentException("Expected 57 hex digits");
+         }
+
+         var10000 = var0;
       }
 
-      return (boolean)var24;
+      if (var10000.length() == 57) {
+         BitSet var2 = new BitSet(225);
+         int var3 = 0;
+
+         label57:
+         while (true) {
+            int var6 = var3;
+            int var10001 = 57;
+
+            label55:
+            while (var6 < var10001) {
+               int var4 = Character.digit(var0.charAt(var3), 16);
+               int var7 = var4;
+               if (var1 == 0) {
+                  if (var4 < 0) {
+                     throw new IllegalArgumentException("Expected hex digits");
+                  }
+
+                  var7 = 0;
+               }
+
+               int var5 = var7;
+
+               while (var5 < 4) {
+                  label70: {
+                     var6 = var4;
+                     if (var1 == 0) {
+                        var10001 = 8 >> var5;
+                        if (var1 != 0) {
+                           continue label55;
+                        }
+
+                        if ((var4 & var10001) == 0) {
+                           break label70;
+                        }
+
+                        var6 = var3 * 4 + var5;
+                     }
+
+                     if (var6 >= 225) {
+                        throw new IllegalArgumentException("Cell outside the drawing");
+                     }
+
+                     var2.set(var3 * 4 + var5);
+                  }
+
+                  var5++;
+                  if (var1 != 0) {
+                     break;
+                  }
+               }
+
+               var3++;
+               if (var1 != 0) {
+                  return new hx(var2);
+               }
+               continue label57;
+            }
+
+            return new hx(var2);
+         }
+      } else {
+         throw new IllegalArgumentException("Expected 57 hex digits");
+      }
    }
+
+   @Override
+   public boolean equals(Object var1) {
+      int var2 = gw.v;
+      Object var10000 = var1;
+      if (var2 == 0) {
+         if (!(var1 instanceof hx)) {
+            return false;
+         }
+
+         var10000 = var1;
+      }
+
+      hx var3 = (hx)var10000;
+      boolean var4 = this.R.equals(var3.R);
+      return var2 != 0 ? var4 : var4;
+   }
+
+   @Override
+   public int hashCode() {
+      return this.R.hashCode();
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

@@ -11,9 +11,10 @@ void main() {
     float sigma = radius * 0.5;
     vec3 rgb = vec3(0.0);
     float alphaSum = 0.0, weightSum = 0.0;
-    for (int i = -32; i <= 32; i++) {
+    // Only the taps inside the radius; a fixed 65-tap loop spent most iterations skipping.
+    int reach = int(radius);
+    for (int i = -reach; i <= reach; i++) {
         float x = float(i);
-        if (abs(x) > radius) continue;
         float weight = exp(-x * x / (2.0 * sigma * sigma));
         vec4 sampleColor = texture(Source, texCoord + stepUv * x);
         rgb += sampleColor.rgb * sampleColor.a * weight;

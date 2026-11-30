@@ -1,605 +1,831 @@
 package com.larpclient;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.concurrent.ThreadLocalRandom;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.DispenserMenu;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.saveddata.maps.MapId;
+import com.larpclient.module.v6;
+import java.util.SplittableRandom;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 
 public final class h6 {
-   private static final h6 Q = new h6();
-   private final List<Integer> e = new ArrayList<>();
-   private final List<Integer> B = new ArrayList<>();
-   private final Deque<h6.e> V = new ArrayDeque<>();
-   private final Map<Integer, Integer> x = new HashMap<>();
-   private final Map<Integer, Integer> z = new HashMap<>();
-   private Map<Integer, Integer> F = new HashMap<>();
-   private int q = -1;
-   private Map<Integer, Integer> Z;
-   private Map<String, Integer> W = new HashMap<>();
-   private h6.g H = h6.g.C;
-   private int K;
-   private int J = -1;
-   private boolean o;
-   private boolean n;
-   private boolean C;
-   private boolean d;
-   private final ArrayDeque<Integer> w = new ArrayDeque<>();
+   static final double V = 0.546;
+   static final double j = 0.4;
+   static final double y = 1.5;
+   private static final float i = 6.0F;
+   private static final int R = Integer.MIN_VALUE;
+   static final double g = 0.85;
+   static final float u = 6.0F;
+   static final float a = 1.2F;
+   static final float C = 1.4F;
+   static final float E = 0.35F;
+   static final float b = 0.3F;
+   private final h6.d I;
+   private final com.larpclient.module.c P = new com.larpclient.module.c(com.larpclient.module.c.C);
+   private final com.larpclient.module.k c = new com.larpclient.module.k();
+   private final SplittableRandom U = new SplittableRandom();
+   private float S;
+   private float m;
+   private float r;
+   private boolean K;
+   private boolean v;
+   private float F;
+   private float k = 1.0F;
+   private float h;
+   private float Q;
+   private float p;
+   private float n;
+   private float x = Float.NaN;
+   private float J = Float.NaN;
+   private float q;
+   private float O;
+   private float Z;
+   private float o;
+   private int M;
+   private int Y;
+   private boolean D;
+   private boolean w;
+   private float z;
+   private float A;
+   static final float B = 4.0F;
+   private int f = -1;
+   private int t = Integer.MIN_VALUE;
 
-   private h6() {
+   public h6() {
+      this(h6.d.STEADY);
    }
 
-   public static h6 l() {
-      return Q;
+   public h6(h6.d var1) {
+      this.I = var1;
+      this.q();
    }
 
-   public void q(Minecraft var1, vf var2, h6.e var3) {
-      h2.n(
-         "DISP side="
-            + var3
-            + " roundActive="
-            + this.o
-            + " roundComplete="
-            + this.n
-            + " dealtCards="
-            + this.K
-            + " pending="
-            + this.V
-            + " target="
-            + this.H
-            + " enabled="
-            + _u.b().Q
-      );
-      if (!this.o || this.n) {
-         this.D(var1);
-      }
-
-      if (var2.isSwapBusy()) {
-         this.V.addLast(var3);
-      } else {
-         if (this.d) {
-            if (!var2.hasQueuedForce() && !this.w.isEmpty()) {
-               var2.queueForce(this.w.removeFirst());
-            }
-
-            if (var2.hasQueuedForce()) {
-               h2.n("PRESET draw side=" + var3 + " value=" + var2.getPendingValue() + " left=" + this.w);
-               this.V.addLast(var3);
-               return;
-            }
-
-            this.d = (boolean)0;
-            bn.j("Baccarat", "Preset used up; the automatic plan resumes");
-         }
-
-         this.D(var2);
-         if (_u.b().Q && this.H != h6.g.C && this.K >= 3 && this.u(var3) >= 1) {
-            this.J = this.e(var2, var3);
-            if (this.J >= 1) {
-               var2.queueForce(this.J);
-               this.C = (boolean)1;
-            }
-         }
-
-         this.V.addLast(var3);
-      }
+   public void q() {
+      this.S = this.m = 0.0F;
+      this.K = this.v = false;
+      this.f = -1;
+      this.t = Integer.MIN_VALUE;
+      this.r = this.N();
+      this.P.S();
+      this.c.R();
+      this.F = 0.0F;
+      this.k = 1.0F;
+      this.h = this.Q = this.p = this.n = 0.0F;
+      this.x = this.J = Float.NaN;
+      this.q = this.O = this.Z = this.o = 0.0F;
+      this.M = this.Y = 0;
+      this.D = false;
+      this.z = this.A = 0.0F;
    }
 
-   public void J(Minecraft var1, vf var2, boolean var3) {
-      if (var3 && var1 != null && var1.player != null) {
-         Map var4 = this.B(var1);
-         Map var5 = this.j(var1);
-         if (this.Z == null) {
-            this.Z = new HashMap<>(var4);
-            this.W = new HashMap<>(var5);
-         } else if (var2.isSwapBusy()) {
-            h2.n("HOLD swapBusy=" + var2.isSwapActive() + " defer=" + var2.Y());
-         } else {
-            if (this.o && !this.V.isEmpty()) {
-               for (Entry var7 : var4.entrySet()) {
-                  int var8 = Math.max(0, (Integer)var7.getValue() - this.Z.getOrDefault(var7.getKey(), 0));
+   public float[] C(float var1, float var2, float var3, float var4, boolean var5) {
+      return this.g(var1, var2, var3, var4, var5, false);
+   }
 
-                  while (var8-- > 0 && !this.V.isEmpty()) {
-                     int var9 = this.M(var1, var2, (Integer)var7.getKey(), var5);
-                     int var10 = this.C && this.J >= 1 && var9 < 1 ? this.J : var9;
-                     h2.n(
-                        "TICK mapId="
-                           + var7.getKey()
-                           + " physical="
-                           + var9
-                           + " chosen="
-                           + var10
-                           + " pending="
-                           + this.V
-                           + " prev="
-                           + this.Z.getOrDefault(var7.getKey(), 0)
-                           + " cur="
-                           + var7.getValue()
-                     );
-                     if (var10 >= 1 && var10 <= 9) {
-                        this.U(this.V.removeFirst(), var10, (Integer)var7.getKey());
-                     } else {
-                        h2.n("DROPPED mapId=" + var7.getKey() + " value=" + var10 + " (consumed added but pending side not removed)");
+   public float[] g(float var1, float var2, float var3, float var4, boolean var5, boolean var6) {
+      int var14 = 0;
+      float var16 = 0;
+      boolean var7 = sy.p;
+      h6 var10000 = this;
+      if (!var7) {
+         this.w = var6;
+         if (!this.I.glide()) {
+            label71: {
+               float var8;
+               float var9;
+               float var10;
+               label79: {
+                  var8 = Mth.wrapDegrees(var3 - var1);
+                  var9 = Mth.clamp(var4, -90.0F, 90.0F) - var2;
+                  var10 = (float)Math.hypot(var8, var9);
+                  if (!var7) {
+                     label73: {
+                        label80: {
+                           label58:
+                           if (var5) {
+                              float var19;
+                              var14 = (var19 = var10 - this.r) == 0.0F ? 0 : (var19 < 0.0F ? -1 : 1);
+                              if (var7) {
+                                 break label80;
+                              }
+
+                              if (var14 > 0) {
+                                 var10000 = this;
+                                 if (var7) {
+                                    break label73;
+                                 }
+
+                                 if (!this.K) {
+                                    break label58;
+                                 }
+
+                                 var16 = var10;
+                                 if (var7) {
+                                    break label79;
+                                 }
+
+                                 if (!(var10 <= 3.5F)) {
+                                    break label58;
+                                 }
+                              }
+
+                              var10000 = this;
+                              if (var7) {
+                                 break label71;
+                              }
+
+                              var14 = (this.K ? 1 : 0);
+                              break label80;
+                           }
+
+                           var10000 = this;
+                           break label73;
+                        }
+
+                        if (var14 == 0) {
+                           this.r = this.N();
+                        }
+
+                        this.K = true;
+                        var10000 = this;
+                        break label71;
                      }
+
+                     var10000.K = false;
+                  }
+
+                  var16 = var10;
+               }
+
+               float var20;
+               int var18 = (var20 = var16 - 6.0F) == 0.0F ? 0 : (var20 < 0.0F ? -1 : 1);
+               if (!var7) {
+                  var18 = var18 < 0 ? 1 : 0;
+               }
+
+               int var11 = var18;
+               this.P.I();
+               float var12 = com.larpclient.DecompiledValues.bool(this.P.G(var10, (var11 != 0)));
+               this.S = x(
+                  var8,
+                  this.S,
+                  12.0F * this.P.b(com.larpclient.module.c.d.x, (var11 != 0)) * var12,
+                  3.0F,
+                  0.32F,
+                  this.P.i(com.larpclient.module.c.d.x) * 0.08F
+               );
+               this.m = x(
+                  var9,
+                  this.m,
+                  9.0F * this.P.b(com.larpclient.module.c.d.v, (var11 != 0)) * var12,
+                  2.25F,
+                  0.32F,
+                  this.P.i(com.larpclient.module.c.d.v) * 0.06F
+               );
+               this.m = J(this.m + this.P.A(this.S), var9);
+               com.larpclient.module.e var13 = this.c.r(new com.larpclient.module.e(var1, var2), new com.larpclient.module.e(var1 + this.S, var2 + this.m));
+               return new float[]{var13.N, var13.X};
+            }
+
+            var10000.S = this.m = 0.0F;
+            return new float[]{var1, var2};
+         }
+
+         var10000 = this;
+      }
+
+      return var10000.N(var1, var2, var3, var4, var5);
+   }
+
+   private float[] N(float var1, float var2, float var3, float var4, boolean var5) {
+      float var37 = 0;
+      int var44 = 0;
+      float var39 = 0;
+      float var41 = 0;
+
+      float var7;
+      float var8;
+      label166: {
+         boolean var6;
+         label179: {
+            int var35;
+            label168: {
+               label160: {
+                  boolean var10000 = sy.p;
+                  var4 = Mth.clamp(var4, -90.0F, 90.0F);
+                  var6 = var10000;
+                  h6 var34 = this;
+                  if (!var6) {
+                     if (!Float.isNaN(this.x)) {
+                        double var46;
+                        var35 = (var46 = Math.hypot(Mth.wrapDegrees(var3 - this.x), var4 - this.J) - 3.0) == 0.0 ? 0 : (var46 < 0.0 ? -1 : 1);
+                        if (var6) {
+                           break label168;
+                        }
+
+                        if (var35 <= 0) {
+                           break label160;
+                        }
+                     }
+
+                     var34 = this;
+                  }
+
+                  var34.E(var1, var2, var3, var4);
+               }
+
+               this.x = var3;
+               if (var6) {
+                  break label179;
+               }
+
+               this.J = var4;
+               this.P.I();
+               var35 = (com.larpclient.DecompiledValues.integer(var5));
+            }
+
+            if (var35 != 0) {
+               label170: {
+                  h6 var36 = this;
+                  if (!var6) {
+                     if (!this.D) {
+                        this.D = true;
+                        float var9 = this.w ? 0.0F : 4.0F;
+                        this.z = Mth.clamp(Mth.wrapDegrees(var1 - var3), -var9, var9);
+                        this.A = Mth.clamp(var2 - var4, -var9, var9);
+                     }
+
+                     var37 = var3 + this.z;
+                     if (var6) {
+                        break label170;
+                     }
+
+                     var3 = var37;
+                     var4 = Mth.clamp(var4 + this.A, -90.0F, 90.0F);
+                     var36 = this;
+                  }
+
+                  if (--var36.M <= 0) {
+                     double var25 = this.U.nextDouble() * Math.PI * 2.0;
+                     double var11 = Math.sqrt(this.U.nextDouble()) * 1.4F * (this.w ? 0.3F : 1.0F);
+                     this.Z = (float)(Math.cos(var25) * var11);
+                     this.o = (float)(Math.sin(var25) * var11 * 0.7);
+                     this.M = 12 + this.U.nextInt(20);
+                  }
+
+                  this.q = this.q + (this.Z - this.q) * 0.12F;
+                  this.O = this.O + (this.o - this.O) * 0.12F;
+                  var37 = Mth.wrapDegrees(var3 + this.q - var1);
+               }
+
+               float var10;
+               float var13;
+               float var30;
+               label138: {
+                  float var26 = var37;
+                  var10 = Mth.clamp(var4 + this.O, -90.0F, 90.0F) - var2;
+                  var30 = (float)Math.hypot(var26, var10);
+                  this.F *= 0.45F;
+                  float var12 = Math.max(this.F, Math.min(0.35F, var30 * 0.15F));
+                  var13 = Math.min(var12, var30);
+                  float var38 = var30;
+                  if (!var6) {
+                     if (var30 < 1.0E-4F) {
+                        var39 = 0.0F;
+                        break label138;
+                     }
+
+                     var38 = var26 / var30;
+                  }
+
+                  var39 = var38 * var13;
+               }
+
+               label132: {
+                  var7 = var39;
+                  float var40 = var30;
+                  if (!var6) {
+                     if (var30 < 1.0E-4F) {
+                        var41 = 0.0F;
+                        break label132;
+                     }
+
+                     var40 = var10 / var30;
+                  }
+
+                  var41 = var40 * var13;
+               }
+
+               var8 = var41;
+               if (!var6) {
+                  break label166;
+               }
+            }
+
+            this.D = false;
+            if (var6) {
+               return new float[]{var1, var2};
+            }
+         }
+
+         if (this.Y > 0) {
+            this.Y--;
+            return new float[]{var1, var2};
+         }
+
+         float var27;
+         float var29;
+         float var31;
+         float var42;
+         label172: {
+            label117: {
+               float var10001;
+               var27 = Mth.wrapDegrees(var3 + this.Q - var1);
+               var29 = Mth.clamp(var4 + this.p, -90.0F, 90.0F) - var2;
+               var31 = (float)Math.hypot(var27, var29);
+               var42 = var31;
+               var10001 = 1.5F;
+               label116:
+               if (!var6) {
+                  label114: {
+                     label113:
+                     if (var31 < 1.5F) {
+                        h6 var43 = this;
+                        if (!var6) {
+                           if (this.Q == 0.0F) {
+                              var42 = this.p;
+                              if (var6) {
+                                 break label114;
+                              }
+
+                              if (this.p == 0.0F) {
+                                 break label113;
+                              }
+                           }
+
+                           this.Q = this.p = 0.0F;
+                           var42 = var3 - var1;
+                           if (var6) {
+                              break label114;
+                           }
+
+                           var27 = Mth.wrapDegrees(var42);
+                           var29 = var4 - var2;
+                           var31 = (float)Math.hypot(var27, var29);
+                           var43 = this;
+                        }
+
+                        if (var43.I == h6.d.QUICK) {
+                           var42 = var31;
+                           var10001 = 1.5F;
+                           if (var6) {
+                              break label116;
+                           }
+
+                           if (var31 > 1.5F) {
+                              var44 = (this.w ? 1 : 0);
+                              if (var6) {
+                                 break label117;
+                              }
+
+                              if (!this.w) {
+                                 this.F *= 0.35F;
+                                 this.Y = this.U.nextInt(2);
+                                 this.n = var31;
+                              }
+                           }
+                        }
+                     }
+
+                     var42 = var31;
+                  }
+
+                  if (var6) {
+                     break label172;
+                  }
+
+                  var10001 = 1.0E-4F;
+               }
+
+               float var47;
+               var44 = (var47 = var42 - var10001) == 0.0F ? 0 : (var47 < 0.0F ? -1 : 1);
+            }
+
+            if (var44 < 0) {
+               return new float[]{var1, var2};
+            }
+
+            var42 = this.I.speed() * this.k;
+         }
+
+         float var48;
+         int var10005 = (var48 = var31 - 6.0F) == 0.0F ? 0 : (var48 < 0.0F ? -1 : 1);
+         if (!var6) {
+            var10005 = var10005 < 0 ? 1 : 0;
+         }
+
+         float var32 = com.larpclient.DecompiledValues.bool(var42 * (0.9F + 0.1F * this.P.b(com.larpclient.module.c.d.x, (var10005 != 0))));
+         float var33 = (float)Math.sqrt(2.0F * this.I.braking() * var31) - this.I.braking() * 0.5F;
+         float var14 = Math.max(0.3F, Math.min(var32, Math.min(var33, var31 * this.I.share())));
+         this.F = Math.min(var31, this.F + Mth.clamp(var14 - this.F, -this.I.braking() * 1.5F, this.I.acceleration()));
+         var42 = this.n;
+         if (!var6) {
+            var42 = this.n > 0.0F ? Mth.clamp(1.0F - var31 / this.n, 0.0F, 1.0F) : 1.0F;
+         }
+
+         float var15 = var42;
+         float var16 = this.h * Mth.sin((float) Math.PI * var15);
+         float var17 = var27 / var31;
+         float var18 = var29 / var31;
+         float var19 = var17 - var18 * var16;
+         float var20 = var18 + var17 * var16;
+         float var21 = (float)Math.hypot(var19, var20);
+         var7 = var19 / var21 * this.F + this.P.i(com.larpclient.module.c.d.x) * 0.04F * this.F;
+         var8 = var20 / var21 * this.F + this.P.i(com.larpclient.module.c.d.v) * 0.03F * this.F + this.P.A(var19 / var21 * this.F) * 0.5F;
+         var7 = J(var7, var27);
+         var8 = J(var8, var29);
+      }
+
+      com.larpclient.module.e var28 = this.c.r(new com.larpclient.module.e(var1, var2), new com.larpclient.module.e(var1 + var7, var2 + var8));
+      return new float[]{var28.N, var28.X};
+   }
+
+   private void E(float var1, float var2, float var3, float var4) {
+      float var20 = 0;
+      double var23 = 0;
+      h6 var25 = null;
+      int var29 = 0;
+      boolean var5;
+      float var6;
+      float var7;
+      int var18;
+      label90: {
+         label93: {
+            var6 = Mth.wrapDegrees(var3 - var1);
+            var7 = var4 - var2;
+            boolean var10000 = sy.p;
+            this.n = (float)Math.hypot(var6, var7);
+            var5 = var10000;
+            float var17 = var7;
+            float var10001 = 0.0F;
+            if (!var5) {
+               if (!(var7 > 0.0F)) {
+                  break label93;
+               }
+
+               var17 = var7;
+               var10001 = Math.abs(var6) * 0.5F;
+            }
+
+            float var30;
+            var18 = (var30 = var17 - var10001) == 0.0F ? 0 : (var30 < 0.0F ? -1 : 1);
+            if (var5) {
+               break label90;
+            }
+
+            if (var18 > 0) {
+               var18 = 1;
+               break label90;
+            }
+         }
+
+         var18 = 0;
+      }
+
+      int var8 = var18;
+      float var26 = 0.88F;
+      float var10002 = (float)this.U.nextDouble();
+      if (!var5) {
+         var26 = 0.88F + var10002 * 0.24F;
+         var10002 = var8 != 0 ? 0.92F : 1.0F;
+      }
+
+      label78: {
+         label77: {
+            label94: {
+               this.k = var26 * var10002;
+               h6 var19 = this;
+               if (!var5) {
+                  this.h = (float)(this.U.nextDouble() * 2.0 - 1.0) * 0.16F;
+                  if (this.I != h6.d.QUICK) {
+                     break label94;
+                  }
+
+                  var19 = this;
+               }
+
+               var20 = var19.n;
+               if (var5) {
+                  break label77;
+               }
+
+               label70:
+               if (var19.n > 2.0F) {
+                  h6 var21 = this;
+                  if (!var5) {
+                     if (this.w) {
+                        break label70;
+                     }
+
+                     var21 = this;
+                  }
+
+                  label63: {
+                     SplittableRandom var22 = var21.U;
+                     if (!var5) {
+                        if (var21.U.nextDouble() < 0.85) {
+                           double var24 = 0.02;
+                           double var27 = this.U.nextDouble();
+                           if (!var5) {
+                              var24 = -(0.02 + var27 * 0.1);
+                              var27 = var8 != 0 ? 1.3 : 1.0;
+                           }
+
+                           var23 = var24 * var27;
+                           break label63;
+                        }
+
+                        var22 = this.U;
+                     }
+
+                     var23 = var22.nextDouble() * 0.03;
+                  }
+
+                  double var9 = var23;
+                  var9 = Mth.clamp(var9 * this.n, -6.0, 1.2F);
+                  double var11 = (this.U.nextDouble() * 2.0 - 1.0) * Math.abs(var9) / 2.25;
+                  float var13 = var6 / this.n;
+                  float var14 = var7 / this.n;
+                  this.Q = (float)(var13 * var9 - var14 * var11);
+                  this.p = (float)(var14 * var9 + var13 * var11);
+                  if (!var5) {
+                     break label78;
                   }
                }
             }
 
-            this.Z = new HashMap<>(var4);
-            this.W = new HashMap<>(var5);
-            if (this.K > 0 && this.M(var1)) {
-               this.p(var2, var4);
-            }
+            var20 = Math.min(1.2F, this.n * 0.03F);
          }
-      } else {
-         this.b(var2);
-      }
-   }
 
-   public void e(vf var1) {
-      this.D(var1);
-
-      this.H = switch (this.H) {
-         case C -> h6.g.R;
-         case R -> h6.g.r;
-         case r -> h6.g.C;
-      };
-   }
-
-   public void Y(String var1, vf var2) {
-      if (var1 != null) {
-         h6.g var3 = switch (var1.trim().toLowerCase(Locale.ROOT)) {
-            case "player" -> h6.g.R;
-            case "banker" -> h6.g.r;
-            case "off" -> h6.g.C;
-            default -> null;
-         };
-         if (var3 != null && var3 != this.H) {
-            this.D(var2);
-            this.H = var3;
-         }
-      }
-   }
-
-   private void D(Minecraft var1) {
-      vf.x().n();
-      this.e.clear();
-      this.B.clear();
-      this.x.clear();
-      this.z.clear();
-      this.F.clear();
-      this.q = -1;
-      this.K = 0;
-      this.J = -1;
-      this.V.clear();
-      this.o = (boolean)1;
-      this.n = (boolean)0;
-      this.C = (boolean)0;
-      if (var1 != null && var1.player != null) {
-         this.Z = this.B(var1);
-         this.W = this.j(var1);
-      }
-   }
-
-   private void U(h6.e var1, int var2, int var3) {
-      vf.x().l(var2, var3);
-      h2.n("RECORD side=" + var1 + " value=" + var2 + " mapId=" + var3 + " player=" + this.e + " banker=" + this.B);
-      if (var1 == h6.e.t) {
-         this.e.add(var2);
-      } else {
-         this.B.add(var2);
+         float var16 = var20;
+         this.Q = (float)(this.U.nextDouble() * 2.0 - 1.0) * var16;
+         this.p = (float)(this.U.nextDouble() * 2.0 - 1.0) * var16 * 0.7F;
       }
 
-      this.x.merge(var3, 1, Integer::sum);
-      this.K++;
-      this.n = this.O();
-      this.C = (boolean)0;
-      this.J = -1;
-   }
-
-   private boolean O() {
-      if (this.e.size() >= 2 && this.B.size() >= 2) {
-         int var1 = r(this.e);
-         int var2 = r(this.B);
-         if (this.e.size() != 2 || this.B.size() != 2) {
-            int var3 = this.e.size() < 3 && var1 <= 5 ? 0 : 1;
-            int var4 = this.B.size() < 3 && var2 <= 5 ? 0 : 1;
-            return var3 != 0 && var4 != 0;
-         } else {
-            return var1 < 8 && var2 < 8 ? var1 > 5 && var2 > 5 : true;
-         }
-      } else {
-         return false;
-      }
-   }
-
-   private int u(h6.e var1) {
-      return var1 == h6.e.t ? this.e.size() : this.B.size();
-   }
-
-   private int e(vf var1, h6.e var2) {
-      int var3 = Integer.MIN_VALUE;
-      ArrayList var4 = new ArrayList();
-      ArrayList var5 = new ArrayList();
-      ArrayList var6 = new ArrayList();
-
-      for (int var7 = 1; var7 <= 9; var7++) {
-         if (var1.getTemplateForValue(var7) != null) {
-            int var8 = this.Q(var1, var2, var7);
-            if (var8 >= 100) {
-               var5.add(var7);
-            } else if (var8 == 50) {
-               var6.add(var7);
+      label53: {
+         var25 = this;
+         h6 var28 = this;
+         if (!var5) {
+            this.q = this.O = 0.0F;
+            this.M = 0;
+            this.D = false;
+            var25 = this;
+            if (!(this.n > 8.0F)) {
+               var29 = 0;
+               break label53;
             }
 
-            if (var8 > var3) {
-               var3 = var8;
-               var4.clear();
-               var4.add(var7);
-            } else if (var8 == var3) {
-               var4.add(var7);
-            }
+            var28 = this;
          }
+
+         var29 = var28.U.nextInt(3);
       }
 
-      if (!var5.isEmpty()) {
-         return (Integer)var5.get(ThreadLocalRandom.current().nextInt(var5.size()));
-      } else if (!var6.isEmpty()) {
-         return (Integer)var6.get(ThreadLocalRandom.current().nextInt(var6.size()));
-      } else {
-         return var4.isEmpty() ? -1 : (Integer)var4.get(ThreadLocalRandom.current().nextInt(var4.size()));
-      }
+      var25.Y = var29;
    }
 
-   private int Q(vf var1, h6.e var2, int var3) {
-      ArrayList var4 = new ArrayList<>(this.e);
-      ArrayList var5 = new ArrayList<>(this.B);
-      if (var2 == h6.e.t) {
-         var4.add(var3);
-      } else {
-         var5.add(var3);
-      }
-
-      int var6 = this.Y(var1, var4, var5);
-      if (var4.size() == 2 && var5.size() == 2) {
-         int var7 = this.H == h6.g.R ? r(var4) - r(var5) : r(var5) - r(var4);
-         if ((var2 == h6.e.t && this.H == h6.g.R || var2 == h6.e.x && this.H == h6.g.r) && var7 > 0) {
-            var6 += 1000 + var7;
-         }
-      }
-
-      return var6;
+   private static float x(float var0, float var1, float var2, float var3, float var4, float var5) {
+      float var6 = Mth.clamp(var0 * var4 * (1.0F + var5), -var2, var2);
+      return J(var1 + Mth.clamp(var6 - var1, -var3, var3), var0);
    }
 
-   private int Y(vf var1, List<Integer> var2, List<Integer> var3) {
-      if (var2.size() >= 2 && var3.size() >= 2) {
-         int var4 = r(var2);
-         int var5 = r(var3);
-         if (var2.size() == 2 && var3.size() == 2) {
-            if (var4 >= 8 || var5 >= 8) {
-               return this.N(var4, var5);
-            } else if (var4 <= 5) {
-               return this.j(var1, var2, var3, h6.e.t);
-            } else {
-               return var5 <= 5 ? this.j(var1, var2, var3, h6.e.x) : this.N(var4, var5);
-            }
-         } else {
-            return var2.size() >= 3 && var3.size() == 2 && var5 <= 5 ? this.j(var1, var2, var3, h6.e.x) : this.N(var4, var5);
+   private static float J(float var0, float var1) {
+      boolean var2 = sy.p;
+      float var10000 = Math.signum(var0);
+      float var10001 = var1;
+      if (!var2) {
+         if (var10000 != Math.signum(var1)) {
+            return 0.0F;
          }
-      } else {
-         return this.N(r(var2), r(var3));
+
+         var10000 = Math.min(Math.abs(var0), Math.abs(var1));
+         var10001 = var1;
       }
+
+      return Math.copySign(var10000, var10001);
    }
 
-   private int j(vf var1, List<Integer> var2, List<Integer> var3, h6.e var4) {
-      int var5 = Integer.MIN_VALUE;
+   private float N() {
+      return 0.8F + (float)this.U.nextDouble() * 1.2F;
+   }
 
-      for (int var6 = 1; var6 <= 9; var6++) {
-         if (var1.getTemplateForValue(var6) != null) {
-            ArrayList var7 = new ArrayList(var2);
-            ArrayList var8 = new ArrayList(var3);
-            if (var4 == h6.e.t) {
-               var7.add(var6);
-            } else {
-               var8.add(var6);
+   public boolean d(double var1, double var3, boolean var5) {
+      h6 var9 = null;
+      boolean var6 = sy.p;
+      int var10000 = (com.larpclient.DecompiledValues.integer(var5));
+      if (!var6) {
+         label73:
+         if (var5) {
+            double var10;
+            var10000 = (var10 = var1 - 0.0) == 0.0 ? 0 : (var10 < 0.0 ? -1 : 1);
+            if (!var6) {
+               if (var10000 <= 0) {
+                  break label73;
+               }
+
+               var10000 = (com.larpclient.DecompiledValues.integer(this.v));
             }
 
-            var5 = Math.max(var5, this.Y(var1, var7, var8));
-         }
-      }
+            if (!var6) {
+               if (var10000 != 0) {
+                  double var11;
+                  var10000 = (var11 = var1 - (F(var3) + 0.04)) == 0.0 ? 0 : (var11 < 0.0 ? -1 : 1);
+                  if (var6) {
+                     return com.larpclient.DecompiledValues.bool(var10000);
+                  }
 
-      return var5 == Integer.MIN_VALUE ? this.N(r(var2), r(var3)) : var5;
-   }
+                  if (var10000 > 0) {
+                     return this.v;
+                  }
 
-   private int N(int var1, int var2) {
-      int var3 = this.H == h6.g.R ? var1 - var2 : var2 - var1;
-      if (var3 > 0) {
-         return 100 + var3;
-      } else {
-         return var3 == 0 ? 50 : var3;
-      }
-   }
+                  this.v = false;
+                  if (!var6) {
+                     return this.v;
+                  }
+               }
 
-   public boolean z(vf var1, int var2, int var3) {
-      if (this.H != h6.g.C && var2 >= 1 && var3 >= 1) {
-         h6.e var4 = this.V.peekFirst();
-         if (var4 == null) {
-            return true;
-         }
-
-         int var5 = this.Q(var1, var4, var2);
-         int var6 = this.Q(var1, var4, var3);
-         int var7 = var5 >= 100 || var6 < 100 && (var5 >= 50 || var6 != 50) ? 0 : 1;
-         h2.n(
-            "SWAP_DECISION side="
-               + var4
-               + " target="
-               + this.H
-               + " real="
-               + var2
-               + " armed="
-               + var3
-               + " realScore="
-               + var5
-               + " armedScore="
-               + var6
-               + " swap="
-               + var7
-         );
-         return (boolean)var7;
-      } else {
-         return true;
-      }
-   }
-
-   public boolean t(vf var1, int[] var2) {
-      if (var1 != null && var2 != null && var2.length != 0) {
-         if (var1.isSwapBusy()) {
-            return false;
-         }
-
-         this.D(var1);
-
-         for (int var6 : var2) {
-            if (var1.getTemplateForValue(var6) != null) {
-               this.w.addLast(var6);
+               double var12;
+               var10000 = (var12 = var1 - 0.4) == 0.0 ? 0 : (var12 < 0.0 ? -1 : 1);
             }
-         }
 
-         if (this.w.isEmpty()) {
-            return false;
-         }
+            label82: {
+               label83: {
+                  if (!var6) {
+                     if (var10000 <= 0) {
+                        break label82;
+                     }
 
-         var1.queueForce(this.w.removeFirst());
-         this.d = var1.hasQueuedForce();
-         if (!this.d) {
-            this.w.clear();
-         }
+                     var9 = this;
+                     if (var6) {
+                        break label83;
+                     }
 
-         return this.d;
-      } else {
-         return false;
-      }
-   }
+                     var10000 = this.f;
+                  }
 
-   public String i() {
-      if (!this.d) {
-         return "";
-      }
+                  if (var10000 < 0) {
+                     this.f = this.U.nextInt(1, 5);
+                     if (!var6) {
+                        return this.v;
+                     }
+                  }
 
-      StringBuilder var1 = new StringBuilder();
-      int var2 = vf.x().getPendingValue();
-      if (var2 >= 1) {
-         var1.append(var2);
-      }
+                  var9 = this;
+               }
 
-      for (int var4 : this.w) {
-         var1.append(var1.isEmpty() ? "" : " ").append(var4);
-      }
+               if (var6) {
+                  return var9.v;
+               }
 
-      return var1.toString();
-   }
+               if (--var9.f > 0) {
+                  return this.v;
+               }
 
-   private void D(vf var1) {
-      this.d = (boolean)0;
-      this.w.clear();
-      if (var1 != null) {
-         var1.clearQueue();
-      }
-
-      this.C = (boolean)0;
-      this.J = -1;
-   }
-
-   private void b(vf var1) {
-      var1.n();
-      this.D(var1);
-      this.e.clear();
-      this.B.clear();
-      this.x.clear();
-      this.z.clear();
-      this.F.clear();
-      this.q = -1;
-      this.Z = null;
-      this.W.clear();
-      this.V.clear();
-      this.K = 0;
-      this.o = (boolean)0;
-      this.n = (boolean)0;
-   }
-
-   private Map<Integer, Integer> B(Minecraft var1) {
-      HashMap var2 = new HashMap();
-
-      for (int var3 = 0; var3 < var1.player.getInventory().getContainerSize(); var3++) {
-         w(var2, var1.player.getInventory().getItem(var3));
-      }
-
-      if (var1.player.containerMenu != null) {
-         w(var2, var1.player.containerMenu.getCarried());
-      }
-
-      return var2;
-   }
-
-   private static void w(Map<Integer, Integer> var0, ItemStack var1) {
-      if (var1 != null && !var1.isEmpty() && var1.is(Items.FILLED_MAP)) {
-         MapId var2 = (MapId)var1.getComponents().get(DataComponents.MAP_ID);
-         if (var2 != null) {
-            var0.merge(var2.id(), var1.getCount(), Integer::sum);
-         }
-      }
-   }
-
-   private Map<String, Integer> j(Minecraft var1) {
-      HashMap var2 = new HashMap();
-
-      for (int var3 = 0; var3 < var1.player.getInventory().getContainerSize(); var3++) {
-         ItemStack var4 = var1.player.getInventory().getItem(var3);
-         if (var4 != null && !var4.isEmpty() && var4.is(Items.FILLED_MAP)) {
-            MapId var5 = (MapId)var4.getComponents().get(DataComponents.MAP_ID);
-            if (var5 != null) {
-               var2.put("inventory[" + var3 + "]#" + var5.id(), var4.getCount());
-            }
-         }
-      }
-
-      return var2;
-   }
-
-   private int M(Minecraft var1, vf var2, int var3, Map<String, Integer> var4) {
-      for (int var5 = 0; var5 < var1.player.getInventory().getContainerSize(); var5++) {
-         ItemStack var6 = var1.player.getInventory().getItem(var5);
-         if (var6 != null && !var6.isEmpty() && var6.is(Items.FILLED_MAP)) {
-            MapId var7 = (MapId)var6.getComponents().get(DataComponents.MAP_ID);
-            String var8 = "inventory[" + var5 + "]";
-            String var9 = var8 + "#" + var3;
-            if (var7 != null && var7.id() == var3 && var4.getOrDefault(var9, 0) > this.W.getOrDefault(var9, 0)) {
-               return var2.B(var8, var6);
-            }
-         }
-      }
-
-      for (int var10 = 0; var10 < var1.player.getInventory().getContainerSize(); var10++) {
-         ItemStack var11 = var1.player.getInventory().getItem(var10);
-         if (var11 != null && !var11.isEmpty() && var11.is(Items.FILLED_MAP)) {
-            MapId var12 = (MapId)var11.getComponents().get(DataComponents.MAP_ID);
-            if (var12 != null && var12.id() == var3) {
-               return var2.B("inventory[" + var10 + "]", var11);
-            }
-         }
-      }
-
-      return -1;
-   }
-
-   private boolean M(Minecraft var1) {
-      if (var1.player.containerMenu instanceof DispenserMenu var2) {
-         HashMap var7 = new HashMap();
-
-         for (Slot var5 : var2.slots) {
-            if (var5 != null && !(var5.container instanceof Inventory)) {
-               w(var7, var5.getItem());
-            }
-         }
-
-         if (var2.containerId != this.q) {
-            this.q = var2.containerId;
-            this.F = var7;
-            return false;
-         }
-
-         for (Entry var10 : var7.entrySet()) {
-            if (this.x.containsKey(var10.getKey())) {
-               int var6 = Math.max(0, (Integer)var10.getValue() - this.F.getOrDefault(var10.getKey(), 0));
-               if (var6 > 0) {
-                  this.z.merge((Integer)var10.getKey(), var6, Integer::sum);
+               this.v = true;
+               this.f = -1;
+               if (!var6) {
+                  return this.v;
                }
             }
+
+            this.f = -1;
+            return this.v;
          }
 
-         this.F = var7;
+         this.v = false;
+         this.f = -1;
+         var10000 = 0;
+      }
 
-         for (Entry var11 : this.x.entrySet()) {
-            if (this.z.getOrDefault(var11.getKey(), 0) < (Integer)var11.getValue()) {
-               return false;
+      return com.larpclient.DecompiledValues.bool(var10000);
+   }
+
+   public boolean u() {
+      return this.v;
+   }
+
+   public static double F(double var0) {
+      return Math.max(0.0, var0) * 0.546 / 0.45399999999999996;
+   }
+
+   public Input w(float var1, Vec3 var2) {
+      h6 var11 = null;
+      double var12;
+      double var10001;
+      double var10002;
+      label49: {
+         int var8;
+         label52: {
+            boolean var10000 = sy.p;
+            double var4 = Math.toDegrees(Math.atan2(var2.z, var2.x)) - 90.0;
+            double var6 = Mth.wrapDegrees(var4 - var1);
+            boolean var3 = var10000;
+            var8 = (int)Math.round(var6 / 45.0);
+            int var10 = var8;
+            if (!var3) {
+               if (var8 == -4) {
+                  var8 = 4;
+               }
+
+               var11 = this;
+               if (var3) {
+                  break label52;
+               }
+
+               var10 = this.t;
             }
+
+            if (var10 != Integer.MIN_VALUE) {
+               var12 = var6;
+               var10001 = this.t;
+               var10002 = 45.0;
+               if (var3) {
+                  break label49;
+               }
+
+               if (Math.abs(Mth.wrapDegrees(var6 - var10001 * 45.0)) < 28.5) {
+                  var8 = this.t;
+               }
+            }
+
+            var11 = this;
          }
 
-         return true;
-      } else {
-         this.q = -1;
-         this.F.clear();
-         return false;
-      }
-   }
-
-   private void p(vf var1, Map<Integer, Integer> var2) {
-      this.D(var1);
-      this.e.clear();
-      this.B.clear();
-      this.x.clear();
-      this.z.clear();
-      this.F.clear();
-      this.q = -1;
-      this.V.clear();
-      this.K = 0;
-      this.o = (boolean)0;
-      this.n = (boolean)0;
-      this.Z = new HashMap<>(var2);
-      this.W = this.j(Minecraft.getInstance());
-   }
-
-   private static int r(List<Integer> var0) {
-      int var1 = 0;
-
-      for (int var3 : var0) {
-         var1 += var3;
+         var11.t = var8;
+         var12 = var1;
+         var10001 = var8;
+         var10002 = 45.0;
       }
 
-      return Math.floorMod(var1, 10);
+      float[] var9 = v6.T(var12 + var10001 * var10002, var1);
+      return new Input(var9[0] > 0.0F, var9[0] < 0.0F, var9[1] > 0.0F, var9[1] < 0.0F, false, false, false);
    }
 
-   public int Z() {
-      return r(this.e);
+   public static Vec2 S(Input var0) {
+      boolean var1;
+      float var4;
+      label31: {
+         var1 = sy.p;
+         Input var10000 = var0;
+         if (!var1) {
+            if (var0.forward() == var0.backward()) {
+               var4 = 0.0F;
+               break label31;
+            }
+
+            var10000 = var0;
+         }
+
+         var4 = var10000.forward() ? 1.0F : -1.0F;
+      }
+
+      float var2;
+      label25: {
+         var2 = var4;
+         Input var5 = var0;
+         if (!var1) {
+            if (var0.left() == var0.right()) {
+               var4 = 0.0F;
+               break label25;
+            }
+
+            var5 = var0;
+         }
+
+         var4 = var5.left() ? 1.0F : -1.0F;
+      }
+
+      float var3 = var4;
+      return new Vec2(var3, var2).normalized();
    }
 
-   public int k() {
-      return r(this.B);
+   public static double v(Vec3 var0, Vec3 var1, Direction var2) {
+      return (var1.x - var0.x) * var2.getStepX() + (var1.z - var0.z) * var2.getStepZ();
    }
 
-   public int J() {
-      return this.J;
+   public static double X(Vec3 var0, Vec3 var1, Direction var2) {
+      Direction var3 = var2.getClockWise();
+      return (var1.x - var0.x) * var3.getStepX() + (var1.z - var0.z) * var3.getStepZ();
    }
 
-   public int x() {
-      return this.K;
+   public static Vec3 f(Vec3 var0, Vec3 var1, Direction var2) {
+      Direction var3 = var2.getClockWise();
+      double var4 = X(var0, var1, var2);
+      return new Vec3(var2.getStepX() * 1.5 + var3.getStepX() * var4, 0.0, var2.getStepZ() * 1.5 + var3.getStepZ() * var4);
    }
 
-   public String V() {
-      return this.H.name().toLowerCase(Locale.ROOT);
-   }
-
-   public enum e {
-      t,
-      x;
-   }
-
-   private enum g {
-      C,
-      R,
-      r;
+   public record d(float speed, float acceleration, float braking, float share, boolean glide) {
+      public static final h6.d STEADY = new h6.d(12.0F, 3.0F, 3.0F, 0.32F, false);
+      public static final h6.d QUICK = new h6.d(18.0F, 4.5F, 4.0F, 0.45F, true);
    }
 }

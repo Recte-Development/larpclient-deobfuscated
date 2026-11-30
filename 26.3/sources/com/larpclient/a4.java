@@ -1,53 +1,59 @@
 package com.larpclient;
 
-public final class a4 {
-   public static nl.q h = nl.q.C;
-   private static nl.q j;
-   private static nl.q q;
+import java.io.IOException;
+import java.util.Locale;
 
-   public static int N(int var0) {
-      if (var0 <= 0) {
-         return 0;
-      }
+public interface a4 extends AutoCloseable {
+   my read() throws IOException, InterruptedException;
 
-      double var1 = switch (h) {
-         case q, C -> 0.7;
-         case l -> 0.45;
-         case n -> 0.9;
-         case V -> 1.0;
-      };
-      return Math.max(1, (int)Math.ceil(var0 * var1));
+   @Override
+   default void close() {
    }
 
-   public static boolean K() {
-      return h.ordinal() >= nl.q.C.ordinal();
+   static a4 J() {
+      return a(mt.W());
    }
 
-   public static void M(nl.q var0) {
-      if (j != null && h != q) {
-         j = h;
-      }
+   static a4 a(mt var0) {
+      int var1;
+      String var2;
+      String var3;
+      label36: {
+         int var10000 = m0.u;
+         var2 = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+         var1 = var10000;
+         var3 = var2;
+         String var10001 = "linux";
+         if (var1 == 0) {
+            if (var2.contains("linux")) {
+               return new k4(var0);
+            }
 
-      if (var0 == null) {
-         if (j != null) {
-            h = j;
-            q = null;
-            j = null;
-         }
-      } else {
-         if (j == null) {
-            j = h;
+            var3 = var2;
+            if (var1 != 0) {
+               break label36;
+            }
+
+            var10001 = "windows";
          }
 
-         h = var0.ordinal() < j.ordinal() ? var0 : j;
-         q = h;
+         if (var3.contains(var10001)) {
+            return new ka(var0);
+         }
+
+         var3 = var2;
       }
-   }
 
-   public static nl.q c() {
-      return j != null && h == q ? j : h;
-   }
+      if (var1 == 0) {
+         if (var3.contains("mac")) {
+            return new z(var0);
+         }
 
-   private a4() {
+         var3 = var2;
+      }
+
+      return !var3.contains("darwin") ? () -> {
+         throw new IOException("Desktop lyrics support Windows, Linux and macOS media players");
+      } : new z(var0);
    }
 }

@@ -1,117 +1,130 @@
 package com.larpclient;
 
-import java.util.BitSet;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import java.util.Set;
 
 public final class qj {
-   public static final int p = 15;
-   public static final int C = 7;
-   private static final int n = 225;
-   private static final int y = 57;
-   public static final qj U = new qj(new BitSet(225));
-   public static final qj K;
-   private final BitSet w;
+   private static  JsonObject E;
+   private static  String[] a;
+   private static  String[] b;
 
-   private qj(BitSet var1) {
-      this.w = var1;
+   private qj() {
    }
 
-   private static int Z(int var0, int var1) {
-      if (var0 >= 0 && var1 >= 0 && var0 < 15 && var1 < 15) {
-         return var1 * 15 + var0;
-      } else {
-         throw new IndexOutOfBoundsException("Cell outside the drawing");
-      }
+   public static void R(JsonObject var0) {
+      E.entrySet().forEach(var1 -> var0.add((String)var1.getKey(), ((JsonElement)var1.getValue()).deepCopy()));
    }
 
-   public boolean k(int var1, int var2) {
-      return this.w.get(Z(var1, var2));
-   }
+   public static void j(String var0, JsonElement var1) {
+      int var2;
+      int var10000;
+      String var3 = var0;
+      byte var4 = -1;
+      var2 = kz.z;
+      var10000 = var3.hashCode();
+      label79:
+      if (var2 == 0) {
+         switch (var10000) {
+            case 93832707:
+               var10000 = (var3.equals("bloom") ? 1 : 0);
+               if (var2 != 0) {
+                  break label79;
+               }
 
-   public boolean r() {
-      return this.w.isEmpty();
-   }
+               if (var10000 == 0) {
+                  break;
+               }
 
-   public int n() {
-      return this.w.cardinality();
-   }
+               var4 = 0;
+               if (var2 == 0) {
+                  break;
+               }
+            case 3027047:
+               var10000 = (var3.equals("blur") ? 1 : 0);
+               if (var2 != 0) {
+                  break label79;
+               }
 
-   public qj E(int var1, int var2, boolean var3) {
-      int var4 = Z(var1, var2);
-      if (this.w.get(var4) == var3) {
-         return this;
-      }
+               if (var10000 == 0) {
+                  break;
+               }
 
-      BitSet var5 = (BitSet)this.w.clone();
-      var5.set(var4, var3);
-      return new qj(var5);
-   }
+               var4 = 1;
+               if (var2 == 0) {
+                  break;
+               }
+            case -1814526608:
+               var10000 = (var3.equals("bloomIntensity") ? 1 : 0);
+               if (var2 != 0) {
+                  break label79;
+               }
 
-   public String G() {
-      StringBuilder var1 = new StringBuilder(57);
+               if (var10000 == 0) {
+                  break;
+               }
 
-      for (int var2 = 0; var2 < 57; var2++) {
-         int var3 = 0;
+               var4 = 2;
+               if (var2 == 0) {
+                  break;
+               }
+            case 2052149365:
+               var10000 = (var3.equals("bloomRadius") ? 1 : 0);
+               if (var2 != 0) {
+                  break label79;
+               }
 
-         for (int var4 = 0; var4 < 4; var4++) {
-            if (this.w.get(var2 * 4 + var4)) {
-               var3 |= 8 >> var4;
-            }
+               if (var10000 != 0) {
+                  var4 = 3;
+               }
          }
 
-         var1.append(Character.forDigit(var3, 16));
+         var10000 = var4;
       }
 
-      return var1.toString();
-   }
+      label54: {
+         if (var2 == 0) {
+            switch (var10000) {
+               case 0:
+               case 1:
+                  var10000 = (Set.of("Off", "Low", "Medium", "High", "Ultra").contains(var1.getAsString()) ? 1 : 0);
+                  break;
+               case 2:
+               case 3:
+                  float var5 = var1.getAsFloat();
+                  boolean var8 = Float.isFinite(var5);
+                  if (var2 == 0) {
+                     if (!var8) {
+                        throw new IllegalArgumentException("Nonfinite post setting");
+                     }
 
-   public static qj p(String var0) {
-      if (var0 != null && var0.length() == 57) {
-         BitSet var1 = new BitSet(225);
-
-         for (int var2 = 0; var2 < 57; var2++) {
-            int var3 = Character.digit(var0.charAt(var2), 16);
-            if (var3 < 0) {
-               throw new IllegalArgumentException("Expected hex digits");
-            }
-
-            for (int var4 = 0; var4 < 4; var4++) {
-               if ((var3 & 8 >> var4) != 0) {
-                  if (var2 * 4 + var4 >= 225) {
-                     throw new IllegalArgumentException("Cell outside the drawing");
+                     var8 = var0.equals("bloomRadius");
                   }
 
-                  var1.set(var2 * 4 + var4);
-               }
+                  float var6 = var8 ? 0.5F : 0.0F;
+                  float var7 = var0.equals("bloomRadius") ? 3.0F : 2.0F;
+                  var1 = new JsonPrimitive(Math.clamp(var5, var6, var7));
+                  if (var2 == 0) {
+                     break label54;
+                  }
+
+                  throw new IllegalArgumentException("Unknown post-processing setting");
+               default:
+                  throw new IllegalArgumentException("Unknown post-processing setting");
             }
          }
 
-         return new qj(var1);
-      } else {
-         throw new IllegalArgumentException("Expected 57 hex digits");
-      }
-   }
-
-   @Override
-   public boolean equals(Object var1) {
-      return var1 instanceof qj var2 && this.w.equals(var2.w);
-   }
-
-   @Override
-   public int hashCode() {
-      return this.w.hashCode();
-   }
-
-   static {
-      BitSet var0 = new BitSet(225);
-      var0.set(Z(7, 7));
-
-      for (int var1 = 2; var1 <= 4; var1++) {
-         var0.set(Z(7 - var1, 7));
-         var0.set(Z(7 + var1, 7));
-         var0.set(Z(7, 7 - var1));
-         var0.set(Z(7, 7 + var1));
+         if (var10000 == 0) {
+            throw new IllegalArgumentException("Invalid quality");
+         }
       }
 
-      K = new qj(var0);
+      E.add(var0, var1.deepCopy());
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

@@ -1,29 +1,123 @@
 package com.larpclient;
 
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
-public record qk(Vec3 point, Vec3 normal, Vec3 ring, Vec3 ringNormal, double groundY) {
-   public qk(Vec3 var1, Vec3 var2, Vec3 var3, Vec3 var4) {
-      this(var1, var2, var3, var4, Double.NaN);
-   }
+public record qk(List<JsonObject> items, int total, int offset, int limit) {
+   private static  String[] a;
+   private static  String[] b;
 
-   public static qk sample(AABB var0, Vec3 var1, Vec3 var2, v9.w var3) {
-      Vec3 var4 = var0.getCenter();
-      Vec3 var5 = var2.lengthSqr() < 1.0E-8 ? var4.subtract(var1).normalize() : var2.normalize();
-      Vec3 var6 = var0.clip(var1, var1.add(var5.scale(64.0)))
-         .orElseGet(
-            () -> new Vec3(Math.clamp(var1.x, var0.minX, var0.maxX), Math.clamp(var1.y, var0.minY, var0.maxY), Math.clamp(var1.z, var0.minZ, var0.maxZ))
-         );
-      Vec3 var7 = var6.subtract(var4).normalize();
-      if (var7.lengthSqr() < 1.0E-8) {
-         var7 = new Vec3(0.0, 1.0, 0.0);
+   public static qk validate(JsonObject var0) {
+      com.google.gson.JsonObject var14 = null;
+      int var1 = rd.E;
+
+      try {
+         int var2 = var0.get("total").getAsInt();
+         int var3 = var0.get("offset").getAsInt();
+         int var4 = var0.get("limit").getAsInt();
+         int var10000 = var2;
+         if (var1 == 0) {
+            if (var2 < 0) {
+               throw h9.m();
+            }
+
+            var10000 = var3;
+         }
+
+         if (var1 == 0) {
+            if (var10000 < 0) {
+               throw h9.m();
+            }
+
+            var10000 = var4;
+         }
+
+         if (var1 == 0) {
+            if (var10000 < 1) {
+               throw h9.m();
+            }
+
+            var10000 = var4;
+         }
+
+         if (var10000 <= 100) {
+            JsonArray var5 = var0.getAsJsonArray("items");
+            if (var5.size() > var4) {
+               throw h9.m();
+            }
+
+            ArrayList var6 = new ArrayList();
+
+            for (JsonElement var8 : var5) {
+               JsonObject var9 = h7.L(var8).deepCopy();
+               Iterator var10 = List.of(a(13336, -21530), "author", "minecraftVersion", "larpVersion").iterator();
+
+               while (true) {
+                  if (var10.hasNext()) {
+                     String var13 = (String)var10.next();
+                     if (var1 != 0) {
+                        break;
+                     }
+
+                     label55: {
+                        String var11;
+                        var11 = var13;
+                        var14 = var9;
+                        label54:
+                        if (var1 == 0) {
+                           if (var9.has(var11)) {
+                              var14 = var9;
+                              if (var1 != 0) {
+                                 break label54;
+                              }
+
+                              if (!var9.get(var11).isJsonNull()) {
+                                 break label55;
+                              }
+                           }
+
+                           var14 = var9;
+                        }
+
+                        var14.addProperty(var11, "");
+                     }
+
+                     if (var1 == 0) {
+                        continue;
+                     }
+                  }
+
+                  kd.W(var9, "id");
+                  h7.r(h7.w(var9, "name", 32));
+                  kd.O(var9);
+                  h7.w(var9, "description", 4000);
+                  h7.w(var9, "author", 160);
+                  h7.w(var9, "minecraftVersion", 40);
+                  h7.w(var9, "larpVersion", 40);
+                  break;
+               }
+
+               var6.add(var9.deepCopy());
+               if (var1 != 0) {
+                  break;
+               }
+            }
+
+            return new qk(List.copyOf(var6), var2, var3, var4);
+         } else {
+            throw h9.m();
+         }
+      } catch (RuntimeException var12) {
+         throw h9.m();
       }
-
-      Vec3 var8 = new Vec3(var4.x, var0.minY, var4.z);
-      v9.d var9 = var3.f(var8.add(0.0, 0.25, 0.0), var8.add(0.0, -4.0, 0.0));
-      return var9 != null && var9.normal().y > 0.5
-         ? new qk(var6.add(var7.scale(0.025)), var7, var9.point().add(var9.normal().scale(0.035)), var9.normal(), var9.point().y)
-         : new qk(var6.add(var7.scale(0.025)), var7, var6.add(var7.scale(0.04)), var7);
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

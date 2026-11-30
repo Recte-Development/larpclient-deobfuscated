@@ -1,411 +1,402 @@
 package com.larpclient;
 
-import java.util.Locale;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.DispenserMenu;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
-@Environment(EnvType.CLIENT)
 public final class qo {
-   private static final Item[] t = new Item[]{
-      Items.DIRT,
-      Items.COPPER_INGOT,
-      Items.IRON_INGOT,
-      Items.DIAMOND,
-      Items.GILDED_BLACKSTONE,
-      Items.ANCIENT_DEBRIS,
-      Items.NETHERITE_INGOT,
-      Items.MACE,
-      Items.TRIDENT
-   };
-   private static final String e = "Host";
-   private static final String O = "Viewer";
-   private static final qo k = new qo();
-   public Item P;
-   public Item i;
-   public boolean u;
-   private final Item[] R = new Item[9];
-   private final Item[] o = new Item[9];
-   private final ItemStack[] m = new ItemStack[9];
-   private final ItemStack[] U = new ItemStack[9];
-   private boolean f;
-   private boolean T;
-   private long a;
-   private qo.s j;
-   private String M;
-   private String D;
-   private final j7 s = new j7();
-   private boolean H;
-   private boolean G;
-
-   private qo() {
-      this.P = Items.APPLE;
-      this.i = Items.DIAMOND;
-      this.u = (boolean)0;
-
-      for (int var1 = 0; var1 < t.length; var1++) {
-         this.R[var1] = t[var1];
-         this.o[var1] = t[var1];
-         this.m[var1] = new ItemStack(t[var1]);
-         this.U[var1] = new ItemStack(t[var1]);
-      }
-
-      this.f = (boolean)1;
-      this.T = (boolean)0;
-      this.j = qo.s.z;
-      this.M = "Host";
-      this.D = "Viewer";
-   }
-
-   public static qo Z() {
-      return k;
-   }
-
-   public qo.s l() {
-      return this.j;
-   }
-
-   public String I() {
-      return this.j.Y();
-   }
-
-   public String S() {
-      return this.u ? this.I() : "off";
-   }
-
-   public String a() {
-      return this.j.x();
-   }
-
-   public boolean R(qo.s var1) {
-      if (var1 != null && this.j != var1) {
-         this.j = var1;
-         this.D();
-         bn.j("Paper", "Visual winner target switched to " + var1.x());
-         return true;
-      } else {
-         return false;
-      }
-   }
-
-   public boolean X(String var1) {
-      if (var1 == null) {
-         return false;
-      }
-
-      return (boolean)(switch (var1.trim().toLowerCase(Locale.ROOT)) {
-         case "host" -> this.R(qo.s.z);
-         case "viewer" -> this.R(qo.s.j);
-         default -> 0;
-      });
-   }
-
-   public void B() {
-      this.R(this.j == qo.s.z ? qo.s.j : qo.s.z);
-   }
-
-   public boolean a() {
-      return this.f;
-   }
-
-   public long B() {
-      return this.a;
-   }
-
-   public boolean Q(boolean var1) {
-      if (this.f == var1) {
-         return false;
-      }
-
-      this.f = var1;
-      if (var1) {
-         for (int var2 = 0; var2 < this.R.length; var2++) {
-            this.o[var2] = this.R[var2];
-            this.U[var2] = c(this.m[var2]);
-         }
-      }
-
-      this.a++;
-      this.D();
-      return true;
-   }
-
-   public boolean p() {
-      return this.T;
-   }
-
-   public void B(boolean var1) {
-      this.T = var1;
-   }
-
-   public String o() {
-      return this.M;
-   }
-
-   public void M(String var1) {
-      String var2 = x(var1);
-      if (var2 != null) {
-         this.M = var2;
-      }
-   }
-
-   public String R() {
-      return this.D;
-   }
-
-   public void X(String var1) {
-      String var2 = x(var1);
-      if (var2 != null) {
-         this.D = var2;
-      }
-   }
-
-   public Item F(boolean var1, int var2) {
-      if (var2 < 0 || var2 >= this.R.length) {
-         return Items.PAPER;
-      } else if (this.f) {
-         return this.R[var2];
-      } else {
-         return var1 ? this.R[var2] : this.o[var2];
-      }
-   }
-
-   public ItemStack h(boolean var1, int var2) {
-      if (var2 >= 0 && var2 < this.m.length) {
-         ItemStack var3 = this.f ? this.m[var2] : (var1 ? this.m[var2] : this.U[var2]);
-         return c(var3);
-      } else {
-         return ItemStack.EMPTY;
-      }
-   }
-
-   public void N(boolean var1, int var2, Item var3) {
-      if (var2 >= 0 && var2 < this.R.length && var3 != null && var3 != Items.AIR) {
-         this.l(var1, var2, new ItemStack(var3));
-      }
-   }
-
-   public boolean l(boolean var1, int var2, ItemStack var3) {
-      if (var2 >= 0 && var2 < this.R.length && var3 != null) {
-         ItemStack var4 = c(var3);
-         if (this.f) {
-            int var5 = y(this.m[var2], var4) && y(this.U[var2], var4) ? 0 : 1;
-            if (var5 == 0) {
-               return false;
-            }
-
-            this.m[var2] = var4;
-            this.U[var2] = c(var4);
-            if (!var4.isEmpty()) {
-               this.R[var2] = var4.getItem();
-               this.o[var2] = var4.getItem();
-            }
-         } else if (var1) {
-            int var6 = !y(this.m[var2], var4) ? 1 : 0;
-            if (var6 == 0) {
-               return false;
-            }
-
-            this.m[var2] = var4;
-            if (!var4.isEmpty()) {
-               this.R[var2] = var4.getItem();
-            }
-         } else {
-            int var7 = !y(this.U[var2], var4) ? 1 : 0;
-            if (var7 == 0) {
-               return false;
-            }
-
-            this.U[var2] = var4;
-            if (!var4.isEmpty()) {
-               this.o[var2] = var4.getItem();
-            }
+   public static void M(GuiGraphicsExtractor var0, int var1, int var2, int var3, int var4, int var5) {
+      int var6 = gw.v;
+      int var10000 = var3;
+      if (var6 == 0) {
+         if (var3 <= 0) {
+            return;
          }
 
-         this.a++;
-         return true;
-      } else {
-         return false;
+         var10000 = var4;
+      }
+
+      if (var10000 > 0) {
+         var0.fill(var1, var2, var1 + var3, var2 + var4, g5.q(var5));
       }
    }
 
-   public boolean C(boolean var1, int var2, ItemStack var3) {
-      if (!var3.isEmpty() && !this.s.u()) {
-         int var4 = j8.i(var3.getHoverName().getString());
-         if (var4 > 0 && j8.P(var3.getHoverName().getString()) != var1) {
-            return false;
+   public static void x(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, int var5) {
+      int var6 = gw.v;
+      float var10000 = var3;
+      float var10001 = var1;
+      if (var6 == 0) {
+         if (!(var3 > var1)) {
+            return;
          }
 
-         if (var4 < 1) {
-            var4 = var2 + 1;
-         }
-
-         this.s.C(var1 ? 0 : 1, var2, var4);
-         return this.l(var1, var4 - 1, var3);
-      } else {
-         return false;
+         var10000 = var4;
+         var10001 = var2;
       }
-   }
 
-   public void k(Minecraft var1, boolean var2, BlockPos var3) {
-   }
-
-   public void o(Minecraft var1) {
-      if (var1 != null && var1.player != null && var1.level != null) {
-         hk var2 = hk.e();
-         this.s.e(var1, this, var2.f(hk.k.y), var2.f(hk.k.w));
-         this.H = this.u;
-         this.s.f(var1);
-      } else {
-         if (this.H) {
-            this.s.Z(var1);
+      float var11;
+      int var10 = (var11 = var10000 - var10001) == 0.0F ? 0 : (var11 < 0.0F ? -1 : 1);
+      if (var6 == 0) {
+         if (var10 <= 0) {
+            return;
          }
 
-         this.H = (boolean)0;
+         var10 = var5 >>> 24;
       }
-   }
 
-   public void H(Minecraft var1, int var2, int var3, int var4) {
-   }
-
-   public ItemStack I(ItemEntity var1, ItemStack var2) {
-      return this.u && var1 != null ? this.s.I(Minecraft.getInstance(), var1) : var2;
-   }
-
-   public ItemStack g(int var1, ItemStack var2) {
-      return this.u ? this.s.H(var2) : var2;
-   }
-
-   public ItemStack e(ItemStack var1) {
-      return this.u ? this.s.H(var1) : var1;
-   }
-
-   public ItemStack p(LivingEntity var1, ItemStack var2) {
-      return this.u && var1 == Minecraft.getInstance().player ? this.s.H(var2) : var2;
-   }
-
-   private int W(Minecraft var1, DispenserMenu var2) {
-      hk var3 = hk.e();
-      if (this.u && var1 != null && var1.player != null && var2 == var1.player.containerMenu && var2.containerId == var3.v()) {
-         for (int var4 = 0; var4 < 2; var4++) {
-            BlockPos var5 = this.s.w[var4];
-            if (var5 != null && var3.v(var1, var5).equals(var3.v())) {
-               return var4;
-            }
-         }
-
-         return -1;
-      } else {
-         return -1;
-      }
-   }
-
-   public void R(Minecraft var1, DispenserMenu var2) {
-      hk var3 = hk.e();
-      this.s.e(var1, this, var3.f(hk.k.y), var3.f(hk.k.w));
-      int var4 = this.W(var1, var2);
-      if (var4 >= 0) {
-         this.s.A(var2, var4, true);
-      }
-   }
-
-   public ItemStack G(Minecraft var1, Slot var2) {
-      if (var1 != null && var1.player != null && var2.container != var1.player.getInventory() && var1.player.containerMenu instanceof DispenserMenu var3) {
-         int var5 = this.W(var1, var3);
-         return var5 < 0 ? null : this.s.Q(var1, var3, var5, var2.getContainerSlot());
-      } else {
-         return null;
-      }
-   }
-
-   public boolean Q(Minecraft var1, int var2, int var3, int var4, ContainerInput var5) {
-      if (!this.G
-         && var1 != null
-         && var1.player != null
-         && var1.gameMode != null
-         && var1.player.containerMenu instanceof DispenserMenu var6
-         && var6.containerId == var2
-         && var3 >= 0
-         && var3 < 9) {
-         int var12 = this.W(var1, var6);
-         if (var12 < 0) {
-            return false;
-         }
-
-         int var8 = this.s.k(var1, var6, var12, var3);
-         if (var8 == var3) {
-            return false;
-         }
-
-         this.G = (boolean)1;
+      if (var10 != 0) {
+         var0.pose().pushMatrix();
 
          try {
-            var1.gameMode.handleContainerInput(var2, var8, var4, var5, var1.player);
+            var0.pose().translate(var1, var2);
+            var0.pose().scale(var3 - var1, var4 - var2);
+            var0.fill(0, 0, 1, 1, g5.q(var5));
          } finally {
-            this.G = (boolean)0;
+            var0.pose().popMatrix();
+         }
+      }
+   }
+
+   public static void V(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, int var5, int var6) {
+      int var7 = gw.v;
+      float var10000 = var3;
+      if (var7 == 0) {
+         if (!(var3 > var1)) {
+            return;
          }
 
-         return true;
-      } else {
-         return false;
+         var10000 = var4;
+      }
+
+      float var12;
+      int var11 = (var12 = var10000 - var2) == 0.0F ? 0 : (var12 < 0.0F ? -1 : 1);
+      if (var7 == 0) {
+         if (var11 <= 0) {
+            return;
+         }
+
+         var11 = (var5 | var6) >>> 24;
+      }
+
+      if (var11 != 0) {
+         var0.pose().pushMatrix();
+
+         try {
+            var0.pose().translate(var1, var2);
+            var0.pose().scale(var3 - var1, var4 - var2);
+            var0.fillGradient(0, 0, 1, 1, g5.q(var5), g5.q(var6));
+         } finally {
+            var0.pose().popMatrix();
+         }
       }
    }
 
-   private void D() {
-      this.s.Z(Minecraft.getInstance());
-      this.H = (boolean)0;
+   public static void c(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6) {
+      float var8;
+      float var9;
+      float var10;
+      int var14;
+      label58: {
+         var8 = var3 - var1;
+         int var7 = gw.v;
+         var9 = var4 - var2;
+         var10 = (float)Math.hypot(var8, var9);
+         float var15;
+         var14 = (var15 = var5 - 0.0F) == 0.0F ? 0 : (var15 < 0.0F ? -1 : 1);
+         if (var7 == 0) {
+            if (var14 <= 0) {
+               return;
+            }
+
+            var14 = var6;
+            if (var7 != 0) {
+               break label58;
+            }
+
+            var14 = var6 >>> 24;
+         }
+
+         if (var14 == 0) {
+            return;
+         }
+
+         var14 = (Float.isFinite(var10) ? 1 : 0);
+      }
+
+      if (var14 != 0) {
+         var0.pose().pushMatrix();
+
+         try {
+            var0.pose().translate(var1, var2);
+            var0.pose().rotate((float)Math.atan2(var9, var8));
+            var0.pose().translate(-var5 / 2.0F, -var5 / 2.0F);
+            var0.pose().scale(var10 + var5, var5);
+            var0.fill(0, 0, 1, 1, g5.q(var6));
+         } finally {
+            var0.pose().popMatrix();
+         }
+      }
    }
 
-   private static boolean y(ItemStack var0, ItemStack var1) {
-      int var2 = var0 != null && !var0.isEmpty() ? 0 : 1;
-      int var3 = var1 != null && !var1.isEmpty() ? 0 : 1;
-      return var2 == 0 && var3 == 0 ? ItemStack.isSameItemSameComponents(var0, var1) : var2 == var3;
+   public static void n(GuiGraphicsExtractor param0, int param1, int param2, int param3, boolean param4, int param5) {
+      // $VF: Couldn't be decompiled
+      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+      // java.lang.IndexOutOfBoundsException: Index -1 out of bounds for length 0
+      //   at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)
+      //   at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)
+      //   at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)
+      //   at java.base/java.util.Objects.checkIndex(Objects.java:385)
+      //   at java.base/java.util.ArrayList.remove(ArrayList.java:551)
+      //   at org.jetbrains.java.decompiler.modules.decompiler.FinallyProcessor.removeExceptionInstructionsEx(FinallyProcessor.java:1065)
+      //   at org.jetbrains.java.decompiler.modules.decompiler.FinallyProcessor.verifyFinallyEx(FinallyProcessor.java:566)
+      //   at org.jetbrains.java.decompiler.modules.decompiler.FinallyProcessor.iterateGraph(FinallyProcessor.java:90)
+      //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava(MethodProcessor.java:185)
+      //
+      // Bytecode:
+      // 000: getstatic com/larpclient/gw.v I
+      // 003: istore 6
+      // 005: iload 3
+      // 006: iload 6
+      // 008: ifne 013
+      // 00b: ifle 016
+      // 00e: iload 5
+      // 010: bipush 24
+      // 012: iushr
+      // 013: ifne 017
+      // 016: return
+      // 017: aload 0
+      // 018: invokevirtual net/minecraft/client/gui/GuiGraphicsExtractor.pose ()Lorg/joml/Matrix3x2fStack;
+      // 01b: astore 7
+      // 01d: iload 4
+      // 01f: ifeq 02a
+      // 022: aload 7
+      // 024: invokevirtual org/joml/Matrix3x2fStack.m00 ()F
+      // 027: goto 02f
+      // 02a: aload 7
+      // 02c: invokevirtual org/joml/Matrix3x2fStack.m11 ()F
+      // 02f: fstore 8
+      // 031: fload 8
+      // 033: invokestatic net/minecraft/client/Minecraft.getInstance ()Lnet/minecraft/client/Minecraft;
+      // 036: invokevirtual net/minecraft/client/Minecraft.getWindow ()Lcom/mojang/blaze3d/platform/Window;
+      // 039: invokevirtual com/mojang/blaze3d/platform/Window.getGuiScale ()I
+      // 03c: i2f
+      // 03d: fmul
+      // 03e: fstore 9
+      // 040: fload 9
+      // 042: iload 6
+      // 044: ifne 052
+      // 047: ldc 1.001
+      // 049: fcmpg
+      // 04a: ifle 06b
+      // 04d: aload 7
+      // 04f: invokevirtual org/joml/Matrix3x2fStack.m01 ()F
+      // 052: fconst_0
+      // 053: iload 6
+      // 055: ifne 062
+      // 058: fcmpl
+      // 059: ifne 06b
+      // 05c: aload 7
+      // 05e: invokevirtual org/joml/Matrix3x2fStack.m10 ()F
+      // 061: fconst_0
+      // 062: fcmpl
+      // 063: iload 6
+      // 065: ifne 094
+      // 068: ifeq 092
+      // 06b: aload 0
+      // 06c: iload 1
+      // 06d: iload 2
+      // 06e: iload 4
+      // 070: iload 6
+      // 072: ifne 079
+      // 075: ifeq 07c
+      // 078: bipush 1
+      // 079: goto 07d
+      // 07c: iload 3
+      // 07d: iload 4
+      // 07f: iload 6
+      // 081: ifne 088
+      // 084: ifeq 08b
+      // 087: iload 3
+      // 088: goto 08c
+      // 08b: bipush 1
+      // 08c: iload 5
+      // 08e: invokestatic com/larpclient/qo.M (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIII)V
+      // 091: return
+      // 092: iload 4
+      // 094: ifeq 09f
+      // 097: aload 7
+      // 099: invokevirtual org/joml/Matrix3x2fStack.m20 ()F
+      // 09c: goto 0a4
+      // 09f: aload 7
+      // 0a1: invokevirtual org/joml/Matrix3x2fStack.m21 ()F
+      // 0a4: fstore 10
+      // 0a6: fload 8
+      // 0a8: iload 4
+      // 0aa: iload 6
+      // 0ac: ifne 0b3
+      // 0af: ifeq 0b6
+      // 0b2: iload 1
+      // 0b3: goto 0b7
+      // 0b6: iload 2
+      // 0b7: i2f
+      // 0b8: fmul
+      // 0b9: fload 10
+      // 0bb: fadd
+      // 0bc: fload 9
+      // 0be: fmul
+      // 0bf: fload 8
+      // 0c1: fdiv
+      // 0c2: ldc 0.001
+      // 0c4: fadd
+      // 0c5: f2d
+      // 0c6: invokestatic java/lang/Math.floor (D)D
+      // 0c9: d2f
+      // 0ca: fstore 11
+      // 0cc: fload 11
+      // 0ce: fload 8
+      // 0d0: fmul
+      // 0d1: fload 9
+      // 0d3: fdiv
+      // 0d4: fload 10
+      // 0d6: fsub
+      // 0d7: fload 8
+      // 0d9: fdiv
+      // 0da: fstore 12
+      // 0dc: aload 7
+      // 0de: iload 6
+      // 0e0: ifne 116
+      // 0e3: invokevirtual org/joml/Matrix3x2fStack.pushMatrix ()Lorg/joml/Matrix3x2fStack;
+      // 0e6: pop
+      // 0e7: iload 4
+      // 0e9: ifeq 104
+      // 0ec: aload 7
+      // 0ee: fload 12
+      // 0f0: iload 2
+      // 0f1: i2f
+      // 0f2: invokevirtual org/joml/Matrix3x2fStack.translate (FF)Lorg/joml/Matrix3x2f;
+      // 0f5: fconst_1
+      // 0f6: fload 9
+      // 0f8: fdiv
+      // 0f9: iload 3
+      // 0fa: i2f
+      // 0fb: invokevirtual org/joml/Matrix3x2f.scale (FF)Lorg/joml/Matrix3x2f;
+      // 0fe: pop
+      // 0ff: iload 6
+      // 101: ifeq 117
+      // 104: aload 7
+      // 106: iload 1
+      // 107: i2f
+      // 108: fload 12
+      // 10a: invokevirtual org/joml/Matrix3x2fStack.translate (FF)Lorg/joml/Matrix3x2f;
+      // 10d: iload 3
+      // 10e: i2f
+      // 10f: fconst_1
+      // 110: fload 9
+      // 112: fdiv
+      // 113: invokevirtual org/joml/Matrix3x2f.scale (FF)Lorg/joml/Matrix3x2f;
+      // 116: pop
+      // 117: aload 0
+      // 118: bipush 0
+      // 119: bipush 0
+      // 11a: bipush 1
+      // 11b: bipush 1
+      // 11c: iload 5
+      // 11e: invokestatic com/larpclient/g5.q (I)I
+      // 121: invokevirtual net/minecraft/client/gui/GuiGraphicsExtractor.fill (IIIII)V
+      // 124: aload 7
+      // 126: invokevirtual org/joml/Matrix3x2fStack.popMatrix ()Lorg/joml/Matrix3x2fStack;
+      // 129: pop
+      // 12a: goto 138
+      // 12d: astore 13
+      // 12f: aload 7
+      // 131: invokevirtual org/joml/Matrix3x2fStack.popMatrix ()Lorg/joml/Matrix3x2fStack;
+      // 134: pop
+      // 135: aload 13
+      // 137: athrow
+      // 138: return
+      // try (114 -> 150): 154 null
+      // try (154 -> 155): 154 null
    }
 
-   private static ItemStack c(ItemStack var0) {
-      return var0 != null && !var0.isEmpty() ? var0.copyWithCount(1) : ItemStack.EMPTY;
+   public static void g(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6) {
+      bo.a(var0, var1, var2, var3, var4, var5, var6);
    }
 
-   private static String x(String var0) {
-      if (var0 == null) {
-         return null;
-      }
-
-      String var1 = var0.trim();
-      if (var1.length() > 24) {
-         var1 = var1.substring(0, 24);
-      }
-
-      return var1;
+   public static void q(GuiGraphicsExtractor var0, int var1, int var2, int var3, int var4, int var5) {
+      M(var0, var1, var2, var3, 1, var5);
+      M(var0, var1, var2 + var4 - 1, var3, 1, var5);
+      M(var0, var1, var2, 1, var4, var5);
+      M(var0, var1 + var3 - 1, var2, 1, var4, var5);
    }
 
-   public enum s {
-      z("host", "Host"),
-      j("viewer", "Viewer");
+   public static void q(GuiGraphicsExtractor var0, int var1, int var2, int var3, int var4, int var5, int var6) {
+      var0.fillGradient(var1, var2, var1 + var3, var2 + var4, g5.q(var5), g5.q(var6));
+   }
 
-      private final String l;
-      private final String a;
+   public static void E(GuiGraphicsExtractor var0, int var1, int var2, int var3, int var4) {
+      if (var3 >= 0) {
+         bo.a(var0, var1 - var3, var2 - var3, var3 * 2 + 1, var3 * 2 + 1, var3 + 0.5F, var4);
+      }
+   }
 
-      s(String var3, String var4) {
-         this.l = var3;
-         this.a = var4;
+   public static void h(GuiGraphicsExtractor var0, int var1, int var2, int var3, double var4, double var6, int var8) {
+      int var10 = Math.max(4, Math.min(96, var3 * 4));
+      int var11 = 0;
+      int var9 = gw.v;
+
+      while (var11 <= var10) {
+         double var12 = var4 + (var6 - var4) * var11 / var10;
+         M(var0, var1 + (int)(Math.cos(var12) * var3), var2 + (int)(Math.sin(var12) * var3), 1, 1, var8);
+         var11++;
+         if (var9 != 0) {
+            break;
+         }
+      }
+   }
+
+   public static void I(GuiGraphicsExtractor var0, Identifier var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+      var0.blit(RenderPipelines.GUI_TEXTURED, var1, var2, var3, 0.0F, 0.0F, var4, var5, var6, var7, var6, var7);
+   }
+
+   public static void p(GuiGraphicsExtractor var0, int var1, int var2, int var3, int var4) {
+      hm.D(var0, var1, var2, var3, var4);
+      hm.g(var0, var1, var2, var3, var4, mk.u, mk.xf, 0.8);
+   }
+
+   public static boolean T(double var0, double var2, int var4, int var5, int var6, int var7) {
+      int var8 = gw.v;
+      double var10000 = var0;
+      int var10001 = var4;
+      if (var8 == 0) {
+         if (!(var0 >= var4)) {
+            return false;
+         }
+
+         var10000 = var0;
+         var10001 = var4 + var6;
       }
 
-      public String Y() {
-         return this.l;
+      if (var8 == 0) {
+         if (!(var10000 < var10001)) {
+            return false;
+         }
+
+         var10000 = var2;
+         var10001 = var5;
       }
 
-      public String x() {
-         return this.a;
+      double var10 = var10001;
+      if (var8 == 0) {
+         if (!(var10000 >= var10)) {
+            return false;
+         }
+
+         var10000 = var2;
+         var10 = var5 + var7;
       }
+
+      double var11;
+      int var9 = (var11 = var10000 - var10) == 0.0 ? 0 : (var11 < 0.0 ? -1 : 1);
+      return (boolean)(var8 != 0 ? (var9 != 0) : var9 < 0);
    }
 }

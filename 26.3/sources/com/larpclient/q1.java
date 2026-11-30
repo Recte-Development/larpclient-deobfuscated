@@ -1,128 +1,140 @@
 package com.larpclient;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
+import java.util.List;
+import org.joml.Matrix3x2f;
 
 public final class q1 {
-   private static double y;
-   private static double V;
-   private static boolean g;
-   private static boolean f = (boolean)1;
-   private static boolean c;
-   private static float w;
-   private static float H;
-   private static boolean p;
-
-   public static synchronized void S(Packet<?> var0) {
-      if (var0 instanceof ServerboundMovePlayerPacket var1) {
-         if (var1.hasRotation()) {
-            w = var1.getYRot(w);
-            H = var1.getXRot(H);
-            p = (boolean)1;
-         }
-
-         double var3 = var1.getY(y);
-         if (var1.isOnGround()) {
-            V = 0.0;
-         } else if (var1.hasPosition() && g) {
-            double var5 = y - var3;
-            V = var5 < 0.0 ? 0.0 : V + var5;
-         }
-
-         if (var1.hasPosition()) {
-            y = var3;
-            g = (boolean)1;
-         }
-
-         f = var1.isOnGround();
-      } else if (var0 instanceof ServerboundPlayerCommandPacket var2) {
-         if (var2.getAction() == Action.START_SPRINTING) {
-            c = (boolean)1;
-         } else if (var2.getAction() == Action.STOP_SPRINTING) {
-            c = (boolean)0;
-         }
-      }
-   }
-
-   public static synchronized void r() {
-      g = (boolean)0;
-      V = 0.0;
-      y = 0.0;
-      f = (boolean)1;
-      c = (boolean)0;
-      p = (boolean)0;
-   }
-
-   public static synchronized boolean h(boolean var0) {
-      return c == var0;
-   }
-
-   public static synchronized Vec3 Q(Vec3 var0) {
-      return p ? Vec3.directionFromRotation(H, w) : var0;
-   }
-
-   public static boolean B(Player var0, Entity var1) {
-      if (!t(var0, var1)) {
-         return false;
-      }
-
-      Minecraft var2 = Minecraft.getInstance();
-      return var2.getSingleplayerServer() != null && nz.X("NoFall") ? false : h(var0.getY(), var0.getDeltaMovement().y, var0.getAttackStrengthScale(0.0F));
-   }
-
-   public static boolean h(Player var0, Entity var1) {
-      return var0 != null
-         && t(
-            var0.getDeltaMovement().y,
-            var0.getAttackStrengthScale(1.0F),
-            var0.onGround(),
-            var0.onClimbable(),
-            var0.isInWater() || var0.isInLava(),
-            var0.isMobilityRestricted(),
-            var0.isPassenger(),
-            var0.getAbilities().flying || var0.isFallFlying(),
-            var1 instanceof LivingEntity
-         );
-   }
-
-   public static boolean t(double var0, float var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7, boolean var8, boolean var9) {
-      return var0 < 0.0 && var2 >= 1.0F && !var3 && !var4 && !var5 && !var6 && !var7 && !var8 && var9;
-   }
-
-   public static synchronized boolean h(double var0, double var2, float var4) {
-      return H(g, y, V, f, c, var0, var2, var4);
-   }
-
-   public static boolean H(boolean var0, double var1, double var3, boolean var5, boolean var6, double var7, double var9, float var11) {
-      return var0 && !var5 && !var6 && var3 > 0.0 && Math.abs(var7 - var1) <= 2.0E-4 && var9 < 0.0 && var11 >= 1.0F;
-   }
-
-   public static boolean t(Player var0, Entity var1) {
-      return var0 != null
-         && H(
-            var0.fallDistance,
-            var0.getAttackStrengthScale(0.5F),
-            var0.onGround(),
-            var0.onClimbable(),
-            var0.isInWater(),
-            var0.isMobilityRestricted(),
-            var0.isPassenger(),
-            var0.isSprinting(),
-            var1 instanceof LivingEntity
-         );
-   }
-
-   public static boolean H(double var0, float var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7, boolean var8, boolean var9) {
-      return var2 > 0.9F && var0 > 0.0 && !var3 && !var4 && !var5 && !var6 && !var7 && !var8 && var9;
-   }
+   public static  List<String> v;
+   private static  String[] a;
+   private static  String[] b;
 
    private q1() {
    }
+
+   public static Matrix3x2f q(String var0, double var1, double var3, double var5) {
+      int var10000 = (mz.Y ? 1 : 0);
+      float var8 = (float)Math.clamp(var1, 0.0, 1.0);
+      boolean var7 = (boolean)(var10000 != 0);
+      Matrix3x2f var9 = new Matrix3x2f();
+      if (!var7) {
+         if (var0.equals("Slide")) {
+            return var9;
+         }
+
+         var9.translate((float)var3, (float)var5);
+      }
+
+      String var10 = var0;
+      byte var11 = -1;
+      var10000 = var10.hashCode();
+      label63:
+      if (!var7) {
+         switch (var10000) {
+            case 80433:
+               var10000 = (var10.equals("Pop") ? 1 : 0);
+               if (var7) {
+                  break label63;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var11 = 0;
+               if (!var7) {
+                  break;
+               }
+            case 2791411:
+               var10000 = (var10.equals("Zoom") ? 1 : 0);
+               if (var7) {
+                  break label63;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var11 = 1;
+               if (!var7) {
+                  break;
+               }
+            case 67013:
+               var10000 = (var10.equals("CRT") ? 1 : 0);
+               if (var7) {
+                  break label63;
+               }
+
+               if (var10000 == 0) {
+                  break;
+               }
+
+               var11 = 2;
+               if (!var7) {
+                  break;
+               }
+            case 2606813:
+               var10000 = (var10.equals("Tilt") ? 1 : 0);
+               if (var7) {
+                  break label63;
+               }
+
+               if (var10000 != 0) {
+                  var11 = 3;
+               }
+         }
+
+         var10000 = var11;
+      }
+
+      switch (var10000) {
+         case 0:
+            var9.translate(0.0F, (1.0F - var8) * 13.0F).scale(0.9F + 0.1F * (float)sk.y.j.p(var8));
+            if (!var7) {
+               break;
+            }
+         case 1:
+            var9.scale(0.55F + 0.45F * var8);
+            if (!var7) {
+               break;
+            }
+         case 2:
+            var9.scale(Math.max(0.003F, D(var8)), 0.01F + 0.99F * Y(var8));
+            if (!var7) {
+               break;
+            }
+         case 3:
+            var9.rotate((float)Math.toRadians((1.0F - var8) * -22.0F));
+            var9.scale(1.0F, (float)Math.cos(Math.toRadians((1.0F - var8) * 12.0F)));
+            var9.scale(0.5F + var8 * 0.5F);
+            if (!var7) {
+               break;
+            }
+         default:
+            var9.scale(0.5F + var8 * 0.5F);
+      }
+
+      return var9.translate((float)(-var3), (float)(-var5));
+   }
+
+   public static double n(String var0, double var1) {
+      double var3 = Math.clamp(var1, 0.0, 1.0);
+      return var0.equals("CRT") ? Math.min(1.0, var3 * 4.0) : var3;
+   }
+
+   public static double i(String var0, double var1) {
+      return var0.equals("CRT") ? (1.0F - Y((float)Math.clamp(var1, 0.0, 1.0))) * 0.85 : 0.0;
+   }
+
+   private static float D(float var0) {
+      return (float)sk.y.G.p(Math.min(1.0F, var0 / 0.4F));
+   }
+
+   private static float Y(float var0) {
+      return (float)sk.y.G.p(Math.max(0.0F, (var0 - 0.35F) / 0.65F));
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

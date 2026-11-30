@@ -1,5 +1,5 @@
 #version 330
-// Adapted from MoonDLC 1.0.0 CC0 shader; original field math retained, lattice hash replaced.
+// Adapted from a CC0 shader; original field math retained, lattice hash replaced.
 in vec3 skyDirection;
 layout(std140) uniform SkyPalette {
     vec4 LarpTimeResolution;
@@ -20,27 +20,28 @@ layout(std140) uniform SkyPalette {
 
 out vec4 OutColor;
 
-// Integer lattice hash (pcg3d, Jarzynski and Olano 2020). Every caller passes whole-number cells,
-// so the value stays exact however far the drifting noise coordinates travel. The former
-// fract(p * 443.9) hash ran out of float precision in long sessions and the sky turned blocky.
+// Integer lattice hash for star cells, exact on whole-number cells however far coordinates travel.
+const uvec3 LATTICE = uvec3(0x8da6b343u, 0xd8163841u, 0xcb1ab31fu);
 float hash13(vec3 p) {
-    uvec3 v = uvec3(ivec3(floor(p + 0.5))) * 1664525u + 1013904223u;
-    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-    v ^= v >> 16u;
-    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-    return float((v.x ^ v.y ^ v.z) >> 8u) * (1.0 / 16777216.0);
+    uvec3 c = uvec3(ivec3(floor(p + 0.5))) * LATTICE;
+    uint h = c.x + c.y + c.z;
+    h ^= h >> 16u; h *= 0x7feb352du; h ^= h >> 15u; h *= 0x846ca68bu; h ^= h >> 16u;
+    return float(h >> 8u) * (1.0 / 16777216.0);
 }
 
-float noise(vec3 x) {
-    vec3 i = floor(x);
-    vec3 f = fract(x);
+// Value noise lattice from larp_noise.png (tools/generate_sky_noise.py). G holds R shifted by
+// (37, 17) texels, the step between neighboring z slices, so one bilinear fetch with smoothstep
+// weights returns both slices. Cells wrap to the 256-texel period before use, so coordinates stay
+// exact however far the drifting noise travels. Eight integer hashes per call cost weak GPUs most
+// of their frame time.
+uniform sampler2D LarpNoise;
+float noise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-
-    float a = mix(hash13(i + vec3(0.0, 0.0, 0.0)), hash13(i + vec3(1.0, 0.0, 0.0)), f.x);
-    float b = mix(hash13(i + vec3(0.0, 1.0, 0.0)), hash13(i + vec3(1.0, 1.0, 0.0)), f.x);
-    float c = mix(hash13(i + vec3(0.0, 0.0, 1.0)), hash13(i + vec3(1.0, 0.0, 1.0)), f.x);
-    float d = mix(hash13(i + vec3(0.0, 1.0, 1.0)), hash13(i + vec3(1.0, 1.0, 1.0)), f.x);
-    return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);
+    vec2 cell = mod(i.xy + vec2(37.0, 17.0) * mod(i.z, 256.0), 256.0);
+    vec2 slices = textureLod(LarpNoise, (cell + f.xy + 0.5) / 256.0, 0.0).rg;
+    return mix(slices.x, slices.y, f.z);
 }
 
 float fbm3(vec3 p) {

@@ -1,67 +1,65 @@
 package com.larpclient;
 
-import java.util.Locale;
-import java.util.function.BooleanSupplier;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.larpclient.loader.us;
+import com.larpclient.module.xt;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 
-public final class sj extends j0 {
-   private final String M;
-   private final BooleanSupplier i;
-   private final boolean s;
-   private final boolean K;
-
-   public sj(String var1) {
-      this(var1, () -> true);
+public final class sj {
+   private sj() {
    }
 
-   public sj(String var1, BooleanSupplier var2) {
-      this(var1, var2, false);
-   }
+   public static void l(ItemEntityRenderState var0, PoseStack var1, CameraRenderState var2) {
+      int var10000 = gw.v;
+      xt var4 = xt.X();
+      int var3 = var10000;
+      xt var12 = var4;
+      if (var3 == 0) {
+         if (var4 == null) {
+            return;
+         }
 
-   public sj(String var1, BooleanSupplier var2, boolean var3) {
-      this(var1, var2, var3, false);
-   }
+         var12 = var4;
+      }
 
-   private sj(String var1, BooleanSupplier var2, boolean var3, boolean var4) {
-      this.M = var1;
-      this.i = var2;
-      this.s = var3;
-      this.K = var4;
-      this.O = var3 ? 16 : (var4 ? 26 : 22);
-      this.V = (boolean)0;
-   }
+      if (var12.i()) {
+         us var5 = xt.L();
+         if (var5 != null) {
+            AABB var6 = var0.item.getModelBoundingBox();
+            float var7 = (float)Math.sin(var0.ageInTicks / 10.0F + var0.bobOffset) * 0.1F + 0.1F;
+            float var8 = -((float)var6.minY) + 0.0625F;
+            float var9 = ItemEntity.getSpin(var0.ageInTicks, var0.bobOffset);
+            gq var10 = (gq)var0;
+            us.l var11 = var5.sample(
+               var10.larp$isGrounded(), var10.larp$isFloating(), var4.Z(), var0.ageInTicks, var0.bobOffset, var6.minY, var6.minZ, var6.maxZ
+            );
+            PoseStack var13 = var1;
+            Axis var10001 = Axis.YP;
+            float var10002 = var9;
+            if (var3 == 0) {
+               rc.q(var1, Axis.YP.rotation(-var9));
+               var1.translate(0.0F, -var7 - var8, 0.0F);
+               var1.translate(0.0, var11.height(), 0.0);
+               if (var11.billboard()) {
+                  rc.q(var1, var2.orientation);
+                  var1.scale(1.1F, 1.1F, 1.0F);
+                  if (var3 == 0) {
+                     return;
+                  }
+               }
 
-   public static sj B(String var0) {
-      return new sj(var0, () -> true, false, true);
-   }
-
-   public boolean t() {
-      return this.i.getAsBoolean();
-   }
-
-   @Override
-   public void render(GuiGraphicsExtractor var1, int var2, int var3) {
-      if (this.R) {
-         if (this.K) {
-            ic.n var9 = ic.n.E;
-            String var10 = ic.o(this.M.toUpperCase(Locale.ROOT), this.L - 48, var9);
-            int var11 = ic.f(var10, var9);
-            int var12 = this.P + (this.L - var11) / 2;
-            int var8 = this.T + 11;
-            ic.N(var1, var10, var12, var8 - var9.T() / 2, c.f, var9);
-            h5.T(var1, this.P + 4, var8, var12 - 8 - (this.P + 4), false, c.Xn);
-            h5.T(var1, var12 + var11 + 8, var8, this.P + this.L - 4 - (var12 + var11 + 8), false, c.Xn);
-         } else if (this.s) {
-            ic.N(var1, ic.o(this.M, this.L, ic.n.w), this.P, this.T + 3, c.H, ic.n.w);
-         } else {
-            ic.n var4 = ic.n.L;
-            String var5 = ic.o(this.M.toUpperCase(Locale.ROOT), this.L - 8, var4);
-            int var6 = this.T + this.O - var4.T() - 2;
-            ic.N(var1, var5, this.P + 4, var6, c.f, var4);
-            if (c.J()) {
-               int var7 = this.P + 4 + ic.f(var5, var4) + 6;
-               h5.T(var1, var7, var6 + var4.T() / 2, this.P + this.L - 4 - var7, false, c.Xn);
+               rc.q(var1, Axis.YP.rotation((float)var11.yaw()));
+               rc.q(var1, Axis.XP.rotation((float)var11.pitch()));
+               var13 = var1;
+               var10001 = Axis.ZP;
+               var10002 = (float)var11.roll();
             }
+
+            rc.q(var13, var10001.rotation(var10002));
          }
       }
    }

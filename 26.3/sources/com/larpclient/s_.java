@@ -1,47 +1,209 @@
 package com.larpclient;
 
-public enum s_ {
-   e("Bayonet", "bayonet", 1.0, 6.2, 0.85, 0.0F, 0.0F, 0.0F),
-   O("Stiletto", "stiletto", 1.0, 3.933333333333333, 1.0, 0.0F, 0.0F, 0.0F),
-   I("Butterfly", "butterfly", 0.7666666666666667, 4.1, 1.0, -0.021F, 0.0F, 0.0F),
-   r("Luxury Watch", "dress_watch", 0.3, 5.2, 1.0, 0.0F, 0.0F, 0.0F),
-   s("Ledger Nano S", "ledger_nano_s", 1.0, 1.0, 1.0, 0.0F, 0.0F, 0.0F);
+import com.larpclient.loader.n1;
+import com.larpclient.loader.features.q8.jk;
+import com.larpclient.module.Category;
+import com.larpclient.module.Module;
+import com.larpclient.module.x1;
+import java.util.Objects;
+import java.util.function.Supplier;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
-   public final String N;
-   public final String p;
-   public final double o;
-   public final double c;
-   public final double v;
-   public final float E;
-   public final float k;
-   public final float Y;
+public final class s_ extends Module {
+   private static  boolean p;
+   private static Supplier<n1> S;
+   private static s_ i;
+   private final n1 j;
+   private final com.larpclient.module.i g;
+   private final com.larpclient.module.z o;
+   private int D;
+   private boolean l;
+   private static  String[] a;
+   private static  String[] b;
 
-   s_(String var3, String var4, double var5, double var7, double var9, float var11, float var12, float var13) {
-      this.N = var3;
-      this.p = var4;
-      this.o = var5;
-      this.c = var7;
-      this.v = var9;
-      this.E = var11;
-      this.k = var12;
-      this.Y = var13;
+   public s_() {
+      super("Walk Style", "Walking animations where your knees and elbows actually bend", Category.RENDER, -1);
+      this.j = p ? null : new jk();
+      this.g = this.addSetting(
+         new com.larpclient.module.i(
+            "Style",
+            "Local walking choreography",
+            "Natural",
+            "Natural",
+            "Swagger",
+            "Robot",
+            "Sneaky",
+            "Hands in pockets",
+            "Ninja run",
+            "Zombie",
+            "Bouncy",
+            "Runway"
+         )
+      );
+      this.o = this.addSetting(new com.larpclient.module.z("Strength", "Animation strength in percent", 100.0, 30.0, 150.0, 5.0));
+      this.D = Integer.MIN_VALUE;
+      i = this;
    }
 
-   public static s_ C(String var0) {
-      for (s_ var4 : values()) {
-         if (var4.N.equals(var0)) {
-            return var4;
-         }
+   public static s_ N() {
+      return i;
+   }
+
+   @Override
+   public void onTick() {
+      boolean var2 = false;
+      int var1 = mu.a.w;
+      byte var10001 = (byte)(this.isInGame() ? 1 : 0);
+      if (var1 == 0) {
+         var10001 = (byte)(var10001 != 0 ? getMc().player.getId() : Integer.MIN_VALUE);
       }
 
-      return e;
+      label29: {
+         label33: {
+            this.D = var10001;
+            var2 = this.isInGame();
+            if (var1 == 0) {
+               if (!var2) {
+                  break label33;
+               }
+
+               var2 = getMc().options.getCameraType().isFirstPerson();
+            }
+
+            if (var1 != 0) {
+               break label29;
+            }
+
+            if (!var2) {
+               var2 = true;
+               break label29;
+            }
+         }
+
+         var2 = false;
+      }
+
+      this.l = var2;
    }
 
-   public boolean d() {
-      return this == r || this == s;
+   @Override
+   public void onEnable() {
+      this.onTick();
+      gw.a(b(-22096, 19571), "Local articulated walking activated");
    }
 
-   public boolean D() {
-      return this != s;
+   @Override
+   public void onDisable() {
+      this.D = Integer.MIN_VALUE;
    }
+
+   public float[] H(PlayerModel var1, AvatarRenderState var2) {
+      net.minecraft.client.renderer.entity.state.AvatarRenderState var6 = null;
+      int var3 = mu.a.w;
+      s_ var10000 = this;
+      if (var3 == 0) {
+         if (!this.isRuntimeActive()) {
+            return null;
+         }
+
+         var10000 = this;
+      }
+
+      label70: {
+         int var5 = (var10000.l ? 1 : 0);
+         if (var3 == 0) {
+            if ((var10000.l ? 1 : 0) == 0) {
+               return null;
+            }
+
+            var6 = var2;
+            if (var3 != 0) {
+               break label70;
+            }
+
+            var5 = var2.id;
+         }
+
+         if (var5 != this.D) {
+            return null;
+         }
+
+         var6 = var2;
+      }
+
+      if (var3 == 0) {
+         if (var6.isPassenger) {
+            return null;
+         }
+
+         var6 = var2;
+      }
+
+      if (var3 == 0) {
+         if (var6.isFallFlying) {
+            return null;
+         }
+
+         var6 = var2;
+      }
+
+      if (var3 == 0) {
+         if (var6.isVisuallySwimming) {
+            return null;
+         }
+
+         var6 = var2;
+      }
+
+      if (!x1.R(var6)) {
+         n1 var4 = this.H();
+         n1 var7 = var4;
+         if (var3 == 0) {
+            if (var4 == null) {
+               return null;
+            }
+
+            var7 = var4;
+         }
+
+         return var7.pose(this.g.getValue(), this.o.getValue().floatValue(), var1, var2);
+      } else {
+         return null;
+      }
+   }
+
+   private n1 H() {
+      int var1 = mu.a.w;
+      n1 var2;
+      if (p) {
+         var2 = S;
+         if (var1 == 0) {
+            if (S == null) {
+               return null;
+            }
+
+            var2 = S.get();
+         }
+
+         var2 = var2;
+      } else {
+         var2 = this.j;
+      }
+
+      return var2;
+   }
+
+   public static void R(Supplier<n1> var0) {
+      if (!p) {
+         throw new IllegalStateException("The streamed Walk Style host requires its bootstrap marker");
+      }
+
+      S = Objects.requireNonNull(var0);
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String b(int var0, int var1) { return ""; }
 }

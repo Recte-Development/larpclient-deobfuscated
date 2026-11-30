@@ -1,58 +1,138 @@
 package com.larpclient;
 
-import com.google.gson.JsonObject;
+import com.larpclient.module.Module;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-public record av(String id, String name, String avatar, int fallbackAvatar) {
-   private static final int FALLBACKS = 6;
-   private static final int LEGACY_FALLBACKS = 5;
-   private static final int MAX_NAME = 40;
-   private static final int MAX_ID = 24;
-   private static final int MAX_HASH = 40;
+final class av extends ab {
+   private final String Z;
+   private final Module s;
+   private final sk V;
+   private static  String[] a;
+   private static  String[] b;
 
-   public String avatarUrl(int var1) {
-      return this.avatar.isEmpty()
-         ? "https://cdn.discordapp.com/embed/avatars/" + this.fallbackAvatar + ".png"
-         : "https://cdn.discordapp.com/avatars/" + this.id + "/" + this.avatar + ".png?size=" + var1;
+   av(String var1, Module var2) {
+      this.Z = var1;
+      this.s = var2;
+      this.x = 26;
+      this.V = new sk(var2.isEnabled() ? 1.0 : 0.0);
    }
 
-   static av read(JsonObject var0) {
-      if (var0 == null) {
-         return null;
-      }
+   @Override
+   public void render(GuiGraphicsExtractor var1, int var2, int var3) {
+      boolean var4;
+      String var10;
+      label34: {
+         var4 = mz.Y;
+         av var10000 = this;
+         if (!var4) {
+            if (this.Z.isEmpty()) {
+               var10 = this.s.isEnabled() ? "Enabled" : "Disabled";
+               break label34;
+            }
 
-      String var1 = f2.R(var0, "id");
-      if (!var1.isEmpty() && var1.length() <= 24 && var1.chars().allMatch(Character::isDigit)) {
-         String var2 = clean(f2.R(var0, "global_name"));
-         if (var2.isEmpty()) {
-            var2 = clean(f2.R(var0, "username"));
+            var10000 = this;
          }
 
-         if (var2.isEmpty()) {
-            return null;
+         var10 = var10000.Z;
+      }
+
+      String var5 = var10;
+      double var6 = this.V.L(this.s.isEnabled() ? 1.0 : 0.0, 180);
+      int var8 = gb.o(mk.D, b0.readableAccent(mk.T(this.H), mk.l), var6);
+      ri.r var9 = ri.r.d;
+      ri.W(var1, ri.m(var5, this.y - 38, var9), this.H + 4, this.p + (this.x - var9.p()) / 2, var8, var9);
+      hm.X(var1, this.H + this.y - 28, this.p + (this.x - 13) / 2, var6);
+      av var11 = this;
+      if (!var4) {
+         if (!this.G) {
+            return;
          }
 
-         String var3 = f2.R(var0, "avatar");
-         if (var3.length() > 40 || !var3.chars().allMatch(var0x -> var0x == 95 || var0x >= 48 && var0x <= 57 || var0x >= 97 && var0x <= 102)) {
-            var3 = "";
-         }
+         var11 = this;
+      }
 
-         return new av(var1, var2, var3, fallbackAvatar(var1, f2.R(var0, "discriminator")));
-      } else {
-         return null;
+      if (var11.S) {
+         hm.B(var1, this.H + this.y - 28, this.p + (this.x - 13) / 2, 24, 13, 6);
       }
    }
 
-   private static String clean(String var0) {
-      StringBuilder var1 = new StringBuilder(Math.min(var0.length(), 40));
-      var0.codePoints().filter(var0x -> var0x == 32 || Character.getType(var0x) != 15).limit(40L).forEach(var1::appendCodePoint);
-      return var1.toString().strip();
+   @Override
+   public boolean click(double var1, double var3, int var5) {
+      boolean var6 = mz.Y;
+      int var10000 = var5;
+      if (!var6) {
+         label20:
+         if (var5 == 0) {
+            av var7 = this;
+            if (!var6) {
+               if (!this.contains(var1, var3)) {
+                  break label20;
+               }
+
+               var7 = this;
+            }
+
+            var7.p();
+            return true;
+         }
+
+         var10000 = 0;
+      }
+
+      return com.larpclient.DecompiledValues.bool(var10000);
    }
 
-   private static int fallbackAvatar(String var0, String var1) {
-      try {
-         return !var1.isEmpty() && !var1.equals("0") ? Integer.parseInt(var1) % 5 : (int)((Long.parseUnsignedLong(var0) >>> 22) % 6L);
-      } catch (NumberFormatException var3) {
-         return 0;
+   @Override
+   public boolean key(int var1) {
+      boolean var2 = mz.Y;
+      int var10000 = (com.larpclient.DecompiledValues.integer(this.C));
+      if (!var2) {
+         if (this.C) {
+            if (var2) {
+               return this.J;
+            }
+
+            if (this.J) {
+               if (var2) {
+                  return this.G;
+               }
+
+               label25:
+               if (this.G) {
+                  var10000 = var1;
+                  if (!var2) {
+                     if (var1 != 257) {
+                        if (var2) {
+                           return com.larpclient.DecompiledValues.bool(var1);
+                        }
+
+                        if (var1 != 32) {
+                           break label25;
+                        }
+                     }
+
+                     this.p();
+                     var10000 = 1;
+                  }
+
+                  return com.larpclient.DecompiledValues.bool(var10000);
+               }
+            }
+         }
+
+         var10000 = 0;
       }
+
+      return com.larpclient.DecompiledValues.bool(var10000);
    }
+
+   private void p() {
+      this.s.toggle();
+      bf.b(this.s.isEnabled() ? bf.z.H : bf.z.t);
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

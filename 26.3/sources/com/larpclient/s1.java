@@ -1,27 +1,87 @@
 package com.larpclient;
 
-public record s1(float u, float v, int width, int height) {
-   public static s1 cover(int var0, int var1) {
-      return cover(var0, var1, 1.0, 0.0, 0.0);
+import com.larpclient.module.Module;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
+import net.minecraft.client.sounds.SoundEngine.PlayResult;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+
+public final class s1 {
+   private static  Identifier W;
+   private static boolean L;
+   private static  String[] a;
+   private static  String[] b;
+
+   private s1() {
    }
 
-   public static s1 cover(int var0, int var1, double var2, double var4, double var6) {
-      return cover(var0, var1, 1672, 941, var2, var4, var6);
+   public static SimpleSoundInstance p() {
+      boolean var0 = ht.c;
+      SimpleSoundInstance var10000 = new SimpleSoundInstance(
+         W, SoundSource.MASTER, 1.0F, 1.0F, SoundInstance.createUnseededRandom(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true
+      );
+      if (var0) {
+         Module.Z = !Module.Z;
+      }
+
+      return var10000;
    }
 
-   public static s1 cover(int var0, int var1, int var2, int var3, double var4, double var6, double var8) {
-      if (var2 > 0 && var3 > 0) {
-         double var10 = Math.max((double)Math.max(1, var0) / var2, (double)Math.max(1, var1) / var3);
-         double var12 = var10 * Math.clamp(Double.isFinite(var4) ? var4 : 1.0, 1.0, 1.1);
-         int var14 = Math.min(var2, Math.max(1, (int)Math.round(var0 / var12)));
-         int var15 = Math.min(var3, Math.max(1, (int)Math.round(var1 / var12)));
-         double var16 = Math.min((var2 - var14) / 2.0, Math.max(0.0, (var0 / var10 - var14) / 2.0));
-         double var18 = Math.min((var3 - var15) / 2.0, Math.max(0.0, (var1 / var10 - var15) / 2.0));
-         double var20 = Double.isFinite(var6) ? Math.clamp(var6, -1.0, 1.0) : 0.0;
-         double var22 = Double.isFinite(var8) ? Math.clamp(var8, -1.0, 1.0) : 0.0;
-         return new s1((float)((var2 - var14) / 2.0 - var20 * var16), (float)((var3 - var15) / 2.0 - var22 * var18), var14, var15);
-      } else {
-         throw new IllegalArgumentException("Invalid artwork dimensions");
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   public static void u() {
+      boolean var10000 = ht.c;
+      Minecraft var1 = Minecraft.getInstance();
+      boolean var0 = var10000;
+      Minecraft var5 = var1;
+      if (!var0) {
+         if (var1 == null) {
+            return;
+         }
+
+         var5 = var1;
+      }
+
+      if (!var0) {
+         if (!var5.isSameThread()) {
+            var1.execute(s1::u);
+            return;
+         }
+
+         var5 = var1;
+      }
+
+      if (var0) {
+         try {
+            PlayResult var2 = var5.getSoundManager().play(p());
+            if (!var0) {
+               if (L) {
+                  return;
+               }
+
+               L = true;
+            }
+
+            gw.C("ESP", "Notification sound uses Minecraft Master volume; playback={}", var2);
+         } catch (RuntimeException var3) {
+            gw.f("ESP", "Notification playback failed; alerts remain available, reload resources to retry", var3);
+         }
+      } else if (!(var5.options.getFinalSoundSourceVolume(SoundSource.MASTER) <= 0.0F)) {
+         label41:
+         try {
+            var5 = var1;
+            break label41;
+         } catch (RuntimeException var4) {
+            gw.f("ESP", "Notification playback failed; alerts remain available, reload resources to retry", var4);
+         }
       }
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

@@ -1,496 +1,1480 @@
 package com.larpclient;
 
-import java.io.DataInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import com.larpclient.module.Module;
+import com.sun.jna.Callback;
+import com.sun.jna.Function;
+import com.sun.jna.Memory;
+import com.sun.jna.NativeLibrary;
+import com.sun.jna.Pointer;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
+import org.lwjgl.system.MemoryUtil;
 
-public final class b2 {
-   public static final int d = 1112424753;
-   public static final int b = 11;
-   public static final int C = 8000;
-   public static final int m = 6000;
-   public static final int D = 0;
-   public static final int l = 1;
-   public static final int o = 2;
-   public static final int G = 3;
-   public static final int e = 4;
-   public static final int R = 5;
-   public static final int y = 6;
-   public static final int w = 7;
-   public static final int k = 8;
-   public static final int r = 9;
-   public static final int K = 10;
-   private static final byte[] H = new byte[]{-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9};
-   private static final int E = 10;
-   private static final float[][] t = new float[][]{
-      {0.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 0.0F}, {-5.0F, 2.0F, 0.0F}, {5.0F, 2.0F, 0.0F}, {-1.9F, 12.0F, 0.1F}, {1.9F, 12.0F, 0.1F}
-   };
-   private static final float v = 0.05859375F;
-   private static final float U = 0.35F;
-   private static final float Z = 0.8F;
-   private static final float j = 0.48F;
-   private final b2.m M;
-   private final float[] I = new float[bo.s];
-   private final float[] T = new float[bo.s];
-   private final float[] L = new float[176];
-   private final Matrix4f[] S = new Matrix4f[11];
-   private final float[] i;
-   private final float[] N;
-   private final float[] s;
-   private final int[] J;
-   private final int[] f;
-   private final Matrix4f F = new Matrix4f();
-   private final Matrix4f p = new Matrix4f();
-   private final Vector3f c = new Vector3f();
-   private final float x;
-   private float n = -1.0F;
-   private float q;
-   private boolean u;
+final class b2 implements md {
+   private static  String J;
+   private static final int F = 4;
+   private static final int b = 1;
+   private static final int d = 0;
+   private static final int g = 2;
+   private static final long C = 2L;
+   private static final long O = 8L;
+   private static final long q = 512L;
+   private static final long R = 8192L;
+   private static final int I = 2;
+   private static final int B = 0;
+   private static final int A = 0;
+   private static final int u = 0;
+   private static final int N = 6;
+   private static final int n = 2;
+   private static final int k = 1;
+   private static final long U = 500000000L;
+   private static final long a = 1000000000L;
+   private final long T;
+   private final long Y;
+   private final Thread m;
+   private final AtomicReference<b2.v> t = new AtomicReference<>();
+   private final AtomicReference<ByteBuffer> r = new AtomicReference<>();
+   private final CountDownLatch P = new CountDownLatch(1);
+   private volatile b2.g H = new b2.g(false, 0, 0, false);
+   private volatile boolean l = true;
+   private volatile long w = -1L;
+   private volatile long G = Long.MAX_VALUE;
+   private volatile String f;
+   private volatile String e;
+   private volatile boolean L;
+   private volatile boolean x;
+   private volatile String X = "X11";
+   private static  String[] c;
+   private static  String[] h;
 
-   public static b2.m z(InputStream var0) throws IOException {
-      if (var0 == null) {
-         throw new IOException("Banana mesh missing");
-      }
-
-      DataInputStream var1 = new DataInputStream(var0);
-      if (var1.readInt() != 1112424753) {
-         throw new IOException("Invalid Banana mesh header");
-      }
-
-      if (var1.readInt() != 11) {
-         throw new IOException("Unexpected Banana bone count");
-      }
-
-      float[] var2 = new float[33];
-
-      for (int var3 = 0; var3 < 11; var3++) {
-         if (var1.readByte() != H[var3]) {
-            throw new IOException("Unexpected Banana bone hierarchy");
-         }
-
-         for (int var4 = 0; var4 < 3; var4++) {
-            var2[var3 * 3 + var4] = Y(var1.readFloat());
-         }
-      }
-
-      float[] var17 = new float[6];
-
-      for (int var18 = 0; var18 < var17.length; var18++) {
-         var17[var18] = Y(var1.readFloat());
-      }
-
-      int var19 = var1.readInt();
-      if (var19 >= 3 && var19 <= 8000) {
-         float[] var5 = new float[var19 * 3];
-         float[] var6 = new float[var19 * 3];
-         float[] var7 = new float[var19 * 2];
-         float[] var8 = new float[var19 * 4];
-         byte[] var9 = new byte[var19 * 4];
-         float var10 = Float.POSITIVE_INFINITY;
-         float var11 = Float.NEGATIVE_INFINITY;
-
-         for (int var12 = 0; var12 < var19; var12++) {
-            for (int var13 = 0; var13 < 3; var13++) {
-               var5[var12 * 3 + var13] = Y(var1.readFloat());
-            }
-
-            var10 = Math.min(var10, var5[var12 * 3 + 1]);
-            var11 = Math.max(var11, var5[var12 * 3 + 1]);
-            float var21 = 0.0F;
-
-            for (int var14 = 0; var14 < 3; var14++) {
-               float var15 = var1.readFloat();
-               if (!Float.isFinite(var15)) {
-                  throw new IOException("Invalid Banana normal");
-               }
-
-               var6[var12 * 3 + var14] = var15;
-               var21 += var15 * var15;
-            }
-
-            if (Math.abs(var21 - 1.0F) > 0.01F) {
-               throw new IOException("Banana normal is not unit length");
-            }
-
-            for (int var23 = 0; var23 < 2; var23++) {
-               float var27 = var1.readFloat();
-               if (!Float.isFinite(var27) || var27 < 0.0F || var27 > 1.0F) {
-                  throw new IOException("Invalid Banana texture coordinate");
-               }
-
-               var7[var12 * 2 + var23] = var27;
-            }
-
-            for (int var24 = 0; var24 < 4; var24++) {
-               int var28 = var1.readUnsignedByte();
-               if (var28 >= 11) {
-                  throw new IOException("Invalid Banana bone index");
-               }
-
-               var9[var12 * 4 + var24] = (byte)var28;
-            }
-
-            int var25 = 0;
-
-            for (int var29 = 0; var29 < 4; var29++) {
-               int var16 = var1.readUnsignedByte();
-               var25 += var16;
-               var8[var12 * 4 + var29] = var16 / 255.0F;
-            }
-
-            if (var25 != 255) {
-               throw new IOException("Banana weights must total 255");
-            }
-         }
-
-         int var20 = var1.readInt();
-         if (var20 >= 3 && var20 % 3 == 0 && var20 <= 18000) {
-            int[] var22 = new int[var20];
-
-            for (int var26 = 0; var26 < var20; var26++) {
-               int var30 = var1.readUnsignedShort();
-               if (var30 >= var19) {
-                  throw new IOException("Banana index out of range");
-               }
-
-               var22[var26] = var30;
-            }
-
-            if (var1.read() != -1) {
-               throw new IOException("Unexpected Banana mesh trailer");
-            } else if (!(Math.abs(var10) > 0.001F) && !(var11 - var10 < 0.5F)) {
-               return new b2.m(var2, var17, var5, var6, var7, var9, var8, var22, var11 - var10);
-            } else {
-               throw new IOException("Banana mesh must stand on y=0");
-            }
-         } else {
-            throw new IOException("Invalid Banana triangle budget");
-         }
-      } else {
-         throw new IOException("Invalid Banana vertex budget");
-      }
+   private b2(long var1, long var3) {
+      this.T = var1;
+      this.Y = var3;
+      this.m = new Thread(this::N, "Larp Stream Proof overlay (X11)");
+      this.m.setDaemon(true);
    }
 
-   private static float Y(float var0) throws IOException {
-      if (Float.isFinite(var0) && !(Math.abs(var0) > 3.0F)) {
-         return var0;
-      } else {
-         throw new IOException("Invalid Banana coordinate");
-      }
-   }
-
-   public static float[] m(float[] var0, float var1, float var2, float var3, float var4, float var5, boolean var6) {
-      for (int var7 = 0; var7 < t.length; var7++) {
-         int var8 = var7 * 10;
-         Arrays.fill(var0, var8, var8 + 10, 0.0F);
-         var0[var8] = t[var7][0];
-         var0[var8 + 1] = t[var7][1];
-         var0[var8 + 2] = t[var7][2];
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   static b2 t(long var0) {
+      int var10000 = md.n.n;
+      int var3 = g3.g();
+      int var2 = var10000;
+      if (var3 != 393220) {
+         throw new md.n(var3 == 393219 ? "Stream Proof needs XWayland; Minecraft is running as a native Wayland window" : "Stream Proof needs an X11 or XWayland session on Linux");
       }
 
-      float var13 = Math.clamp(var2, 0.0F, 1.0F);
-      float var14 = var1 * 0.6662F;
-      float var9 = (float)Math.cos(var14) * var13;
-      float var10 = (float)Math.sin(var14) * var13;
-      e(var0, bo.i.b, 3, Math.clamp((float)Math.toRadians(var5) * 0.5F, -0.45F, 0.45F));
-      e(var0, bo.i.b, 4, Math.clamp((float)Math.toRadians(var4), -1.3F, 1.3F));
-      e(var0, bo.i.y, 3, -var9 * 0.7F);
-      e(var0, bo.i.u, 3, var9 * 0.7F);
-      e(var0, bo.i.E, 3, var9 * 0.9F);
-      e(var0, bo.i.Z, 3, -var9 * 0.9F);
-      e(var0, bo.i.E, 6, Math.max(0.0F, var10) * 0.9F);
-      e(var0, bo.i.Z, 6, Math.max(0.0F, -var10) * 0.9F);
-      float var11 = (float)Math.cos(var3 * 0.09F) * 0.05F + 0.05F;
-      float var12 = (float)Math.sin(var3 * 0.067F) * 0.05F;
-      V(var0, bo.i.y, 5, var11);
-      V(var0, bo.i.y, 3, var12);
-      V(var0, bo.i.u, 5, -var11);
-      V(var0, bo.i.u, 3, -var12);
-      if (var6) {
-         e(var0, bo.i.L, 3, 0.5F);
-         V(var0, bo.i.y, 3, 0.4F);
-         V(var0, bo.i.u, 3, 0.4F);
-         V(var0, bo.i.E, 3, -0.8F);
-         V(var0, bo.i.Z, 3, -0.8F);
-         V(var0, bo.i.E, 6, 0.8F);
-         V(var0, bo.i.Z, 6, 0.8F);
+      long var4 = kp.h(var0);
+      if (var4 == 0L) {
+         throw new IllegalStateException("glfwGetX11Window returned no window for the game");
       }
 
-      return var0;
-   }
-
-   public static void k(float[] var0, float[] var1, float var2) {
-      if (!(var2 <= 0.0F)) {
-         for (int var3 = 0; var3 < t.length; var3++) {
-            for (int var4 = 0; var4 <= 6; var4++) {
-               int var5 = var3 * 10 + var4;
-               float var6 = var1[var5];
-               if (Float.isNaN(var6)) {
-                  if (var4 == 6 && bo.q(bo.i.values()[var3]) && d(var1)) {
-                     var0[var5] -= var0[var5] * var2;
-                  }
-               } else {
-                  var0[var5] += (var6 - var0[var5]) * var2;
+      b2 var6;
+      label43: {
+         var6 = new b2(var0, var4);
+         var6.m.start();
+         if (var2 == 0) {
+            try {
+               if (var6.P.await(3L, TimeUnit.SECONDS)) {
+                  break label43;
                }
+
+               var6.close();
+            } catch (InterruptedException var9) {
+               Thread.currentThread().interrupt();
+               var6.close();
+               throw new IllegalStateException("Interrupted while creating the X11 overlay");
             }
          }
-      }
-   }
 
-   private static boolean d(float[] var0) {
-      for (bo.i var4 : new bo.i[]{bo.i.y, bo.i.u, bo.i.E, bo.i.Z}) {
-         if (!Float.isNaN(var0[var4.ordinal() * 10 + 6])) {
-            return true;
+         try {
+            throw new IllegalStateException("X11 overlay setup timed out");
+         } catch (InterruptedException var8) {
+            Thread.currentThread().interrupt();
+            var6.close();
+            throw new IllegalStateException("Interrupted while creating the X11 overlay");
          }
       }
 
+      b2 var10 = var6;
+      if (var2 == 0) {
+         if (var6.e != null) {
+            String var7 = var6.e;
+            var6.close();
+            if (var6.L) {
+               throw new md.n(var7);
+            }
+
+            throw new IllegalStateException(var7);
+         }
+
+         var10 = var6;
+      }
+
+      return var10;
+   }
+
+   @Override
+   public boolean excludedFromDisplayCapture() {
       return false;
    }
 
-   public static Matrix4f F(Matrix4f var0, float[] var1, float var2) {
-      int var3 = bo.i.W.ordinal() * 10;
-      float var4 = A(var1[var3], var2);
-      float var5 = A(var1[var3 + 1], var2);
-      float var6 = A(var1[var3 + 2], var2);
-      return var0.translate(-var4, var5 + 0.7F, -var6)
-         .rotateZ(-A(var1[var3 + 5], var2))
-         .rotateY(A(var1[var3 + 4], var2))
-         .rotateX(-A(var1[var3 + 3], var2))
-         .translate(0.0F, -0.7F, 0.0F);
+   @Override
+   public String limitedNotice() {
+      return this.x ? "Game and window capture are hidden. KDE was asked to hide full screen capture too; check it in a test recording." : "Game and window capture are hidden; this desktop cannot hide full screen capture.";
    }
 
-   private static float A(float var0, float var1) {
-      return Float.isNaN(var0) ? 0.0F : var0 * var1;
+   @Override
+   public String failure() {
+      return this.f;
    }
 
-   private static void e(float[] var0, bo.i var1, int var2, float var3) {
-      var0[var1.ordinal() * 10 + var2] = var3;
+   @Override
+   public long presentedSequence() {
+      return this.w;
    }
 
-   private static void V(float[] var0, bo.i var1, int var2, float var3) {
-      var0[var1.ordinal() * 10 + var2] += var3;
+   @Override
+   public String describe() {
+      return "Linux " + this.X + (this.x ? ", KWin screencast exclusion requested" : "");
    }
 
-   public b2(b2.m var1) {
-      this.M = var1;
-
-      for (int var2 = 0; var2 < 11; var2++) {
-         this.S[var2] = new Matrix4f();
+   @Override
+   public void place(boolean var1, long var2, int var4, int var5) {
+      int var10000 = md.n.n;
+      this.G = var2;
+      int var6 = var10000;
+      var10000 = g3.Q(this.T, 131073);
+      if (var6 == 0) {
+         var10000 = var10000 != 0 ? 1 : 0;
       }
 
-      this.i = new float[var1.vertices() * 3];
-      this.N = new float[var1.vertices()];
-      this.s = new float[var1.indices().length * 5];
-      this.J = new int[var1.indices().length];
-      this.x = 0.05859375F * var1.height() / 1.8F;
-      int var6 = 0;
-      int[] var3 = new int[var1.vertices()];
+      int var7 = var10000;
+      var10000 = g3.Q(this.T, 131074);
+      if (var6 == 0) {
+         var10000 = var10000 != 0 ? 1 : 0;
+      }
 
-      for (int var4 = 0; var4 < var1.vertices(); var4++) {
-         byte var5 = var1.bones()[var4 * 4];
-         if ((var5 == 8 || var5 == 10) && var1.weights()[var4 * 4] > 0.5F) {
-            var3[var6++] = var4;
+      int var8 = var10000;
+      long var14;
+      var10000 = (var14 = g3.N(this.T) - 0L) == 0L ? 0 : (var14 < 0L ? -1 : 1);
+      if (var6 == 0) {
+         ;
+      }
+
+      int var9 = var10000;
+      b2.g var10 = com.larpclient.DecompiledValues.bool(new b2.g(var1 && var7 != 0 && var8 == 0, var4, var5, (var9 != 0)));
+      if (var6 == 0) {
+         if (var10.equals(this.H)) {
+            return;
          }
+
+         this.H = var10;
       }
 
-      this.f = Arrays.copyOf(var3, var6);
+      LockSupport.unpark(this.m);
    }
 
-   public b2.m O() {
-      return this.M;
-   }
+   @Override
+   public void submit(long var1, int var3, int var4, ByteBuffer var5) {
+      int var6;
+      Object var10;
+      label29: {
+         int var7;
+         ByteBuffer var8;
+         label28: {
+            var7 = var3 * var4 * 4;
+            var6 = md.n.n;
+            var8 = this.r.getAndSet(null);
+            ByteBuffer var10000 = var8;
+            if (var6 == 0) {
+               if (var8 != null) {
+                  var10 = var8;
+                  if (var6 != 0) {
+                     break label29;
+                  }
 
-   public float[] H() {
-      return this.s;
-   }
+                  if (var8.capacity() == var7) {
+                     break label28;
+                  }
+               }
 
-   public int[] o() {
-      return this.J;
-   }
+               var10000 = ByteBuffer.allocateDirect(var7).order(ByteOrder.nativeOrder());
+            }
 
-   public float i() {
-      return this.q;
-   }
+            var8 = var10000;
+         }
 
-   public void h(float[] var1, float var2) {
-      if (!this.u || var2 != this.n || !Arrays.equals(var1, 0, bo.s, this.T, 0, bo.s)) {
-         System.arraycopy(var1, 0, this.I, 0, bo.s);
-         System.arraycopy(var1, 0, this.T, 0, bo.s);
-         this.n = var2;
-         this.v();
-         this.r();
-         this.u = (boolean)1;
-      }
-   }
-
-   private void v() {
-      float var1 = (this.I(bo.i.E, 0) + this.I(bo.i.Z, 0)) / 2.0F;
-      float var2 = (this.I(bo.i.E, 1) + this.I(bo.i.Z, 1)) / 2.0F;
-      float var3 = (this.I(bo.i.E, 2) + this.I(bo.i.Z, 2)) / 2.0F;
-      this.S[0].translation(this.F(var1), this.d(var2), this.C(var3));
-      this.S[1].set(this.S[0]).translate(this.F(this.I(bo.i.L, 0)), this.d(this.I(bo.i.L, 1)), this.C(this.I(bo.i.L, 2)));
-      this.t(this.S[1], 1, this.G(bo.i.L));
-      this.J(2, bo.i.b, 0.0F, 0.0F, 0.0F);
-      this.J(3, bo.i.y, t[2][0], t[2][1], t[2][2]);
-      this.J(5, bo.i.u, t[3][0], t[3][1], t[3][2]);
-      this.m(4, 3, bo.i.y);
-      this.m(6, 5, bo.i.u);
-
-      for (int var4 = 0; var4 < 2; var4++) {
-         bo.i var5 = var4 == 0 ? bo.i.E : bo.i.Z;
-         int var6 = var4 == 0 ? 7 : 9;
-         this.S[var6].set(this.S[0]).translate(this.F(this.I(var5, 0) - var1), this.d(this.I(var5, 1) - var2), this.C(this.I(var5, 2) - var3));
-         this.t(this.S[var6], var6, this.G(var5));
-         this.m(var6 + 1, var6, var5);
+         MemoryUtil.memCopy(MemoryUtil.memAddress(var5), MemoryUtil.memAddress(var8), var7);
+         var10 = this.t.getAndSet(new b2.v(var1, var3, var4, var8));
       }
 
-      for (int var7 = 0; var7 < 11; var7++) {
-         this.S[var7].get(this.L, var7 * 16);
+      b2.v var9 = (b2.v)var10;
+      if (var6 == 0) {
+         if (var9 != null) {
+            this.r.compareAndSet(null, var9.pixels());
+         }
+
+         LockSupport.unpark(this.m);
       }
    }
 
-   private void t(Matrix4f var1, int var2, Matrix4f var3) {
-      float var4 = this.M.pivots()[var2 * 3];
-      float var5 = this.M.pivots()[var2 * 3 + 1];
-      float var6 = this.M.pivots()[var2 * 3 + 2];
-      var1.translate(var4, var5, var6).mul(var3).translate(-var4, -var5, -var6);
-   }
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   @Override
+   public void close() {
+      int var10000 = md.n.n;
+      this.l = false;
+      int var1 = var10000;
+      Thread var5 = this.m;
+      if (var1 == 0) {
+         LockSupport.unpark(this.m);
+         if (!this.m.isAlive()) {
+            return;
+         }
 
-   private void J(int var1, bo.i var2, float var3, float var4, float var5) {
-      int var6 = bo.i.L.ordinal() * 10;
-      int var7 = var2.ordinal() * 10;
-      this.c.set(var3, var4, var5);
-      this.F.identity().rotateZ(this.I[var6 + 5]).rotateY(this.I[var6 + 4]).rotateX(this.I[var6 + 3]);
-      this.F.transformDirection(this.c).add(this.I[var6], this.I[var6 + 1], this.I[var6 + 2]);
-      float var8 = this.I[var7] - this.c.x;
-      float var9 = this.I[var7 + 1] - this.c.y;
-      float var10 = this.I[var7 + 2] - this.c.z;
-      this.c.set(this.M.pivots()[var1 * 3], this.M.pivots()[var1 * 3 + 1], this.M.pivots()[var1 * 3 + 2]);
-      this.S[1].transformPosition(this.c).add(this.F(var8), this.d(var9), this.C(var10));
-      this.S[var1].translation(this.c).mul(this.G(var2));
-      this.S[var1].translate(-this.M.pivots()[var1 * 3], -this.M.pivots()[var1 * 3 + 1], -this.M.pivots()[var1 * 3 + 2]);
-   }
+         var5 = Thread.currentThread();
+      }
 
-   private void m(int var1, int var2, bo.i var3) {
-      this.S[var1].set(this.S[var2]);
-      this.t(this.S[var1], var1, this.p.identity().rotateX(this.I[var3.ordinal() * 10 + 6]));
-   }
+      label27: {
+         if (var1 == 0) {
+            if (var5 == this.m) {
+               return;
+            }
 
-   private Matrix4f G(bo.i var1) {
-      int var2 = var1.ordinal() * 10;
-      return this.F.identity().rotateZ(-this.I[var2 + 5]).rotateY(-this.I[var2 + 4]).rotateX(this.I[var2 + 3]);
-   }
-
-   private float I(bo.i var1, int var2) {
-      return this.I[var1.ordinal() * 10 + var2] - t[var1.ordinal()][var2];
-   }
-
-   private float F(float var1) {
-      return var1 * this.x;
-   }
-
-   private float d(float var1) {
-      return -var1 * this.x;
-   }
-
-   private float C(float var1) {
-      return -var1 * this.x;
-   }
-
-   private void r() {
-      float[] var1 = this.M.positions();
-      float[] var2 = this.M.normals();
-      float[] var3 = this.M.weights();
-      float[] var4 = this.L;
-      byte[] var5 = this.M.bones();
-      float var6 = (float)Math.sqrt(0.9929F);
-      int var7 = 0;
-
-      for (int var8 = this.M.vertices(); var7 < var8; var7++) {
-         float var9 = var1[var7 * 3];
-         float var10 = var1[var7 * 3 + 1];
-         float var11 = var1[var7 * 3 + 2];
-         float var12 = var2[var7 * 3];
-         float var13 = var2[var7 * 3 + 1];
-         float var14 = var2[var7 * 3 + 2];
-         float var15 = 0.0F;
-         float var16 = 0.0F;
-         float var17 = 0.0F;
-         float var18 = 0.0F;
-         float var19 = 0.0F;
-         float var20 = 0.0F;
-
-         for (int var21 = 0; var21 < 4; var21++) {
-            float var22 = var3[var7 * 4 + var21];
-            if (var22 != 0.0F) {
-               int var23 = var5[var7 * 4 + var21] * 16;
-               var15 += var22 * (var4[var23] * var9 + var4[var23 + 4] * var10 + var4[var23 + 8] * var11 + var4[var23 + 12]);
-               var16 += var22 * (var4[var23 + 1] * var9 + var4[var23 + 5] * var10 + var4[var23 + 9] * var11 + var4[var23 + 13]);
-               var17 += var22 * (var4[var23 + 2] * var9 + var4[var23 + 6] * var10 + var4[var23 + 10] * var11 + var4[var23 + 14]);
-               var18 += var22 * (var4[var23] * var12 + var4[var23 + 4] * var13 + var4[var23 + 8] * var14);
-               var19 += var22 * (var4[var23 + 1] * var12 + var4[var23 + 5] * var13 + var4[var23 + 9] * var14);
-               var20 += var22 * (var4[var23 + 2] * var12 + var4[var23 + 6] * var13 + var4[var23 + 10] * var14);
+            try {
+               var5 = this.m;
+            } catch (InterruptedException var4) {
+               Thread.currentThread().interrupt();
+               break label27;
             }
          }
 
-         this.i[var7 * 3] = var15;
-         this.i[var7 * 3 + 1] = var16;
-         this.i[var7 * 3 + 2] = var17;
-         float var35 = (float)Math.sqrt(var18 * var18 + var19 * var19 + var20 * var20);
-         float var36 = var35 < 1.0E-6F ? 0.0F : (var18 * 0.35F + var19 * 0.8F + var20 * 0.48F) / (var35 * var6);
-         this.N[var7] = 0.7F + 0.3F * Math.max(0.0F, var36);
+         try {
+            var5.join(1000L);
+         } catch (InterruptedException var3) {
+            Thread.currentThread().interrupt();
+         }
       }
 
-      float var24 = Float.POSITIVE_INFINITY;
-
-      for (int var31 : this.f) {
-         var24 = Math.min(var24, this.i[var31 * 3 + 1]);
-      }
-
-      this.q = this.f.length == 0 ? 0.0F : var24 * this.n;
-      int[] var26 = this.M.indices();
-      float[] var28 = this.M.uvs();
-
-      for (int var30 = 0; var30 < var26.length; var30++) {
-         int var32 = var26[var30];
-         int var33 = var30 * 5;
-         this.s[var33] = this.i[var32 * 3];
-         this.s[var33 + 1] = this.i[var32 * 3 + 1] - this.q;
-         this.s[var33 + 2] = this.i[var32 * 3 + 2];
-         this.s[var33 + 3] = var28[var32 * 2];
-         this.s[var33 + 4] = var28[var32 * 2 + 1];
-         int var34 = Math.round(this.N[var32] * 255.0F);
-         this.J[var30] = 0xFF000000 | var34 << 16 | var34 << 8 | var34;
+      if (this.m.isAlive()) {
+         gw.b("StreamProof", "X11 overlay worker did not stop within 1 s");
       }
    }
 
-   public Vector3f F(int var1, Vector3f var2) {
-      return this.S[var1].transformPosition(var2).sub(0.0F, this.q, 0.0F);
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   private void N() {
+      int var10000 = md.n.n;
+      b2.d var2 = new b2.d();
+      int var1 = var10000;
+      boolean var71 = false /* VF: Semaphore variable */;
+
+      label644: {
+         label613: {
+            label612: {
+               try {
+                  boolean var82 = false /* VF: Semaphore variable */;
+
+                  label645: {
+                     label604: {
+                        try {
+                           var82 = true;
+                           var71 = true;
+                           var2.D(this.Y);
+                           this.X = var2.G ? "XWayland" : "X11";
+                           var2.Q = "KWin screencast exclusion";
+                           this.x = bt.S(J);
+                           String var108 = "StreamProof";
+                           String var10001 = "X11 overlay created on {} (window 0x{}); full screen capture exclusion {}";
+                           Object[] var10002 = new Object[3];
+                           Object[] var10003 = var10002;
+                           byte var10004 = 0;
+                           String var10005 = this.X;
+                           if (var1 == 0) {
+                              var10002[0] = this.X;
+                              var10002[1] = Long.toHexString(var2.i);
+                              var10003 = var10002;
+                              var10004 = 2;
+                              var10005 = this.x ? "requested from KWin" : "unavailable on this desktop";
+                           }
+
+                           var10003[var10004] = var10005;
+                           gw.C(var108, var10001, var10002);
+                           var82 = false;
+                           break label604;
+                        } catch (md.n var88) {
+                           if (var1 == 0) {
+                              this.L = true;
+                              this.e = var88.getMessage();
+                              var82 = false;
+                              break label645;
+                           }
+
+                           var71 = false;
+                           var82 = false;
+                           return;
+                        } catch (Throwable var89) {
+                           this.e = "X11 overlay setup failed: " + var89.getMessage();
+                           gw.F("StreamProof", "X11 overlay setup failed at stage " + var2.Q, var89);
+                           if (var1 != 0) {
+                              var71 = false;
+                              var82 = false;
+                              return;
+                           }
+
+                           var82 = false;
+                        } finally {
+                           if (var82) {
+                              this.P.countDown();
+                           }
+                        }
+
+                        this.P.countDown();
+                        var71 = false;
+                        break label613;
+                     }
+
+                     this.P.countDown();
+                     this.X(var2);
+                     if (var1 == 0) {
+                        var71 = false;
+                        break label644;
+                     }
+
+                     var71 = false;
+                     return;
+                  }
+
+                  this.P.countDown();
+                  var71 = false;
+                  break label612;
+               } catch (Throwable var91) {
+                  this.f = var91.getClass().getSimpleName() + ": " + var91.getMessage();
+                  if (var1 != 0) {
+                     var71 = false;
+                     return;
+                  }
+
+                  gw.F("StreamProof", "X11 overlay presentation stopped at stage " + var2.Q + "; Stream Proof will fall back to normal drawing", var91);
+                  var71 = false;
+               } finally {
+                  if (var71) {
+                     if (var1 == 0) {
+                        try {
+                           if (this.x) {
+                              bt.J();
+                           }
+                        } finally {
+                           var2.b();
+                        }
+                     }
+                  }
+               }
+
+               try {
+                  if (this.x) {
+                     bt.J();
+                  }
+
+                  return;
+               } finally {
+                  var2.b();
+               }
+            }
+
+            try {
+               if (this.x) {
+                  bt.J();
+               }
+
+               return;
+            } finally {
+               var2.b();
+            }
+         }
+
+         try {
+            if (this.x) {
+               bt.J();
+            }
+         } finally {
+            var2.b();
+         }
+
+         return;
+      }
+
+      try {
+         if (this.x) {
+            bt.J();
+         }
+      } finally {
+         var2.b();
+      }
    }
 
-   public Vector3f k(boolean var1) {
-      return this.F(var1 ? 4 : 6, this.M.palm(var1));
+   private void X(b2.d param1) {
+      // $VF: Couldn't be decompiled
+      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+      // java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+      //   at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)
+      //   at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)
+      //   at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)
+      //   at java.base/java.util.Objects.checkIndex(Objects.java:385)
+      //   at java.base/java.util.ArrayList.remove(ArrayList.java:551)
+      //   at org.jetbrains.java.decompiler.modules.decompiler.FinallyProcessor.removeExceptionInstructionsEx(FinallyProcessor.java:1058)
+      //   at org.jetbrains.java.decompiler.modules.decompiler.FinallyProcessor.insertSemaphore(FinallyProcessor.java:351)
+      //   at org.jetbrains.java.decompiler.modules.decompiler.FinallyProcessor.iterateGraph(FinallyProcessor.java:98)
+      //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava(MethodProcessor.java:185)
+      //
+      // Bytecode:
+      // 000: bipush 0
+      // 001: istore 3
+      // 002: lconst_0
+      // 003: lstore 4
+      // 005: invokestatic java/lang/System.nanoTime ()J
+      // 008: lstore 6
+      // 00a: getstatic com/larpclient/md$n.n I
+      // 00d: aconst_null
+      // 00e: astore 8
+      // 010: istore 2
+      // 011: bipush 0
+      // 012: istore 9
+      // 014: aload 0
+      // 015: getfield com/larpclient/b2.l Z
+      // 018: ifeq 265
+      // 01b: aload 0
+      // 01c: getfield com/larpclient/b2.H Lcom/larpclient/b2$g;
+      // 01f: astore 10
+      // 021: invokestatic java/lang/System.nanoTime ()J
+      // 024: lstore 11
+      // 026: lload 11
+      // 028: lload 6
+      // 02a: lsub
+      // 02b: ldc2_w 1000000000
+      // 02e: lcmp
+      // 02f: iload 2
+      // 030: ifne 06a
+      // 033: iflt 063
+      // 036: lload 11
+      // 038: lstore 6
+      // 03a: aload 1
+      // 03b: sipush 19247
+      // 03e: sipush 4962
+      // 041: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 044: putfield com/larpclient/b2$d.Q Ljava/lang/String;
+      // 047: aload 1
+      // 048: invokevirtual com/larpclient/b2$d.u ()Z
+      // 04b: iload 2
+      // 04c: ifne 06a
+      // 04f: ifne 063
+      // 052: new java/lang/IllegalStateException
+      // 055: dup
+      // 056: sipush 19259
+      // 059: sipush 7443
+      // 05c: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 05f: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+      // 062: athrow
+      // 063: aload 10
+      // 065: aload 8
+      // 067: invokevirtual com/larpclient/b2$g.equals (Ljava/lang/Object;)Z
+      // 06a: iload 2
+      // 06b: ifne 108
+      // 06e: ifne 107
+      // 071: aload 1
+      // 072: sipush 19252
+      // 075: sipush -14256
+      // 078: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 07b: putfield com/larpclient/b2$d.Q Ljava/lang/String;
+      // 07e: aload 10
+      // 080: invokevirtual com/larpclient/b2$g.fullscreen ()Z
+      // 083: aload 8
+      // 085: iload 2
+      // 086: ifne 08e
+      // 089: ifnull 09c
+      // 08c: aload 8
+      // 08e: invokevirtual com/larpclient/b2$g.fullscreen ()Z
+      // 091: iload 2
+      // 092: ifne 099
+      // 095: ifeq 09c
+      // 098: bipush 1
+      // 099: goto 09d
+      // 09c: bipush 0
+      // 09d: if_icmpeq 0a9
+      // 0a0: aload 1
+      // 0a1: aload 10
+      // 0a3: invokevirtual com/larpclient/b2$g.fullscreen ()Z
+      // 0a6: invokevirtual com/larpclient/b2$d.I (Z)V
+      // 0a9: aload 10
+      // 0ab: invokevirtual com/larpclient/b2$g.visible ()Z
+      // 0ae: iload 2
+      // 0af: ifne 0f2
+      // 0b2: ifeq 0f1
+      // 0b5: aload 10
+      // 0b7: invokevirtual com/larpclient/b2$g.width ()I
+      // 0ba: iload 2
+      // 0bb: ifne 0f2
+      // 0be: ifle 0f1
+      // 0c1: aload 10
+      // 0c3: invokevirtual com/larpclient/b2$g.height ()I
+      // 0c6: iload 2
+      // 0c7: ifne 0f2
+      // 0ca: ifle 0f1
+      // 0cd: aload 1
+      // 0ce: aload 10
+      // 0d0: invokevirtual com/larpclient/b2$g.width ()I
+      // 0d3: aload 10
+      // 0d5: invokevirtual com/larpclient/b2$g.height ()I
+      // 0d8: invokevirtual com/larpclient/b2$d.A (II)V
+      // 0db: iload 2
+      // 0dc: ifne 103
+      // 0df: iload 3
+      // 0e0: ifne 0ff
+      // 0e3: aload 1
+      // 0e4: invokevirtual com/larpclient/b2$d.i ()V
+      // 0e7: iload 2
+      // 0e8: bipush 1
+      // 0e9: istore 3
+      // 0ea: lload 11
+      // 0ec: lstore 4
+      // 0ee: ifeq 0ff
+      // 0f1: iload 3
+      // 0f2: iload 2
+      // 0f3: ifne 0fe
+      // 0f6: ifeq 0ff
+      // 0f9: aload 1
+      // 0fa: invokevirtual com/larpclient/b2$d.J ()V
+      // 0fd: bipush 0
+      // 0fe: istore 3
+      // 0ff: aload 10
+      // 101: astore 8
+      // 103: iload 2
+      // 104: ifeq 142
+      // 107: iload 3
+      // 108: iload 2
+      // 109: ifne 137
+      // 10c: ifeq 142
+      // 10f: aload 1
+      // 110: iload 2
+      // 111: ifne 14a
+      // 114: sipush 19260
+      // 117: sipush 6357
+      // 11a: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 11d: putfield com/larpclient/b2$d.Q Ljava/lang/String;
+      // 120: aload 1
+      // 121: aload 10
+      // 123: invokevirtual com/larpclient/b2$g.width ()I
+      // 126: aload 10
+      // 128: invokevirtual com/larpclient/b2$g.height ()I
+      // 12b: invokevirtual com/larpclient/b2$d.A (II)V
+      // 12e: lload 11
+      // 130: lload 4
+      // 132: lsub
+      // 133: ldc2_w 500000000
+      // 136: lcmp
+      // 137: iflt 142
+      // 13a: aload 1
+      // 13b: invokevirtual com/larpclient/b2$d.K ()V
+      // 13e: lload 11
+      // 140: lstore 4
+      // 142: aload 0
+      // 143: getfield com/larpclient/b2.t Ljava/util/concurrent/atomic/AtomicReference;
+      // 146: aconst_null
+      // 147: invokevirtual java/util/concurrent/atomic/AtomicReference.getAndSet (Ljava/lang/Object;)Ljava/lang/Object;
+      // 14a: checkcast com/larpclient/b2$v
+      // 14d: astore 13
+      // 14f: iload 2
+      // 150: ifne 15c
+      // 153: aload 13
+      // 155: ifnonnull 170
+      // 158: aload 1
+      // 159: invokevirtual com/larpclient/b2$d.U ()V
+      // 15c: iload 3
+      // 15d: ifeq 166
+      // 160: ldc2_w 8000000
+      // 163: goto 169
+      // 166: ldc2_w 50000000
+      // 169: invokestatic java/util/concurrent/locks/LockSupport.parkNanos (J)V
+      // 16c: iload 2
+      // 16d: ifeq 014
+      // 170: iload 3
+      // 171: iload 2
+      // 172: ifne 1a0
+      // 175: ifne 19f
+      // 178: aload 10
+      // 17a: invokevirtual com/larpclient/b2$g.visible ()Z
+      // 17d: iload 2
+      // 17e: ifne 1a0
+      // 181: ifne 19f
+      // 184: aload 0
+      // 185: aload 13
+      // 187: invokevirtual com/larpclient/b2$v.sequence ()J
+      // 18a: putfield com/larpclient/b2.w J
+      // 18d: iload 2
+      // 18e: aload 0
+      // 18f: getfield com/larpclient/b2.r Ljava/util/concurrent/atomic/AtomicReference;
+      // 192: aconst_null
+      // 193: aload 13
+      // 195: invokevirtual com/larpclient/b2$v.pixels ()Ljava/nio/ByteBuffer;
+      // 198: invokevirtual java/util/concurrent/atomic/AtomicReference.compareAndSet (Ljava/lang/Object;Ljava/lang/Object;)Z
+      // 19b: pop
+      // 19c: ifeq 014
+      // 19f: iload 3
+      // 1a0: iload 2
+      // 1a1: ifne 1d6
+      // 1a4: ifeq 1c9
+      // 1a7: aload 13
+      // 1a9: invokevirtual com/larpclient/b2$v.width ()I
+      // 1ac: iload 2
+      // 1ad: ifne 1d6
+      // 1b0: aload 10
+      // 1b2: invokevirtual com/larpclient/b2$g.width ()I
+      // 1b5: if_icmpne 1c9
+      // 1b8: aload 13
+      // 1ba: invokevirtual com/larpclient/b2$v.height ()I
+      // 1bd: iload 2
+      // 1be: ifne 1fb
+      // 1c1: aload 10
+      // 1c3: invokevirtual com/larpclient/b2$g.height ()I
+      // 1c6: if_icmpeq 1db
+      // 1c9: aload 0
+      // 1ca: getfield com/larpclient/b2.r Ljava/util/concurrent/atomic/AtomicReference;
+      // 1cd: aconst_null
+      // 1ce: aload 13
+      // 1d0: invokevirtual com/larpclient/b2$v.pixels ()Ljava/nio/ByteBuffer;
+      // 1d3: invokevirtual java/util/concurrent/atomic/AtomicReference.compareAndSet (Ljava/lang/Object;Ljava/lang/Object;)Z
+      // 1d6: pop
+      // 1d7: iload 2
+      // 1d8: ifeq 014
+      // 1db: aload 1
+      // 1dc: sipush 19254
+      // 1df: sipush -13861
+      // 1e2: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 1e5: putfield com/larpclient/b2$d.Q Ljava/lang/String;
+      // 1e8: aload 1
+      // 1e9: aload 13
+      // 1eb: invokevirtual com/larpclient/b2$v.pixels ()Ljava/nio/ByteBuffer;
+      // 1ee: aload 13
+      // 1f0: invokevirtual com/larpclient/b2$v.width ()I
+      // 1f3: aload 13
+      // 1f5: invokevirtual com/larpclient/b2$v.height ()I
+      // 1f8: invokevirtual com/larpclient/b2$d.O (Ljava/nio/ByteBuffer;II)Z
+      // 1fb: iload 2
+      // 1fc: ifne 211
+      // 1ff: ifeq 20f
+      // 202: aload 0
+      // 203: aload 13
+      // 205: invokevirtual com/larpclient/b2$v.sequence ()J
+      // 208: putfield com/larpclient/b2.w J
+      // 20b: iload 2
+      // 20c: ifeq 23d
+      // 20f: iload 9
+      // 211: iload 2
+      // 212: ifne 24a
+      // 215: ifne 23d
+      // 218: bipush 1
+      // 219: istore 9
+      // 21b: sipush 19251
+      // 21e: sipush 19751
+      // 221: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 224: sipush 19233
+      // 227: sipush 29588
+      // 22a: invokestatic com/larpclient/b2.a (II)Ljava/lang/String;
+      // 22d: bipush 1
+      // 22e: anewarray 4
+      // 231: dup
+      // 232: bipush 0
+      // 233: getstatic com/larpclient/b2$z.O I
+      // 236: invokestatic java/lang/Integer.valueOf (I)Ljava/lang/Integer;
+      // 239: aastore
+      // 23a: invokestatic com/larpclient/gw.b (Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+      // 23d: aload 0
+      // 23e: getfield com/larpclient/b2.r Ljava/util/concurrent/atomic/AtomicReference;
+      // 241: aconst_null
+      // 242: aload 13
+      // 244: invokevirtual com/larpclient/b2$v.pixels ()Ljava/nio/ByteBuffer;
+      // 247: invokevirtual java/util/concurrent/atomic/AtomicReference.compareAndSet (Ljava/lang/Object;Ljava/lang/Object;)Z
+      // 24a: pop
+      // 24b: goto 261
+      // 24e: astore 14
+      // 250: aload 0
+      // 251: getfield com/larpclient/b2.r Ljava/util/concurrent/atomic/AtomicReference;
+      // 254: aconst_null
+      // 255: aload 13
+      // 257: invokevirtual com/larpclient/b2$v.pixels ()Ljava/nio/ByteBuffer;
+      // 25a: invokevirtual java/util/concurrent/atomic/AtomicReference.compareAndSet (Ljava/lang/Object;Ljava/lang/Object;)Z
+      // 25d: pop
+      // 25e: aload 14
+      // 260: athrow
+      // 261: iload 2
+      // 262: ifeq 014
+      // 265: return
+      // try (169 -> 183): 268 null
+      // try (191 -> 209): 268 null
+      // try (218 -> 260): 268 null
+      // try (268 -> 269): 268 null
    }
 
-   public record m(float[] pivots, float[] palms, float[] positions, float[] normals, float[] uvs, byte[] bones, float[] weights, int[] indices, float height) {
-      public int vertices() {
-         return this.positions.length / 3;
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
+   private static final class d {
+      private static  NativeLibrary a;
+      private static b2.d.r f;
+      private static Pointer r;
+      private static volatile Pointer O;
+      String Q = "open display";
+      Pointer u;
+      long R;
+      long i;
+      long b;
+      long Y;
+      long t;
+      Pointer B;
+      Pointer g;
+      Pointer I;
+      Memory e;
+      int K;
+      int F;
+      int y = Integer.MIN_VALUE;
+      int z;
+      int E;
+      int q;
+      boolean G;
+      private Integer X;
+      private long j;
+      private static  String[] c;
+      private static  String[] d;
+
+      void D(long var1) {
+      Memory var9 = null;
+         int var10000 = md.n.n;
+         this.x();
+         int var3 = var10000;
+         this.u = O("XOpenDisplay").invokePointer(new Object[]{null});
+         b2.d var7 = this;
+         if (var3 == 0) {
+            if (this.u == null) {
+               throw new md.n("Stream Proof could not reach the X server (is DISPLAY set?)");
+            }
+
+            var7 = this;
+         }
+
+         O = var7.u;
+         int var4 = O("XDefaultScreen").invokeInt(new Object[]{this.u});
+         this.R = O("XRootWindow").invokeLong(new Object[]{this.u, var4});
+         this.G = System.getenv("WAYLAND_DISPLAY") != null;
+         this.Q = "compositor";
+         this.t = this.T("_NET_WM_CM_S" + var4);
+         this.Y = this.T("_NET_WM_BYPASS_COMPOSITOR");
+         if (var3 == 0) {
+            if (!this.u()) {
+               throw new md.n("Stream Proof needs a compositing desktop on Linux; turn on compositing");
+            }
+
+            this.Q = "shape extension";
+            this.R();
+            this.Q = "ARGB visual";
+         }
+
+         Memory var5 = new Memory(64L);
+         var5.clear();
+         if (var3 == 0) {
+            if (O("XMatchVisualInfo").invokeInt(new Object[]{this.u, var4, 32, 4, var5}) == 0) {
+               throw new md.n("Stream Proof needs a 32-bit ARGB visual from the X server");
+            }
+
+            this.B = var5.getPointer(0L);
+         }
+
+         label96: {
+            long var8 = var5.getLong(32L);
+            if (var3 == 0) {
+               if (var8 != 16711680L) {
+                  throw new md.n("The X server's ARGB visual has an unexpected channel order");
+               }
+
+               var9 = var5;
+               if (var3 != 0) {
+                  break label96;
+               }
+
+               var8 = var5.getLong(40L);
+            }
+
+            if (var8 != 65280L) {
+               throw new md.n("The X server's ARGB visual has an unexpected channel order");
+            }
+
+            var9 = var5;
+         }
+
+         if (var3 == 0) {
+            if (var9.getLong(48L) != 255L) {
+               throw new md.n("The X server's ARGB visual has an unexpected channel order");
+            }
+
+            this.Q = "create window";
+            this.b = O("XCreateColormap").invokeLong(new Object[]{this.u, this.R, this.B, 0});
+            var9 = new Memory(112L);
+         }
+
+         Memory var6 = var9;
+         var6.clear();
+         var6.setLong(8L, 0L);
+         var6.setLong(24L, 0L);
+         var6.setInt(88L, 1);
+         var6.setLong(96L, this.b);
+         b2.d var10 = this;
+         String var10001 = "XCreateWindow";
+         if (var3 == 0) {
+            this.i = O(var10001).invokeLong(new Object[]{this.u, this.R, 0, 0, 1, 1, 0, 32, 1, this.B, 8714L, var6});
+            if (this.i == 0L) {
+               throw new IllegalStateException("XCreateWindow returned no window");
+            }
+
+            O("XStoreName").invokeInt(new Object[]{this.u, this.i, b2.J});
+            var10 = this;
+            var10001 = "input passthrough";
+         }
+
+         label98: {
+            var10.Q = var10001;
+            if (var3 == 0) {
+               b2.z.O = 0;
+               Function.getFunction("Xext", "XShapeCombineRectangles").invokeVoid(new Object[]{this.u, this.i, 2, 0, 0, null, 0, 0, 0});
+               this.W();
+               if (b2.z.O != 0) {
+                  throw new IllegalStateException("Clearing the overlay's input shape failed (X error " + b2.z.O + ")");
+               }
+
+               this.g = O("XCreateGC").invokePointer(new Object[]{this.u, this.i, 0L, null});
+               if (var3 != 0) {
+                  break label98;
+               }
+            }
+
+            if (this.g == null) {
+               throw new IllegalStateException("XCreateGC failed");
+            }
+
+            this.j = var1;
+            this.W();
+         }
+
+         if (var3 != 0) {
+            Module.Z = !Module.Z;
+         }
       }
 
-      public int triangles() {
-         return this.indices.length / 3;
+      private void R() {
+         Memory var2 = new Memory(4L);
+         int var10002 = md.n.n;
+         Memory var3 = new Memory(4L);
+         int var1 = var10002;
+         if (Function.getFunction(a(1748, 31803), "XShapeQueryExtension").invokeInt(new Object[]{this.u, var2, var3}) == 0) {
+            throw new md.n("Stream Proof needs the X Shape extension so clicks pass through");
+         }
+
+         Memory var6;
+         label34: {
+            Memory var4 = new Memory(4L);
+            Memory var5 = new Memory(4L);
+            Function.getFunction("Xext", "XShapeQueryVersion").invokeInt(new Object[]{this.u, var4, var5});
+            int var10000 = var4.getInt(0L);
+            if (var1 == 0) {
+               if (var10000 < 1) {
+                  throw new md.n("Stream Proof needs X Shape 1.1 or newer so clicks pass through");
+               }
+
+               var6 = var4;
+               if (var1 != 0) {
+                  break label34;
+               }
+
+               var10000 = var4.getInt(0L);
+            }
+
+            if (var10000 != 1) {
+               return;
+            }
+
+            var6 = var5;
+         }
+
+         if (var6.getInt(0L) < 1) {
+            throw new md.n("Stream Proof needs X Shape 1.1 or newer so clicks pass through");
+         }
       }
 
-      public Vector3f pivot(int var1) {
-         return new Vector3f(this.pivots[var1 * 3], this.pivots[var1 * 3 + 1], this.pivots[var1 * 3 + 2]);
+      boolean u() {
+         int var1 = md.n.n;
+         long var2;
+         int var10000 = (var2 = O(a(1742, 30649)).invokeLong(new Object[]{this.u, this.t}) - 0L) == 0L ? 0 : (var2 < 0L ? -1 : 1);
+         if (var1 == 0) {
+            ;
+         }
+
+         return com.larpclient.DecompiledValues.bool(var10000);
       }
 
-      public Vector3f palm(boolean var1) {
-         int var2 = var1 ? 0 : 3;
-         return new Vector3f(this.palms[var2], this.palms[var2 + 1], this.palms[var2 + 2]);
+      void I(boolean var1) {
+         int var2 = md.n.n;
+         if (var1) {
+            b2.d var10000 = this;
+            if (var2 == 0) {
+               if (this.X == null) {
+                  this.X = 1;
+               }
+
+               var10000 = this;
+            }
+
+            var10000.p(2);
+            gw.C("StreamProof", "Fullscreen game asked to stay composited so the overlay stays transparent");
+            if (var2 == 0) {
+               return;
+            }
+         }
+
+         this.X = null;
       }
+
+      private void p(int var1) {
+         Memory var2 = new Memory(8L);
+         var2.setLong(0L, var1);
+         O(a(1779, 19391)).invokeInt(new Object[]{this.u, this.j, this.Y, 6L, 32, 0, var2, 1});
+         O("XFlush").invokeInt(new Object[]{this.u});
+      }
+
+      void A(int var1, int var2) {
+         int var10001 = md.n.n;
+         Memory var4 = new Memory(4L);
+         Memory var5 = new Memory(4L);
+         Memory var6 = new Memory(8L);
+         int var3 = var10001;
+         b2.z.O = 0;
+         int var7 = O(a(1788, 10723)).invokeInt(new Object[]{this.u, this.j, this.R, 0, 0, var4, var5, var6});
+         int var10000 = var7;
+         if (var3 == 0) {
+            if (var7 == 0) {
+               return;
+            }
+
+            var10000 = b2.z.O;
+         }
+
+         if (var3 == 0) {
+            if (var10000 != 0) {
+               return;
+            }
+
+            var10000 = var4.getInt(0L);
+         }
+
+         int var8 = var10000;
+         int var9 = var5.getInt(0L);
+         if (var3 == 0) {
+            if (var8 == this.y) {
+               if (var3 != 0) {
+                  return;
+               }
+
+               if (var9 == this.z) {
+                  if (var3 != 0) {
+                     return;
+                  }
+
+                  if (var1 == this.E) {
+                     if (var3 != 0) {
+                        return;
+                     }
+
+                     if (var2 == this.q) {
+                        return;
+                     }
+                  }
+               }
+            }
+
+            this.y = var8;
+            this.z = var9;
+            this.E = var1;
+            this.q = var2;
+            O(a(1770, 20114)).invokeInt(new Object[]{this.u, this.i, this.y, this.z, this.E, this.q});
+            O("XFlush").invokeInt(new Object[]{this.u});
+         }
+      }
+
+      void i() {
+         O("XMapRaised").invokeInt(new Object[]{this.u, this.i});
+         O("XFlush").invokeInt(new Object[]{this.u});
+         gw.C("StreamProof", "Overlay shown at {},{} size {}x{}; hidden content now draws here", this.y, this.z, this.E, this.q);
+      }
+
+      void J() {
+         O("XUnmapWindow").invokeInt(new Object[]{this.u, this.i});
+         O("XFlush").invokeInt(new Object[]{this.u});
+      }
+
+      void K() {
+         O("XRaiseWindow").invokeInt(new Object[]{this.u, this.i});
+         O("XFlush").invokeInt(new Object[]{this.u});
+      }
+
+      boolean O(ByteBuffer var1, int var2, int var3) {
+         b2.d var5;
+         label68: {
+            int var4;
+            label69: {
+               label70: {
+                  var4 = md.n.n;
+                  var5 = this;
+                  label61:
+                  if (var4 == 0) {
+                     if (this.I != null) {
+                        var5 = this;
+                        if (var4 != 0) {
+                           break label61;
+                        }
+
+                        if (this.K == var2) {
+                           var5 = this;
+                           if (var4 != 0) {
+                              break label68;
+                           }
+
+                           if (this.F == var3) {
+                              break label69;
+                           }
+                        }
+                     }
+
+                     var5 = this;
+                     if (var4 != 0) {
+                        break label70;
+                     }
+
+                     this.G();
+                     this.e = new Memory((long)var2 * var3 * 4L);
+                     this.I = O("XCreateImage").invokePointer(new Object[]{this.u, this.B, 32, 2, 0, this.e, var2, var3, 32, var2 * 4});
+                     var5 = this;
+                  }
+
+                  if (var5.I == null) {
+                     throw new IllegalStateException("XCreateImage failed for " + var2 + "x" + var3);
+                  }
+
+                  var5 = this;
+               }
+
+               label72: {
+                  Pointer var7 = var5.I;
+                  long var10001 = 24L;
+                  if (var4 == 0) {
+                     if (var5.I.getInt(24L) != 0) {
+                        throw new IllegalStateException("X server image layout is not 32-bit little-endian");
+                     }
+
+                     var5 = this;
+                     if (var4 != 0) {
+                        break label72;
+                     }
+
+                     var7 = this.I;
+                     var10001 = 48L;
+                  }
+
+                  if (var7.getInt(var10001) != 32) {
+                     throw new IllegalStateException("X server image layout is not 32-bit little-endian");
+                  }
+
+                  this.K = var2;
+                  var5 = this;
+               }
+
+               var5.F = var3;
+            }
+
+            MemoryUtil.memCopy(MemoryUtil.memAddress(var1), Pointer.nativeValue(this.e), (long)var2 * var3 * 4L);
+            if (var4 != 0) {
+               return false;
+            }
+
+            b2.z.O = 0;
+            O("XPutImage").invokeInt(new Object[]{this.u, this.i, this.g, this.I, 0, 0, 0, 0, var2, var3});
+            var5 = this;
+         }
+
+         var5.W();
+         return b2.z.O == 0;
+      }
+
+      void U() {
+         Memory var2 = new Memory(192L);
+         int var3 = 0;
+         int var1 = md.n.n;
+
+         while (var3 < 64) {
+            Function var10000 = O("XPending");
+            if (var1 == 0) {
+               if (var10000.invokeInt(new Object[]{this.u}) <= 0) {
+                  break;
+               }
+
+               var10000 = O("XNextEvent");
+            }
+
+            var10000.invokeInt(new Object[]{this.u, var2});
+            var3++;
+            if (var1 != 0) {
+               break;
+            }
+         }
+      }
+
+      void W() {
+         O("XSync").invokeInt(new Object[]{this.u, 0});
+      }
+
+      private void G() {
+         int var1 = md.n.n;
+         b2.d var10000 = this;
+         if (var1 == 0) {
+            if (this.I != null) {
+               Function.getFunction("c", "free").invokeVoid(new Object[]{this.I});
+               this.I = null;
+            }
+
+            var10000 = this;
+         }
+
+         if (var1 == 0) {
+            if (var10000.e == null) {
+               return;
+            }
+
+            this.e.close();
+            var10000 = this;
+         }
+
+         var10000.e = null;
+      }
+
+      void b() {
+         // $VF: Couldn't be decompiled
+         // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+         // java.lang.RuntimeException: parsing failure!
+         //   at org.jetbrains.java.decompiler.modules.decompiler.decompose.DomHelper.parseGraph(DomHelper.java:211)
+         //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava(MethodProcessor.java:174)
+         //
+         // Bytecode:
+         // 000: getstatic com/larpclient/md$n.n I
+         // 003: istore 1
+         // 004: aload 0
+         // 005: iload 1
+         // 006: ifne 011
+         // 009: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 00c: ifnonnull 010
+         // 00f: return
+         // 010: aload 0
+         // 011: iload 1
+         // 012: ifne 02f
+         // 015: getfield com/larpclient/b2$d.X Ljava/lang/Integer;
+         // 018: ifnull 026
+         // 01b: aload 0
+         // 01c: aload 0
+         // 01d: getfield com/larpclient/b2$d.X Ljava/lang/Integer;
+         // 020: invokevirtual java/lang/Integer.intValue ()I
+         // 023: invokevirtual com/larpclient/b2$d.p (I)V
+         // 026: aload 0
+         // 027: iload 1
+         // 028: ifne 058
+         // 02b: invokevirtual com/larpclient/b2$d.G ()V
+         // 02e: aload 0
+         // 02f: getfield com/larpclient/b2$d.g Lcom/sun/jna/Pointer;
+         // 032: ifnull 057
+         // 035: sipush 1774
+         // 038: sipush 17746
+         // 03b: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 03e: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 041: bipush 2
+         // 042: anewarray 4
+         // 045: dup
+         // 046: bipush 0
+         // 047: aload 0
+         // 048: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 04b: aastore
+         // 04c: dup
+         // 04d: bipush 1
+         // 04e: aload 0
+         // 04f: getfield com/larpclient/b2$d.g Lcom/sun/jna/Pointer;
+         // 052: aastore
+         // 053: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 056: pop
+         // 057: aload 0
+         // 058: iload 1
+         // 059: ifne 0af
+         // 05c: getfield com/larpclient/b2$d.i J
+         // 05f: lconst_0
+         // 060: lcmp
+         // 061: ifeq 0ae
+         // 064: sipush 1733
+         // 067: sipush -18853
+         // 06a: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 06d: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 070: bipush 2
+         // 071: anewarray 4
+         // 074: dup
+         // 075: bipush 0
+         // 076: aload 0
+         // 077: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 07a: aastore
+         // 07b: dup
+         // 07c: bipush 1
+         // 07d: aload 0
+         // 07e: getfield com/larpclient/b2$d.i J
+         // 081: invokestatic java/lang/Long.valueOf (J)Ljava/lang/Long;
+         // 084: aastore
+         // 085: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 088: pop
+         // 089: sipush 1776
+         // 08c: sipush -31897
+         // 08f: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 092: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 095: bipush 2
+         // 096: anewarray 4
+         // 099: dup
+         // 09a: bipush 0
+         // 09b: aload 0
+         // 09c: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 09f: aastore
+         // 0a0: dup
+         // 0a1: bipush 1
+         // 0a2: aload 0
+         // 0a3: getfield com/larpclient/b2$d.i J
+         // 0a6: invokestatic java/lang/Long.valueOf (J)Ljava/lang/Long;
+         // 0a9: aastore
+         // 0aa: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 0ad: pop
+         // 0ae: aload 0
+         // 0af: iload 1
+         // 0b0: ifne 104
+         // 0b3: getfield com/larpclient/b2$d.b J
+         // 0b6: lconst_0
+         // 0b7: lcmp
+         // 0b8: ifeq 0e0
+         // 0bb: sipush 1787
+         // 0be: sipush 25892
+         // 0c1: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 0c4: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 0c7: bipush 2
+         // 0c8: anewarray 4
+         // 0cb: dup
+         // 0cc: bipush 0
+         // 0cd: aload 0
+         // 0ce: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 0d1: aastore
+         // 0d2: dup
+         // 0d3: bipush 1
+         // 0d4: aload 0
+         // 0d5: getfield com/larpclient/b2$d.b J
+         // 0d8: invokestatic java/lang/Long.valueOf (J)Ljava/lang/Long;
+         // 0db: aastore
+         // 0dc: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 0df: pop
+         // 0e0: aload 0
+         // 0e1: invokevirtual com/larpclient/b2$d.W ()V
+         // 0e4: sipush 1780
+         // 0e7: sipush -6482
+         // 0ea: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 0ed: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 0f0: bipush 1
+         // 0f1: anewarray 4
+         // 0f4: dup
+         // 0f5: bipush 0
+         // 0f6: aload 0
+         // 0f7: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 0fa: aastore
+         // 0fb: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 0fe: pop
+         // 0ff: aconst_null
+         // 100: putstatic com/larpclient/b2$d.O Lcom/sun/jna/Pointer;
+         // 103: aload 0
+         // 104: aconst_null
+         // 105: putfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 108: sipush 1760
+         // 10b: sipush -3642
+         // 10e: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 111: sipush 1734
+         // 114: sipush -12949
+         // 117: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 11a: bipush 0
+         // 11b: anewarray 4
+         // 11e: invokestatic com/larpclient/gw.C (Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+         // 121: goto 1c5
+         // 124: astore 2
+         // 125: sipush 1760
+         // 128: sipush -3642
+         // 12b: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 12e: sipush 1743
+         // 131: sipush -7443
+         // 134: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 137: bipush 1
+         // 138: anewarray 4
+         // 13b: dup
+         // 13c: bipush 0
+         // 13d: aload 2
+         // 13e: invokevirtual java/lang/Throwable.toString ()Ljava/lang/String;
+         // 141: aastore
+         // 142: invokestatic com/larpclient/gw.b (Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+         // 145: sipush 1775
+         // 148: sipush 2891
+         // 14b: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 14e: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 151: bipush 1
+         // 152: anewarray 4
+         // 155: dup
+         // 156: bipush 0
+         // 157: aload 0
+         // 158: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 15b: aastore
+         // 15c: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 15f: pop
+         // 160: sipush 1760
+         // 163: aconst_null
+         // 164: putstatic com/larpclient/b2$d.O Lcom/sun/jna/Pointer;
+         // 167: sipush -3642
+         // 16a: aload 0
+         // 16b: aconst_null
+         // 16c: putfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 16f: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 172: sipush 1728
+         // 175: sipush -21903
+         // 178: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 17b: bipush 0
+         // 17c: anewarray 4
+         // 17f: invokestatic com/larpclient/gw.C (Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+         // 182: goto 1c5
+         // 185: astore 3
+         // 186: sipush 1775
+         // 189: sipush 2891
+         // 18c: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 18f: invokestatic com/larpclient/b2$d.O (Ljava/lang/String;)Lcom/sun/jna/Function;
+         // 192: bipush 1
+         // 193: anewarray 4
+         // 196: dup
+         // 197: bipush 0
+         // 198: aload 0
+         // 199: getfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 19c: aastore
+         // 19d: invokevirtual com/sun/jna/Function.invokeInt ([Ljava/lang/Object;)I
+         // 1a0: pop
+         // 1a1: sipush 1760
+         // 1a4: aconst_null
+         // 1a5: putstatic com/larpclient/b2$d.O Lcom/sun/jna/Pointer;
+         // 1a8: sipush -3642
+         // 1ab: aload 0
+         // 1ac: aconst_null
+         // 1ad: putfield com/larpclient/b2$d.u Lcom/sun/jna/Pointer;
+         // 1b0: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 1b3: sipush 1728
+         // 1b6: sipush -21903
+         // 1b9: invokestatic com/larpclient/b2$d.a (II)Ljava/lang/String;
+         // 1bc: bipush 0
+         // 1bd: anewarray 4
+         // 1c0: invokestatic com/larpclient/gw.C (Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+         // 1c3: aload 3
+         // 1c4: athrow
+         // 1c5: return
+         // try (8 -> 118): 144 java/lang/RuntimeException
+         // try (8 -> 118): 144 java/lang/LinkageError
+         // try (8 -> 118): 187 null
+         // try (144 -> 161): 187 null
+      }
+
+      private long T(String var1) {
+         return O("XInternAtom").invokeLong(new Object[]{this.u, var1, 0});
+      }
+
+      private static Function O(String var0) {
+         return a.getFunction(var0);
+      }
+
+      private synchronized void x() {
+         int var1 = md.n.n;
+         b2.d.r var10000 = f;
+         if (var1 == 0) {
+            if (f != null) {
+               return;
+            }
+
+            var10000 = (var0, var1x) -> {
+               int var2;
+               Pointer var10000x;
+               Pointer var3 = O;
+               var2 = md.n.n;
+               var10000x = var3;
+               label28:
+               if (var2 == 0) {
+                  if (var3 != null) {
+                     var10000x = var3;
+                     if (var2 != 0) {
+                        break label28;
+                     }
+
+                     if (var3.equals(var0)) {
+                        b2.z.O = var1x.getByte(32L) & 255;
+                        return 0;
+                     }
+                  }
+
+                  var10000x = r;
+               }
+
+               Pointer var4 = var10000x;
+               var10000x = var4;
+               if (var2 == 0) {
+                  if (var4 == null) {
+                     return 0;
+                  }
+
+                  var10000x = var4;
+               }
+
+               return Function.getFunction(var10000x).invokeInt(new Object[]{var0, var1x});
+            };
+         }
+
+         f = var10000;
+         r = O("XSetErrorHandler").invokePointer(new Object[]{f});
+      }
+
+      // $VF: Irreducible bytecode was duplicated to produce valid code
+      static { /* Obfuscated string initialization removed. */ }
+
+      private static String a(int var0, int var1) { return ""; }
+
+      public interface r extends Callback {
+         int m(Pointer var1, Pointer var2);
+      }
+   }
+
+   private record g(boolean visible, int width, int height, boolean fullscreen) {
+   }
+
+   private record v(long sequence, int width, int height, ByteBuffer pixels) {
+   }
+
+   private static final class z {
+      static volatile int O;
    }
 }

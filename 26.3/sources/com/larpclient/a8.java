@@ -1,157 +1,234 @@
 package com.larpclient;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import com.larpclient.module.vp;
+
 public final class a8 {
-   private final int[] S = new int[36];
-   private final boolean[] J = new boolean[36];
-   private long u = -1L;
-   private long T = -1L;
-   private long n;
-   private int[] d;
+   private static  String[] a;
+   private static  String[] b;
 
-   public a8() {
-      int var1 = 0;
+   public static Object f(com.larpclient.module.p<?> var0, JsonElement var1, boolean var2) {
+      JsonPrimitive var13 = null;
+      double var18 = 0;
+      int var3 = kz.z;
+      JsonElement var10000 = var1;
+      if (var3 == 0) {
+         if (var1 == null) {
+            throw new IllegalArgumentException("Expected setting primitive");
+         }
 
-      while (var1 < 36) {
-         this.S[var1] = var1++;
-      }
-   }
-
-   public int[] h(long var1, long var3) {
-      if (this.d != null && var1 == this.u && var3 == this.T) {
-         return this.d;
+         var10000 = var1;
       }
 
-      boolean[] var5 = new boolean[36];
-      boolean[] var6 = new boolean[36];
+      if (var3 == 0) {
+         if (!var10000.isJsonPrimitive()) {
+            throw new IllegalArgumentException("Expected setting primitive");
+         }
 
-      for (int var7 = 0; var7 < 36; var7++) {
-         var5[var7] = (boolean)((var1 & 1L << var7) != 0L ? 1 : 0);
-         var6[var7] = (boolean)((var3 & 1L << var7) != 0L ? 1 : 0);
+         var10000 = var1;
       }
 
-      this.m(var5, var6);
-      this.u = var1;
-      this.T = var3;
-      this.d = this.p(var6);
-      this.n++;
-      return this.d;
-   }
+      JsonPrimitive var4 = var10000.getAsJsonPrimitive();
+      com.larpclient.module.p var11 = var0;
+      if (var3 == 0) {
+         if (var0 instanceof com.larpclient.module.q) {
+            JsonPrimitive var20 = var4;
+            if (var3 == 0) {
+               if (!var4.isBoolean()) {
+                  throw new IllegalArgumentException("Expected boolean");
+               }
 
-   public long X() {
-      return this.n;
-   }
+               var20 = var4;
+            }
 
-   public void W(int[] var1) {
-      if (var1.length != 36) {
-         throw new IllegalArgumentException("Expected 36 slots");
+            return var20.getAsBoolean();
+         }
+
+         var11 = var0;
       }
 
-      System.arraycopy(var1, 0, this.S, 0, 36);
-      this.d = null;
-   }
+      if (var3 == 0) {
+         if (var11 instanceof vp) {
+            vp var9 = (vp)var0;
+            if (!var4.isString()) {
+               throw new IllegalArgumentException("Expected text");
+            }
 
-   public void m(boolean[] var1, boolean[] var2) {
-      this.d = null;
-      if (var1.length == 36 && var2.length == 36) {
-         boolean[] var3 = new boolean[36];
+            return var9.n(var4.getAsString());
+         }
 
-         for (int var4 = 0; var4 < 36; var4++) {
-            int var5 = this.S[var4];
-            if (var5 >= 0 && !var2[var5] && !var3[var5]) {
-               var3[var5] = (boolean)1;
-            } else {
-               this.S[var4] = -1;
-               this.J[var4] = (boolean)0;
+         var11 = var0;
+      }
+
+      byte var12 = (byte)(com.larpclient.DecompiledValues.byteValue(var11 instanceof com.larpclient.module.i));
+      if (var3 == 0) {
+         if (var12 != 0) {
+            com.larpclient.module.i var8 = (com.larpclient.module.i)var0;
+            boolean var19 = var4.isString();
+            if (var3 == 0) {
+               if (!var19) {
+                  throw new IllegalArgumentException("Unsupported mode");
+               }
+
+               var19 = var8.acceptsValue(var4.getAsString());
+            }
+
+            if (var19) {
+               return var4.getAsString();
+            }
+
+            throw new IllegalArgumentException("Unsupported mode");
+         }
+
+         var12 = (byte)(com.larpclient.DecompiledValues.byteValue(var2));
+      }
+
+      label176: {
+         label175: {
+            if (var3 == 0) {
+               if (var12 == 0) {
+                  break label175;
+               }
+
+               var13 = var4;
+               if (var3 != 0) {
+                  break label176;
+               }
+
+               var12 = (byte)(com.larpclient.DecompiledValues.byteValue(var4.isNumber()));
+            }
+
+            if (var12 == 0) {
+               throw new IllegalArgumentException("Expected number");
             }
          }
 
-         for (int var7 = 0; var7 < 9; var7++) {
-            if (this.S[var7] < 0) {
-               for (int var9 = 9; var9 < 36; var9++) {
-                  int var6 = this.S[var9];
-                  if (var6 >= 0 && var1[var6] && !this.J[var9]) {
-                     this.S[var7] = var6;
-                     this.S[var9] = -1;
-                     break;
+         var13 = var4;
+      }
+
+      double var5 = var13.getAsDouble();
+      int var14 = (com.larpclient.DecompiledValues.integer(Double.isFinite(var5)));
+      if (var3 == 0) {
+         if (var14 == 0) {
+            throw new IllegalArgumentException("Nonfinite setting");
+         }
+
+         var14 = (com.larpclient.DecompiledValues.integer(var0 instanceof com.larpclient.module.z));
+      }
+
+      if (var3 == 0) {
+         if (var14 != 0) {
+            com.larpclient.module.z var10;
+            label194: {
+               var10 = (com.larpclient.module.z)var0;
+               byte var17 = (byte)(com.larpclient.DecompiledValues.byteValue(var2));
+               if (var3 == 0) {
+                  if (var2 == false) {
+                     return var5;
                   }
+
+                  var18 = var5;
+                  if (var3 != 0) {
+                     break label194;
+                  }
+
+                  double var21;
+                  var17 = (byte)((var21 = var5 - var10.n()) == 0.0 ? 0 : (var21 < 0.0 ? -1 : 1));
                }
-            }
-         }
 
-         for (int var8 = 0; var8 < 36; var8++) {
-            if (!var2[var8] && !var3[var8]) {
-               int var10 = this.S[var8] < 0 ? var8 : this.W();
-               if (var10 < 0) {
-                  break;
+               if (var17 < 0) {
+                  throw new IllegalArgumentException("Setting outside range");
                }
 
-               this.S[var10] = var8;
-               var3[var8] = (boolean)1;
+               var18 = var5;
+            }
+
+            if (var3 != 0) {
+               return var18;
+            }
+
+            if (var18 > var10.x()) {
+               throw new IllegalArgumentException("Setting outside range");
+            }
+
+            return var5;
+         }
+
+         var14 = (com.larpclient.DecompiledValues.integer(var2));
+      }
+
+      label163:
+      if (var3 == 0) {
+         if (var14 != 0) {
+            double var15 = var5;
+            double var10001 = Math.rint(var5);
+            if (var3 == 0) {
+               if (var5 != var10001) {
+                  throw new IllegalArgumentException("Expected integer");
+               }
+
+               var15 = var5;
+               var10001 = -2.1474836E9F;
+            }
+
+            if (var3 == 0) {
+               if (var15 < var10001) {
+                  throw new IllegalArgumentException("Expected integer");
+               }
+
+               var15 = var5;
+               var10001 = 2.147483647E9;
+            }
+
+            double var22;
+            var14 = (var22 = var15 - var10001) == 0.0 ? 0 : (var22 < 0.0 ? -1 : 1);
+            if (var3 != 0) {
+               break label163;
+            }
+
+            if (var14 > 0) {
+               throw new IllegalArgumentException("Expected integer");
             }
          }
-      } else {
-         throw new IllegalArgumentException("Expected 36 slots");
-      }
-   }
 
-   private int W() {
-      for (int var1 = 0; var1 < 36; var1++) {
-         if (this.S[var1] < 0) {
-            return var1;
-         }
+         var14 = var4.getAsInt();
       }
 
-      return -1;
-   }
+      int var7 = var14;
+      int var16 = (com.larpclient.DecompiledValues.integer(var0 instanceof com.larpclient.module.h));
+      if (var3 == 0) {
+         if (var16 != 0) {
+            int var23 = var7;
+            if (var3 == 0) {
+               if (var7 < -1) {
+                  throw new IllegalArgumentException("Invalid keybind");
+               }
 
-   public int[] p(boolean[] var1) {
-      int[] var2 = (int[])this.S.clone();
+               var23 = var7;
+            }
 
-      for (int var3 = 0; var3 < 36; var3++) {
-         if (var2[var3] >= 0 && var1[var2[var3]]) {
-            var2[var3] = -1;
-         }
-      }
+            if (var3 != 0) {
+               return var23;
+            }
 
-      return var2;
-   }
-
-   public void T(int var1, int var2) {
-      if (var1 >= 0 && var1 < 36 && var2 >= 0 && var2 < 36) {
-         this.d = null;
-         int var3 = this.S[var1];
-         byte var4 = 0;
-
-         for (int var5 = 0; var5 < 36; var5++) {
-            if (var5 != var1 && this.S[var5] == var2) {
-               this.S[var5] = var3;
-               this.J[var5] = (boolean)0;
-               var4 = 1;
-               break;
+            if (var23 > 348) {
+               throw new IllegalArgumentException("Invalid keybind");
             }
          }
 
-         this.S[var1] = var2;
-         this.J[var1] = (boolean)1;
-         if (var4 == 0 && var3 >= 0 && var3 != var2) {
-            int var6 = this.W();
-            if (var6 >= 0) {
-               this.S[var6] = var3;
-               this.J[var6] = (boolean)0;
-            }
-         }
+         var16 = var7;
       }
+
+      return var16;
    }
 
-   public void D(int var1, int var2) {
-      this.d = null;
-
-      for (int var3 = 0; var3 < 36; var3++) {
-         if (this.S[var3] == var1) {
-            this.S[var3] = var2;
-         } else if (this.S[var3] == var2) {
-            this.S[var3] = var1;
-         }
-      }
+   public static void p(com.larpclient.module.p var0, JsonElement var1) {
+      var0.setValue(f(var0, var1, false));
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
 }

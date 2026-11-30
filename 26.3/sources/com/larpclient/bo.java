@@ -1,446 +1,1192 @@
 package com.larpclient;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.io.Reader;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.Map.Entry;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 
 public final class bo {
-   public static final int m = 0;
-   public static final int L = 1;
-   public static final int t = 2;
-   public static final int d = 3;
-   public static final int c = 4;
-   public static final int q = 5;
-   public static final int Z = 6;
-   public static final int K = 7;
-   public static final int T = 8;
-   public static final int i = 9;
-   public static final int k = 10;
-   public static final int s = bo.i.values().length * 10;
-   private static final String[] G = new String[]{"x", "y", "z", "pitch", "yaw", "roll", "bend", "scale", "spread", "hold"};
-   private static final float[][] j = new float[][]{
-      {0.0F, 0.0F, 0.0F},
-      {0.0F, 0.0F, 0.0F},
-      {-5.0F, 2.0F, 0.0F},
-      {5.0F, 2.0F, 0.0F},
-      {-1.9F, 12.0F, 0.1F},
-      {1.9F, 12.0F, 0.1F},
-      {0.0F, 0.0F, 0.0F},
-      {0.0F, 0.0F, 0.0F},
-      {0.0F, 0.0F, 0.0F}
-   };
-   public final String O;
-   public final String l;
-   public final int o;
-   public final int g;
-   public final int A;
-   public final int B;
-   public final boolean V;
-   private final boolean X;
-   private final bo.a[] h = new bo.a[s];
-   private final Set<String> J = new TreeSet<>();
+   private static boolean E;
+   private static boolean b;
+   private static boolean X;
+   private static boolean H;
+   private static boolean c;
+   private static boolean a;
+   public static final int B = 2;
+   private static  VertexFormat F;
+   private static  VertexFormat M;
+   private static  VertexFormat q;
+   private static boolean L;
+   private static boolean h;
+   private static boolean N;
+   public static final float z = 64.0F;
+   private static boolean t;
+   private static boolean x;
+   private static boolean o;
+   private static boolean v;
+   private static boolean i;
+   private static  String[] d;
+   private static  String[] e;
 
-   private bo(String var1, String var2, int var3, int var4, int var5, boolean var6, int var7, boolean var8) {
-      this.O = var1;
-      this.l = var2;
-      this.o = var3;
-      this.g = var4;
-      this.A = var5;
-      this.V = var6;
-      this.B = var7;
-      this.X = var8;
+   private bo() {
    }
 
-   public static bo k(Reader var0, bo.d var1) {
-      JsonObject var2 = JsonParser.parseReader(var0).getAsJsonObject();
-      if (!var2.has("emote")) {
-         throw new IllegalArgumentException("Only Emotecraft JSON emotes are supported");
+   public static boolean o(RenderPipeline var0) {
+      int var1 = gw.v;
+      RenderPipeline var10000 = var0;
+      if (var1 == 0) {
+         if (var0 == ((bo.x)null).d) {
+            return true;
+         }
+
+         var10000 = var0;
       }
 
-      int var3 = var2.has("version") ? var2.get("version").getAsInt() : 1;
-      if (var3 > 3) {
-         throw new IllegalArgumentException("Unsupported emote version " + var3);
+      if (var1 == 0) {
+         if (var10000 == ((bo.x)null).z) {
+            return true;
+         }
+
+         var10000 = var0;
       }
 
-      JsonObject var4 = var2.getAsJsonObject("emote");
-      int var5 = var4.has("beginTick") ? var4.get("beginTick").getAsInt() : 0;
-      int var6 = var4.get("endTick").getAsInt();
-      if (var6 <= 0) {
-         throw new IllegalArgumentException("endTick must be positive");
+      if (var1 == 0) {
+         if (var10000 == ((bo.x)null).i) {
+            return true;
+         }
+
+         var10000 = var0;
       }
 
-      int var7 = var4.has("isLoop") && var4.has("returnTick") && var4.get("isLoop").getAsBoolean() ? 1 : 0;
-      int var8 = var7 != 0 ? var4.get("returnTick").getAsInt() : 0;
-      int var9 = var4.has("stopTick") ? var4.get("stopTick").getAsInt() : var6;
-      if (var1 != null) {
-         var7 = 1;
-         var8 = var1.returnTick();
-         var6 = var1.endTick();
-         var9 = var6 + 1;
+      if (var1 == 0) {
+         if (var10000 == ((bo.x)null).Z) {
+            return true;
+         }
+
+         var10000 = var0;
       }
 
-      if (var7 == 0 || var8 >= 0 && var8 <= var6) {
-         int var10 = var4.has("degrees") && !var4.get("degrees").getAsBoolean() ? 0 : 1;
-         int var11 = var4.has("easeBeforeKeyframe") && var4.get("easeBeforeKeyframe").getAsBoolean() ? 1 : 0;
-         bo var12 = new bo(s(var2, "name"), s(var2, "author"), var5, var6, var9, (boolean)var7, var8, (boolean)var11);
+      if (var1 == 0) {
+         if (var10000 == ((bo.x)null).I) {
+            return true;
+         }
 
-         for (JsonElement var14 : var4.getAsJsonArray("moves")) {
-            JsonObject var15 = var14.getAsJsonObject();
-            int var16 = var15.get("tick").getAsInt();
-            bo.r var17 = bo.r.m(var15.has("easing") ? var15.get("easing").getAsString() : "linear");
-            if (var17 == null) {
-               var12.J.add("easing " + var15.get("easing").getAsString());
-               var17 = bo.r.M;
+         var10000 = var0;
+      }
+
+      return var10000 == ((bo.x)null).m;
+   }
+
+   public static RenderPipeline T(RenderPipeline var0) {
+      boolean var2 = false;
+      int var1 = gw.v;
+      RenderPipeline var10000 = var0;
+      if (var1 == 0) {
+         if (!o(var0)) {
+            return null;
+         }
+
+         var10000 = var0;
+      }
+
+      label68: {
+         if (var1 == 0) {
+            if (var10000 == ((bo.x)null).m) {
+               return null;
             }
 
-            int var18 = var15.has("turn") ? var15.get("turn").getAsInt() : 0;
+            var2 = true;
+            if (var1 != 0) {
+               break label68;
+            }
 
-            for (Entry var20 : var15.entrySet()) {
-               if (((JsonElement)var20.getValue()).isJsonObject()) {
-                  bo.i var21 = p((String)var20.getKey(), var3);
-                  if (var21 == null) {
-                     var12.J.add((String)var20.getKey());
-                  } else {
-                     for (Entry var23 : ((JsonElement)var20.getValue()).getAsJsonObject().entrySet()) {
-                        int var24 = Arrays.asList(G).indexOf(var23.getKey());
-                        if (var24 >= 0 && (var24 != 6 || q(var21)) && (var24 < 7 || var21 == bo.i.p || var24 == 7 && var21 == bo.i.t)) {
-                           float var25 = ((JsonElement)var23.getValue()).getAsFloat();
-                           if (Float.isNaN(var25)) {
-                              throw new IllegalArgumentException("Keyframe value is NaN");
-                           }
+            t = true;
+            var10000 = var0;
+         }
 
-                           int var26 = (var24 < 3 || var24 > 6) && var24 != 8 ? 0 : 1;
-                           if (var26 != 0 && var10 != 0) {
-                              var25 *= (float) (Math.PI / 180.0);
-                           }
+         if (var10000 == ((bo.x)null).I) {
+            return v ? ((bo.x)null).n : null;
+         }
 
-                           float var27 = var26 != 0 && var18 != 0 ? var25 + (float)((Math.PI * 2) * var18) : var25;
-                           var12.j(var21, var24).v(var16, var25, var27, var17);
-                        } else {
-                           var12.J.add((String)var20.getKey() + "." + (String)var23.getKey());
-                        }
+         var2 = x;
+      }
+
+      if (!var2) {
+         return null;
+      }
+
+      var10000 = var0;
+      if (var1 == 0) {
+         if (var0 == ((bo.x)null).d) {
+            return ((bo.x)null).Y;
+         }
+
+         var10000 = var0;
+      }
+
+      if (var1 == 0) {
+         if (var10000 == ((bo.x)null).z) {
+            return ((bo.x)null).T;
+         }
+
+         var10000 = var0;
+      }
+
+      if (var1 == 0) {
+         var10000 = var10000 == ((bo.x)null).i ? ((bo.x)null).H : ((bo.x)null).s;
+      }
+
+      return var10000;
+   }
+
+   // $VF: Handled exception range with multiple entry points by splitting it
+   // $VF: Duplicated exception handlers to handle obfuscated exceptions
+   public static void x() {
+      int var0;
+      boolean var10000;
+      var0 = gw.v;
+      var10000 = E;
+      label159:
+      if (var0 == 0) {
+         if (E) {
+            var10000 = b;
+            if (var0 != 0) {
+               break label159;
+            }
+
+            if (!b) {
+               var10000 = X;
+               if (var0 != 0) {
+                  break label159;
+               }
+
+               if (!X) {
+                  try {
+                     bg.V(((bo.x)null).d);
+                     bg.V(((bo.x)null).z);
+                     bg.V(((bo.x)null).i);
+                     bg.V(((bo.x)null).Z);
+                     b = true;
+                     gw.C(a(14206, -9494), a(14203, -15611));
+                  } catch (RuntimeException var6) {
+                     X = true;
+                     gw.F(a(14204, 9984), a(14186, 27300), var6);
+                  }
+               }
+            }
+         }
+
+         var10000 = H;
+      }
+
+      label149:
+      if (var0 == 0) {
+         if (var10000) {
+            var10000 = b;
+            if (var0 != 0) {
+               break label149;
+            }
+
+            if (b) {
+               var10000 = c;
+               if (var0 != 0) {
+                  break label149;
+               }
+
+               if (!c) {
+                  var10000 = a;
+                  if (var0 != 0) {
+                     break label149;
+                  }
+
+                  if (!a) {
+                     try {
+                        bg.V(((bo.x)null).I);
+                        c = true;
+                        gw.C(a(14204, 9984), a(14192, 5960));
+                     } catch (RuntimeException var5) {
+                        a = true;
+                        gw.F(a(14204, 9984), a(14196, 29530), var5);
                      }
                   }
                }
             }
          }
 
-         return var12;
-      } else {
-         throw new IllegalArgumentException("returnTick must be within 0..endTick");
-      }
-   }
-
-   private static String s(JsonObject var0, String var1) {
-      return var0.has(var1) && var0.get(var1).isJsonPrimitive() ? var0.get(var1).getAsString() : "";
-   }
-
-   private static bo.i p(String var0, int var1) {
-      return switch (var0) {
-         case "head" -> bo.i.b;
-         case "torso" -> var1 < 3 ? bo.i.W : bo.i.L;
-         case "body" -> bo.i.W;
-         case "rightArm" -> bo.i.y;
-         case "leftArm" -> bo.i.u;
-         case "rightLeg" -> bo.i.E;
-         case "leftLeg" -> bo.i.Z;
-         case "prop" -> bo.i.p;
-         case "tool" -> bo.i.t;
-         default -> null;
-      };
-   }
-
-   public static boolean q(bo.i var0) {
-      return var0 == bo.i.y || var0 == bo.i.u || var0 == bo.i.E || var0 == bo.i.Z;
-   }
-
-   private bo.a j(bo.i var1, int var2) {
-      int var3 = var1.ordinal() * 10 + var2;
-      if (this.h[var3] == null) {
-         this.h[var3] = new bo.a(var2 < 3 ? j[var1.ordinal()][var2] : (var2 == 7 ? 1.0F : 0.0F));
+         var10000 = L;
       }
 
-      return this.h[var3];
-   }
+      label136:
+      if (var0 == 0) {
+         if (var10000) {
+            var10000 = b;
+            if (var0 != 0) {
+               break label136;
+            }
 
-   public Set<String> U() {
-      return Set.copyOf(this.J);
-   }
+            if (b) {
+               var10000 = h;
+               if (var0 != 0) {
+                  break label136;
+               }
 
-   public boolean s(bo.i var1, int var2) {
-      return this.h[var1.ordinal() * 10 + var2] != null;
-   }
+               if (!h) {
+                  var10000 = N;
+                  if (var0 != 0) {
+                     break label136;
+                  }
 
-   public int u(int var1) {
-      return this.V && var1 > this.g ? this.B + (var1 - this.g - 1) % (this.g - this.B + 1) : var1;
-   }
-
-   public boolean p(int var1) {
-      return this.V && var1 > this.g;
-   }
-
-   public float z(int var1, float var2) {
-      return !this.V ? 0.0F : (this.u(var1) + var2 - this.B) / (this.g - this.B + 1);
-   }
-
-   public boolean X(int var1) {
-      return !this.V && var1 >= this.A;
-   }
-
-   public void X(int var1, float var2, float[] var3) {
-      int var4 = this.u(var1);
-      boolean var5 = this.p(var1);
-
-      for (int var6 = 0; var6 < s; var6++) {
-         var3[var6] = this.h[var6] == null ? Float.NaN : this.w(this.h[var6], var4, var2, var5);
-      }
-   }
-
-   private float w(bo.a var1, int var2, float var3, boolean var4) {
-      List var5 = var1.w;
-      int var6 = this.g - this.B + 1;
-      bo.b var7 = null;
-      bo.b var8 = null;
-      int var9 = 0;
-      int var10 = 0;
-
-      for (int var11 = var5.size() - 1; var11 >= 0; var11--) {
-         bo.b var12 = (bo.b)var5.get(var11);
-         if (var12.tick <= var2 && (!this.V || var12.tick <= this.g) && (!var4 || var12.tick >= this.B)) {
-            var7 = var12;
-            var9 = var12.tick;
-            break;
-         }
-      }
-
-      for (bo.b var15 : var5) {
-         if (var15.tick > var2 && (!this.V || var15.tick <= this.g)) {
-            var8 = var15;
-            var10 = var15.tick;
-            break;
-         }
-      }
-
-      if (this.V && var7 == null && var4) {
-         var7 = this.B(var5);
-         if (var7 != null) {
-            var9 = var7.tick - var6;
-         }
-      }
-
-      if (this.V && var8 == null) {
-         var8 = this.Q(var5);
-         if (var8 != null) {
-            var10 = var8.tick + var6;
-         }
-      }
-
-      if (var7 == null) {
-         var7 = new bo.b(this.o, var1.X, var1.X, bo.r.M);
-         var9 = this.o;
-      }
-
-      if (var8 == null) {
-         return var7.depart;
-      }
-
-      if (var10 <= var9) {
-         return var7.depart;
-      }
-
-      float var14 = Math.clamp((var2 + var3 - var9) / (var10 - var9), 0.0F, 1.0F);
-      float var16 = (this.X ? var8.ease : var7.ease).X(var14);
-      return var7.depart + (var8.arrive - var7.depart) * var16;
-   }
-
-   private bo.b Q(List<bo.b> var1) {
-      for (bo.b var3 : var1) {
-         if (var3.tick >= this.B && var3.tick <= this.g) {
-            return var3;
-         }
-      }
-
-      return null;
-   }
-
-   private bo.b B(List<bo.b> var1) {
-      for (int var2 = var1.size() - 1; var2 >= 0; var2--) {
-         bo.b var3 = (bo.b)var1.get(var2);
-         if (var3.tick >= this.B && var3.tick <= this.g) {
-            return var3;
-         }
-      }
-
-      return null;
-   }
-
-   private static final class a {
-      final float X;
-      final List<bo.b> w = new ArrayList<>();
-
-      a(float var1) {
-         this.X = var1;
-      }
-
-      void v(int var1, float var2, float var3, bo.r var4) {
-         int var5 = 0;
-
-         while (var5 < this.w.size() && this.w.get(var5).tick < var1) {
-            var5++;
-         }
-
-         if (var5 < this.w.size() && this.w.get(var5).tick == var1) {
-            this.w.set(var5, new bo.b(var1, this.w.get(var5).arrive, var3, var4));
-         } else {
-            this.w.add(var5, new bo.b(var1, var2, var3, var4));
-         }
-      }
-   }
-
-   private record b(int tick, float arrive, float depart, bo.r ease) {
-   }
-
-   public record d(int returnTick, int endTick) {
-   }
-
-   public enum i {
-      b,
-      L,
-      y,
-      u,
-      E,
-      Z,
-      W,
-      p,
-      t;
-   }
-
-   public enum r {
-      M,
-      k,
-      a,
-      S,
-      Q,
-      E,
-      q,
-      A,
-      j,
-      P,
-      C,
-      r,
-      W,
-      y,
-      i,
-      X,
-      h,
-      B,
-      u,
-      d,
-      F,
-      b,
-      g,
-      v,
-      t,
-      H,
-      I,
-      O,
-      e,
-      s,
-      N,
-      V;
-
-      static bo.r m(String var0) {
-         String var1 = var0.toUpperCase(Locale.ROOT).replace("_", "");
-         if (var1.equals("STEP")) {
-            return k;
-         }
-
-         for (bo.r var5 : values()) {
-            if (var5.name().equals(var1)) {
-               return var5;
+                  if (!N) {
+                     try {
+                        bg.V(((bo.x)null).m);
+                        h = true;
+                        gw.C(a(14204, 9984), a(14187, 1188));
+                     } catch (RuntimeException var4) {
+                        N = true;
+                        gw.F(a(14204, 9984), a(14195, 32428), var4);
+                     }
+                  }
+               }
             }
          }
 
-         return null;
+         var10000 = t;
       }
 
-      public float X(float var1) {
-         double var2 = var1;
-         double var4 = 1.70158;
-         double var6 = var4 * 1.525;
-         double var8 = var4 + 1.0;
-         double var10 = Math.PI * 2.0 / 3.0;
-         double var12 = Math.PI * 4.0 / 9.0;
+      label123:
+      if (var0 == 0) {
+         if (var10000) {
+            var10000 = b;
+            if (var0 != 0) {
+               break label123;
+            }
 
-         return switch (this) {
-            case M -> (float)var2;
-            case k -> 0.0F;
-            case a -> (float)(1.0 - Math.cos(var2 * Math.PI / 2.0));
-            case S -> (float)Math.sin(var2 * Math.PI / 2.0);
-            case Q -> (float)(-(Math.cos(Math.PI * var2) - 1.0) / 2.0);
-            case E -> (float)(var2 * var2);
-            case q -> (float)(1.0 - (1.0 - var2) * (1.0 - var2));
-            case A -> var2 < 0.5 ? (float)(2.0 * var2 * var2) : (float)(1.0 - Math.pow(-2.0 * var2 + 2.0, 2.0) / 2.0);
-            case j -> (float)(var2 * var2 * var2);
-            case P -> (float)(1.0 - Math.pow(1.0 - var2, 3.0));
-            case C -> var2 < 0.5 ? (float)(4.0 * var2 * var2 * var2) : (float)(1.0 - Math.pow(-2.0 * var2 + 2.0, 3.0) / 2.0);
-            case r -> (float)Math.pow(var2, 4.0);
-            case W -> (float)(1.0 - Math.pow(1.0 - var2, 4.0));
-            case y -> var2 < 0.5 ? (float)(8.0 * Math.pow(var2, 4.0)) : (float)(1.0 - Math.pow(-2.0 * var2 + 2.0, 4.0) / 2.0);
-            case i -> (float)Math.pow(var2, 5.0);
-            case X -> (float)(1.0 - Math.pow(1.0 - var2, 5.0));
-            case h -> var2 < 0.5 ? (float)(16.0 * Math.pow(var2, 5.0)) : (float)(1.0 - Math.pow(-2.0 * var2 + 2.0, 5.0) / 2.0);
-            case B -> var2 == 0.0 ? 0.0F : (float)Math.pow(2.0, 10.0 * var2 - 10.0);
-            case u -> var2 == 1.0 ? 1.0F : (float)(1.0 - Math.pow(2.0, -10.0 * var2));
-            case d -> var2 == 0.0 || var2 == 1.0
-               ? (float)var2
-               : (var2 < 0.5 ? (float)(Math.pow(2.0, 20.0 * var2 - 10.0) / 2.0) : (float)((2.0 - Math.pow(2.0, -20.0 * var2 + 10.0)) / 2.0));
-            case F -> (float)(1.0 - Math.sqrt(1.0 - var2 * var2));
-            case b -> (float)Math.sqrt(1.0 - Math.pow(var2 - 1.0, 2.0));
-            case g -> var2 < 0.5
-               ? (float)((1.0 - Math.sqrt(1.0 - Math.pow(2.0 * var2, 2.0))) / 2.0)
-               : (float)((Math.sqrt(1.0 - Math.pow(-2.0 * var2 + 2.0, 2.0)) + 1.0) / 2.0);
-            case v -> (float)(var8 * var2 * var2 * var2 - var4 * var2 * var2);
-            case t -> (float)(1.0 + var8 * Math.pow(var2 - 1.0, 3.0) + var4 * Math.pow(var2 - 1.0, 2.0));
-            case H -> var2 < 0.5
-               ? (float)(Math.pow(2.0 * var2, 2.0) * ((var6 + 1.0) * 2.0 * var2 - var6) / 2.0)
-               : (float)((Math.pow(2.0 * var2 - 2.0, 2.0) * ((var6 + 1.0) * (var2 * 2.0 - 2.0) + var6) + 2.0) / 2.0);
-            case I -> var2 != 0.0 && var2 != 1.0 ? (float)(-Math.pow(2.0, 10.0 * var2 - 10.0) * Math.sin((var2 * 10.0 - 10.75) * var10)) : (float)var2;
-            case O -> var2 != 0.0 && var2 != 1.0 ? (float)(Math.pow(2.0, -10.0 * var2) * Math.sin((var2 * 10.0 - 0.75) * var10) + 1.0) : (float)var2;
-            case e -> var2 == 0.0 || var2 == 1.0
-               ? (float)var2
-               : (
-                  var2 < 0.5
-                     ? (float)(-(Math.pow(2.0, 20.0 * var2 - 10.0) * Math.sin((20.0 * var2 - 11.125) * var12)) / 2.0)
-                     : (float)(Math.pow(2.0, -20.0 * var2 + 10.0) * Math.sin((20.0 * var2 - 11.125) * var12) / 2.0 + 1.0)
-               );
-            case s -> (float)(1.0 - i(1.0 - var2));
-            case N -> (float)i(var2);
-            case V -> var2 < 0.5 ? (float)((1.0 - i(1.0 - 2.0 * var2)) / 2.0) : (float)((1.0 + i(2.0 * var2 - 1.0)) / 2.0);
-         };
+            if (b) {
+               var10000 = x;
+               if (var0 != 0) {
+                  break label123;
+               }
+
+               if (!x) {
+                  var10000 = o;
+                  if (var0 != 0) {
+                     break label123;
+                  }
+
+                  if (!o) {
+                     try {
+                        bg.V(((bo.x)null).Y);
+                        bg.V(((bo.x)null).T);
+                        bg.V(((bo.x)null).H);
+                        bg.V(((bo.x)null).s);
+                        x = true;
+                        gw.C(a(14204, 9984), a(14198, -30437));
+                     } catch (RuntimeException var3) {
+                        o = true;
+                        gw.F(a(14204, 9984), a(14202, 25975), var3);
+                     }
+                  }
+               }
+            }
+         }
+
+         var10000 = t;
       }
 
-      private static double i(double var0) {
-         double var2 = 7.5625;
-         double var4 = 2.75;
-         if (var0 < 1.0 / var4) {
-            return var2 * var0 * var0;
-         } else if (var0 < 2.0 / var4) {
-            double var8;
-            return var2 * (var8 = var0 - 1.5 / var4) * var8 + 0.75;
-         } else {
-            double var6;
-            double var7;
-            return var0 < 2.5 / var4 ? var2 * (var6 = var0 - 2.25 / var4) * var6 + 0.9375 : var2 * (var7 = var0 - 2.625 / var4) * var7 + 0.984375;
+      if (var0 == 0) {
+         if (!var10000) {
+            return;
+         }
+
+         var10000 = x;
+      }
+
+      if (var0 == 0) {
+         if (!var10000) {
+            return;
+         }
+
+         var10000 = c;
+      }
+
+      if (var0 == 0) {
+         if (!var10000) {
+            return;
+         }
+
+         var10000 = v;
+      }
+
+      if (var0 == 0) {
+         if (var10000) {
+            return;
+         }
+
+         var10000 = i;
+      }
+
+      if (var0 != 0) {
+         try {
+            v = var10000;
+         } catch (RuntimeException var2) {
+            i = true;
+            gw.F(a(14204, 9984), a(14184, 4856), var2);
+         }
+      } else if (!var10000) {
+         label86:
+         try {
+            bg.V(((bo.x)null).n);
+            var10000 = true;
+            break label86;
+         } catch (RuntimeException var7) {
+            i = true;
+            gw.F(a(14204, 9984), a(14184, 4856), var7);
          }
       }
+   }
+
+   public static void Q() {
+      N = false;
+      h = false;
+      a = false;
+      c = false;
+      X = false;
+      b = false;
+      i = false;
+      v = false;
+      o = false;
+      x = false;
+   }
+
+   public static void a(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6) {
+      int var10 = 0;
+      int var11 = 0;
+      int var7 = gw.v;
+      float var10000 = var3;
+      if (var7 == 0) {
+         if (var3 <= 0.0F) {
+            return;
+         }
+
+         var10000 = var4;
+      }
+
+      if (var7 == 0) {
+         if (var10000 <= 0.0F) {
+            return;
+         }
+
+         var10000 = Math.clamp(var5, 0.0F, Math.min(var3, var4) * 0.5F);
+      }
+
+      float var8;
+      label72: {
+         label58: {
+            var8 = var10000;
+            if (var7 == 0) {
+               if (var8 == 0.0F) {
+                  float var12;
+                  var10 = (var12 = var1 - (int)var1) == 0.0F ? 0 : (var12 < 0.0F ? -1 : 1);
+                  if (var7 != 0) {
+                     break label58;
+                  }
+
+                  if ((var10 == 0)) {
+                     float var13;
+                     var10 = (var13 = var2 - (int)var2) == 0.0F ? 0 : (var13 < 0.0F ? -1 : 1);
+                     if (var7 != 0) {
+                        break label58;
+                     }
+
+                     if ((var10 == 0)) {
+                        float var14;
+                        var10 = (var14 = var3 - (int)var3) == 0.0F ? 0 : (var14 < 0.0F ? -1 : 1);
+                        if (var7 != 0) {
+                           break label58;
+                        }
+
+                        if ((var10 == 0)) {
+                           float var15;
+                           var10 = (var15 = var4 - (int)var4) == 0.0F ? 0 : (var15 < 0.0F ? -1 : 1);
+                           if (var7 != 0) {
+                              break label58;
+                           }
+
+                           if ((var10 == 0)) {
+                              qo.M(var0, (int)var1, (int)var2, (int)var3, (int)var4, var6);
+                              return;
+                           }
+                        }
+                     }
+                  }
+               }
+
+               var11 = 1;
+               if (var7 != 0) {
+                  break label72;
+               }
+
+               E = true;
+            }
+
+            var10 = (b ? 1 : 0);
+         }
+
+         if ((var10 == 0)) {
+            hm.N(var0, Math.round(var1), Math.round(var2), Math.round(var3), Math.round(var4), Math.max(1, Math.round(var8)), var6);
+            return;
+         }
+
+         var11 = g5.q(var6);
+      }
+
+      int var9 = var11;
+      if (var7 == 0) {
+         if (var9 >>> 24 == 0) {
+            return;
+         }
+
+         com.larpclient.MinecraftPrivateAccess.guiRenderState(var0).addGuiElement(new bo.j(var0.pose(), var1, var2, var3, var4, K(var8, var3, var4), var9, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0)));
+      }
+   }
+
+   private static float K(float var0, float var1, float var2) {
+      return Math.min(Math.max(var0, Math.max(0.5F, Math.max(var1, var2) / 1000.0F)), Math.min(var1, var2) * 0.5F);
+   }
+
+   public static void H(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6, int var7) {
+      int var8 = gw.v;
+      float var10000 = var3;
+      if (var8 == 0) {
+         if (var3 <= 0.0F) {
+            return;
+         }
+
+         var10000 = var4;
+      }
+
+      float var14;
+      int var11 = (var14 = var10000 - 0.0F) == 0.0F ? 0 : (var14 < 0.0F ? -1 : 1);
+      if (var8 == 0) {
+         if (var11 <= 0) {
+            return;
+         }
+
+         var11 = var6;
+      }
+
+      if (var11 == var7) {
+         a(var0, var1, var2, var3, var4, var5, var6);
+      } else {
+         float var9 = Math.clamp(var5, 0.0F, Math.min(var3, var4) * 0.5F);
+         var10000 = var9;
+         if (var8 == 0) {
+            float var10001;
+            label62: {
+               if (var9 == 0.0F) {
+                  var10000 = var1;
+                  var10001 = (int)var1;
+                  if (var8 != 0) {
+                     break label62;
+                  }
+
+                  if (var1 == var10001) {
+                     var10000 = var2;
+                     var10001 = var2;
+                     if (var8 != 0) {
+                        break label62;
+                     }
+
+                     if (var2 == (int)var2) {
+                        var10000 = var3;
+                        var10001 = var3;
+                        if (var8 != 0) {
+                           break label62;
+                        }
+
+                        if (var3 == (int)var3) {
+                           var10000 = var4;
+                           var10001 = (int)var4;
+                           if (var8 != 0) {
+                              break label62;
+                           }
+
+                           if (var4 == var10001) {
+                              qo.q(var0, (int)var1, (int)var2, (int)var3, (int)var4, var6, var7);
+                              return;
+                           }
+                        }
+                     }
+                  }
+               }
+
+               var10000 = var9;
+               var10001 = var3;
+            }
+
+            var10000 = K(var10000, var10001, var4);
+         }
+
+         var9 = var10000;
+         if (var8 == 0) {
+            E = true;
+            if (!b) {
+               hm.N(var0, Math.round(var1), Math.round(var2), Math.round(var3), Math.round(var4), Math.max(1, Math.round(var9)), gb.o(var6, var7, 0.5));
+               return;
+            }
+
+            var6 = g5.q(var6);
+            if (var8 != 0) {
+               return;
+            }
+
+            var7 = g5.q(var7);
+         }
+
+         if (var6 >>> 24 != 0 || var7 >>> 24 != 0) {
+            com.larpclient.MinecraftPrivateAccess.guiRenderState(var0).addGuiElement(new bo.j(var0.pose(), var1, var2, var3, var4, var9, var6, var7, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0)));
+         }
+      }
+   }
+
+   public static void j(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6, int var7) {
+      int var8 = gw.v;
+      float var10000 = var3;
+      if (var8 == 0) {
+         if (var3 <= 0.0F) {
+            return;
+         }
+
+         var10000 = var4;
+      }
+
+      if (!(var10000 <= 0.0F)) {
+         var0.pose().pushMatrix();
+
+         try {
+            var0.pose().translate(var1, var2 + var4).rotate((float) (-Math.PI / 2));
+            H(var0, 0.0F, 0.0F, var4, var3, var5, var6, var7);
+         } finally {
+            var0.pose().popMatrix();
+         }
+      }
+   }
+
+   public static void J(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6, int var7) {
+      int var8 = gw.v;
+      float var10000 = var3;
+      if (var8 == 0) {
+         if (var3 <= 0.0F) {
+            return;
+         }
+
+         var10000 = var4;
+      }
+
+      if (var8 == 0) {
+         if (var10000 <= 0.0F) {
+            return;
+         }
+
+         var10000 = Math.clamp(var5, 0.5F, Math.max(0.5F, Math.min(var3, var4) * 0.5F));
+      }
+
+      float var9 = var10000;
+      E = true;
+      if (var8 == 0) {
+         if (!b) {
+            hm.M(var0, Math.round(var1), Math.round(var2), Math.round(var3), Math.round(var4), Math.max(1, Math.round(var9)), var6);
+            return;
+         }
+
+         var6 = g5.q(var6);
+         if (var8 != 0) {
+            return;
+         }
+
+         var7 = g5.q(var7);
+      }
+
+      if (var6 >>> 24 != 0 || var7 >>> 24 != 0) {
+         com.larpclient.MinecraftPrivateAccess.guiRenderState(var0).addGuiElement(new bo.j(var0.pose(), var1, var2, var3, var4, var9, var6, var7, true, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0)));
+      }
+   }
+
+   public static void M(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, int var6) {
+      int var7;
+      float var10000;
+      label41: {
+         var7 = gw.v;
+         var10000 = var3;
+         float var10001 = 0.0F;
+         if (var7 == 0) {
+            if (var3 <= 0.0F) {
+               return;
+            }
+
+            var10000 = var4;
+            if (var7 != 0) {
+               break label41;
+            }
+
+            var10001 = 0.0F;
+         }
+
+         if (var10000 <= var10001) {
+            return;
+         }
+
+         var10000 = Math.clamp(var5, 0.5F, Math.max(0.5F, Math.min(var3, var4) * 0.5F));
+      }
+
+      float var8 = var10000;
+      if (var7 == 0) {
+         E = true;
+         if (!b) {
+            hm.M(var0, Math.round(var1), Math.round(var2), Math.round(var3), Math.round(var4), Math.max(1, Math.round(var8)), var6);
+            return;
+         }
+
+         var6 = g5.q(var6);
+         if (var7 != 0) {
+            return;
+         }
+      }
+
+      if (var6 >>> 24 != 0) {
+         com.larpclient.MinecraftPrivateAccess.guiRenderState(var0)
+            .addGuiElement(
+               new bo.j(
+                  new Matrix3x2f(var0.pose()),
+                  var1,
+                  var2,
+                  var3,
+                  var4,
+                  var8,
+                  var6,
+                  var6,
+                  true,
+                  true,
+                  com.larpclient.MinecraftPrivateAccess.scissorPeek(var0),
+                  bo.j.bounds(var0.pose(), var1, var2, var3, var4, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0))
+               )
+            );
+      }
+   }
+
+   public static void g(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8) {
+      int var12 = 0;
+      int var9;
+      float var10000;
+      label54: {
+         var9 = gw.v;
+         var10000 = var3;
+         float var10001 = 0.0F;
+         if (var9 == 0) {
+            if (var3 <= 0.0F) {
+               return;
+            }
+
+            var10000 = var4;
+            if (var9 != 0) {
+               break label54;
+            }
+
+            var10001 = 0.0F;
+         }
+
+         if (var10000 <= var10001) {
+            return;
+         }
+
+         var10000 = var6;
+      }
+
+      if (var9 == 0) {
+         if (var10000 <= 0.0F) {
+            return;
+         }
+
+         var10000 = Math.clamp(var5, 0.5F, Math.max(0.5F, Math.min(var3, var4) * 0.5F));
+      }
+
+      float var10;
+      label35: {
+         label56: {
+            var10 = var10000;
+            E = true;
+            if (var9 == 0) {
+               if (!b) {
+                  return;
+               }
+
+               var7 = g5.q(var7);
+               var12 = g5.q(var8);
+               if (var9 != 0) {
+                  break label56;
+               }
+
+               var8 = var12;
+            }
+
+            if (var7 >>> 24 != 0) {
+               break label35;
+            }
+
+            var12 = var8 >>> 24;
+         }
+
+         if (var12 == 0) {
+            return;
+         }
+      }
+
+      float var11 = var6 + 1.0F;
+      com.larpclient.MinecraftPrivateAccess.guiRenderState(var0)
+         .addGuiElement(
+            new bo.j(
+               new Matrix3x2f(var0.pose()),
+               var1,
+               var2,
+               var3,
+               var4,
+               var10,
+               var7,
+               var8,
+               false,
+               false,
+               var11,
+               com.larpclient.MinecraftPrivateAccess.scissorPeek(var0),
+               bo.j.bounds(var0.pose(), var1, var2, var3, var4, var11, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0))
+            )
+         );
+   }
+
+   public static void y(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, float var6, double var7, int var9) {
+      int var10 = gw.v;
+      float var10000 = var3;
+      if (var10 == 0) {
+         if (var3 <= 0.0F) {
+            return;
+         }
+
+         var10000 = var4;
+      }
+
+      if (var10 == 0) {
+         if (var10000 <= 0.0F) {
+            return;
+         }
+
+         var10000 = Math.clamp(var5, 0.5F, Math.max(0.5F, Math.min(var3, var4) * 0.5F));
+      }
+
+      float var11 = var10000;
+      E = true;
+      H = true;
+      if (var10 == 0) {
+         if (!c) {
+            return;
+         }
+
+         var9 = g5.q(var9);
+      }
+
+      if (var9 >>> 24 != 0) {
+         float var12 = Math.max(0.0F, var6) + 1.0F;
+         com.larpclient.MinecraftPrivateAccess.guiRenderState(var0)
+            .addGuiElement(
+               new bo.j(
+                  new Matrix3x2f(var0.pose()),
+                  var1,
+                  var2,
+                  var3,
+                  var4,
+                  var11,
+                  var9,
+                  var9,
+                  false,
+                  false,
+                  var12,
+                  (float)(var7 - Math.floor(var7)),
+                  com.larpclient.MinecraftPrivateAccess.scissorPeek(var0),
+                  bo.j.bounds(var0.pose(), var1, var2, var3, var4, var12, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0))
+               )
+            );
+      }
+   }
+
+   public static void F(GuiGraphicsExtractor var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
+      int var10;
+      float var10000;
+      label50: {
+         var10 = gw.v;
+         var10000 = var3;
+         float var10001 = 0.0F;
+         if (var10 == 0) {
+            if (var3 <= 0.0F) {
+               return;
+            }
+
+            var10000 = var4;
+            if (var10 != 0) {
+               break label50;
+            }
+
+            var10001 = 0.0F;
+         }
+
+         if (var10000 <= var10001) {
+            return;
+         }
+
+         var10000 = var8;
+      }
+
+      if (var10 == 0) {
+         if (var10000 <= 0.0F) {
+            return;
+         }
+
+         var10000 = K(Math.clamp(var5, 0.0F, Math.min(var3, var4) * 0.5F), var3, var4);
+      }
+
+      float var11 = var10000;
+      int var12 = (com.larpclient.DecompiledValues.bool(E = (1 != 0)) ? 1 : 0);
+      if (var10 == 0) {
+         L = true;
+         if (!h) {
+            return;
+         }
+
+         var9 = g5.q(var9);
+         if (var10 != 0) {
+            return;
+         }
+
+         var12 = var9 >>> 24;
+      }
+
+      if (var12 != 0) {
+         com.larpclient.MinecraftPrivateAccess.guiRenderState(var0)
+            .addGuiElement(
+               new bo.p(
+                  new Matrix3x2f(var0.pose()),
+                  var1,
+                  var2,
+                  var3,
+                  var4,
+                  var11,
+                  (var6 - var1 - var3 / 2.0F) / var11,
+                  (var7 - var2 - var4 / 2.0F) / var11,
+                  var8 / var11,
+                  var9,
+                  com.larpclient.MinecraftPrivateAccess.scissorPeek(var0),
+                  bo.j.bounds(var0.pose(), var1, var2, var3, var4, com.larpclient.MinecraftPrivateAccess.scissorPeek(var0))
+               )
+            );
+      }
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
+   public record j(
+      Matrix3x2fc pose,
+      float x,
+      float y,
+      float width,
+      float height,
+      float radius,
+      int color,
+      int bottomColor,
+      boolean rim,
+      boolean ring,
+      float padding,
+      float sweep,
+      ScreenRectangle scissorArea,
+      ScreenRectangle bounds
+   ) implements GuiElementRenderState {
+      public j(
+         Matrix3x2fc var1,
+         float var2,
+         float var3,
+         float var4,
+         float var5,
+         float var6,
+         int var7,
+         int var8,
+         boolean var9,
+         boolean var10,
+         float var11,
+         ScreenRectangle var12,
+         ScreenRectangle var13
+      ) {
+         this(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, -1.0F, var12, var13);
+      }
+
+      public j(
+         Matrix3x2fc var1,
+         float var2,
+         float var3,
+         float var4,
+         float var5,
+         float var6,
+         int var7,
+         int var8,
+         boolean var9,
+         boolean var10,
+         ScreenRectangle var11,
+         ScreenRectangle var12
+      ) {
+         this(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, 1.0F, var11, var12);
+      }
+
+      public j(Matrix3x2fc var1, float var2, float var3, float var4, float var5, float var6, int var7, ScreenRectangle var8) {
+         this(var1, var2, var3, var4, var5, var6, var7, var7, var8);
+      }
+
+      public j(Matrix3x2fc var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8, ScreenRectangle var9) {
+         this(var1, var2, var3, var4, var5, var6, var7, var8, false, var9);
+      }
+
+      public j(Matrix3x2fc var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8, boolean var9, ScreenRectangle var10) {
+         this(new Matrix3x2f(var1), var2, var3, var4, var5, var6, var7, var8, var9, false, var10, bounds(var1, var2, var3, var4, var5, var10));
+      }
+
+      static ScreenRectangle bounds(Matrix3x2fc var0, float var1, float var2, float var3, float var4, ScreenRectangle var5) {
+         return bounds(var0, var1, var2, var3, var4, 1.0F, var5);
+      }
+
+      static ScreenRectangle bounds(Matrix3x2fc var0, float var1, float var2, float var3, float var4, float var5, ScreenRectangle var6) {
+         int var8 = (int)Math.floor(var1 - var5);
+         int var10000 = gw.v;
+         int var9 = (int)Math.floor(var2 - var5);
+         int var10 = (int)Math.ceil(var1 + var3 + var5);
+         int var7 = var10000;
+         int var11 = (int)Math.ceil(var2 + var4 + var5);
+         ScreenRectangle var12 = new ScreenRectangle(var8, var9, var10 - var8, var11 - var9).transformMaxBounds(var0);
+         ScreenRectangle var13 = var6;
+         if (var7 == 0) {
+            if (var6 == null) {
+               return var12;
+            }
+
+            var13 = var6;
+         }
+
+         return var13.intersection(var12);
+      }
+
+      public boolean glow() {
+         int var1 = gw.v;
+         float var2;
+         int var10000 = (var2 = this.padding - 1.0F) == 0.0F ? 0 : (var2 < 0.0F ? -1 : 1);
+         if (var1 == 0) {
+            var10000 = var10000 > 0 ? 1 : 0;
+         }
+
+         return com.larpclient.DecompiledValues.bool(var10000);
+      }
+
+      public boolean contourLight() {
+         int var1 = gw.v;
+         float var2;
+         int var10000 = (var2 = this.sweep - 0.0F) == 0.0F ? 0 : (var2 < 0.0F ? -1 : 1);
+         if (var1 == 0) {
+            var10000 = var10000 >= 0 ? 1 : 0;
+         }
+
+         return com.larpclient.DecompiledValues.bool(var10000);
+      }
+
+      public RenderPipeline pipeline() {
+         int var1 = gw.v;
+         bo.j var10000 = this;
+         if (var1 == 0) {
+            if (this.contourLight()) {
+               return ((bo.x)null).I;
+            }
+
+            var10000 = this;
+         }
+
+         if (var1 == 0) {
+            if (var10000.glow()) {
+               return ((bo.x)null).Z;
+            }
+
+            var10000 = this;
+         }
+
+         if (var1 == 0) {
+            if (var10000.ring) {
+               return ((bo.x)null).i;
+            }
+
+            var10000 = this;
+         }
+
+         return var10000.rim ? ((bo.x)null).z : ((bo.x)null).d;
+      }
+
+      public TextureSetup textureSetup() {
+         return TextureSetup.noTexture();
+      }
+
+      public void buildVertices(VertexConsumer var1) {
+         float var2 = this.padding;
+         float var3 = (this.width * 0.5F + var2) / this.radius;
+         float var4 = (this.height * 0.5F + var2) / this.radius;
+         this.vertex(var1, this.x - var2, this.y - var2, -var3, -var4, this.color);
+         this.vertex(var1, this.x - var2, this.y + this.height + var2, -var3, var4, this.bottomColor);
+         this.vertex(var1, this.x + this.width + var2, this.y + this.height + var2, var3, var4, this.bottomColor);
+         this.vertex(var1, this.x + this.width + var2, this.y - var2, var3, -var4, this.color);
+      }
+
+      private void vertex(VertexConsumer var1, float var2, float var3, float var4, float var5, int var6) {
+         int var10000 = gw.v;
+         VertexConsumer var8 = var1.addVertex(
+               this.pose.m00() * var2 + this.pose.m10() * var3 + this.pose.m20(),
+               this.pose.m01() * var2 + this.pose.m11() * var3 + this.pose.m21(),
+               this.padding / this.radius
+            )
+            .setUv(var4, var5)
+            .setColor(var6);
+         int var7 = var10000;
+         if (this.contourLight()) {
+            int var10001 = Math.round(this.sweep * 32768.0F);
+            short var10002 = 32767;
+            if (var7 == 0) {
+               var10001 &= 32767;
+               var10002 = (short)(this.glow() ? 1 : 0);
+            }
+
+            var8.setUv2(var10001, var10002);
+         }
+      }
+   }
+
+   public record p(
+      Matrix3x2fc pose,
+      float x,
+      float y,
+      float width,
+      float height,
+      float radius,
+      float circleX,
+      float circleY,
+      float circle,
+      int color,
+      ScreenRectangle scissorArea,
+      ScreenRectangle bounds
+   ) implements GuiElementRenderState {
+      public RenderPipeline pipeline() {
+         return ((bo.x)null).m;
+      }
+
+      public TextureSetup textureSetup() {
+         return TextureSetup.noTexture();
+      }
+
+      public void buildVertices(VertexConsumer var1) {
+         float var2 = 1.0F;
+         float var3 = (this.width * 0.5F + var2) / this.radius;
+         float var4 = (this.height * 0.5F + var2) / this.radius;
+         this.vertex(var1, this.x - var2, this.y - var2, -var3, -var4);
+         this.vertex(var1, this.x - var2, this.y + this.height + var2, -var3, var4);
+         this.vertex(var1, this.x + this.width + var2, this.y + this.height + var2, var3, var4);
+         this.vertex(var1, this.x + this.width + var2, this.y - var2, var3, -var4);
+      }
+
+      private void vertex(VertexConsumer var1, float var2, float var3, float var4, float var5) {
+         var1.addVertex(
+               this.pose.m00() * var2 + this.pose.m10() * var3 + this.pose.m20(),
+               this.pose.m01() * var2 + this.pose.m11() * var3 + this.pose.m21(),
+               1.0F / this.radius
+            )
+            .setUv(var4, var5)
+            .setColor(this.color)
+            .setUv1(fixed(this.circleX), fixed(this.circleY))
+            .setUv2(fixed(this.circle), 0);
+      }
+
+      private static int fixed(float var0) {
+         return Math.clamp(Math.round(var0 * 64.0F), -32768, 32767);
+      }
+   }
+
+   private static final class x {
+      static RenderPipeline d;
+      static RenderPipeline z;
+      static RenderPipeline i;
+      static RenderPipeline Z;
+      static RenderPipeline I;
+      static RenderPipeline m;
+      static RenderPipeline Y;
+      static RenderPipeline T;
+      static RenderPipeline H;
+      static RenderPipeline s;
+      static RenderPipeline n;
+      private static  String[] a;
+      private static  String[] b;
+
+      private static RenderPipeline p(boolean var0) {
+         Builder var1 = RenderPipeline.builder(new Snippet[]{RenderPipelines.GUI_SNIPPET})
+            .withLocation(Identifier.fromNamespaceAndPath(a(-10301, -22781), var0 ? a(-10290, 28018) : a(-10293, 9551)))
+            .withVertexShader(Identifier.fromNamespaceAndPath(a(-10303, -1683), a(-10295, -117)))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(a(-10303, -1683), a(-10298, 30046)))
+            .withVertexBinding(0, var0 ? bo.M : DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+            .withShaderDefine(a(-10287, -11495));
+         if (var0) {
+            var1.withShaderDefine(a(-10292, 30659));
+         }
+
+         return var1.build();
+      }
+
+      private static RenderPipeline r(int var0, boolean var1) {
+         String var2 = var0 < 0 ? a(-10304, -29085) : (var0 == 0 ? a(-10288, 21552) : (var0 == 1 ? a(-10297, -13022) : a(-10296, 13055)));
+         Builder var3 = RenderPipeline.builder(new Snippet[]{RenderPipelines.GUI_SNIPPET})
+            .withLocation(Identifier.fromNamespaceAndPath(a(-10303, -1683), var1 ? var2 + "_sized" : var2))
+            .withVertexShader(Identifier.fromNamespaceAndPath(a(-10303, -1683), a(-10298, 30046)))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(a(-10303, -1683), a(-10298, 30046)))
+            .withVertexBinding(0, var1 ? bo.F : DefaultVertexFormat.POSITION_TEX_COLOR);
+         if (var0 < 0) {
+            var3.withShaderDefine(a(-10294, -5272));
+         }
+
+         if (var0 > 0) {
+            var3.withShaderDefine(a(-10289, -2140));
+         }
+
+         if (var0 > 1) {
+            var3.withShaderDefine(a(-10302, 22596), var0);
+         }
+
+         if (var1) {
+            var3.withShaderDefine(a(-10300, 16736));
+         }
+
+         return var3.build();
+      }
+
+      // $VF: Irreducible bytecode was duplicated to produce valid code
+      static { /* Obfuscated string initialization removed. */ }
+
+      private static String a(int var0, int var1) { return ""; }
    }
 }

@@ -1,74 +1,139 @@
 package com.larpclient;
 
-import com.larpclient.module.HandChamsModule;
-import net.minecraft.client.Minecraft;
-
 public final class v {
-   private static final i4 b = new i4("HandChams");
-   private static q6.u i;
-   private static Object C;
-   private static Object z;
+   private int P = -1;
+   private int V = -1;
+   private static  String a;
 
-   public static boolean t() {
-      Minecraft var0 = Minecraft.getInstance();
-      HandChamsModule var1 = HandChamsModule.q();
-      return var1 != null
-         && var1.isRuntimeActive()
-         && var0.level != null
-         && var0.player != null
-         && var0.options.getCameraType().isFirstPerson()
-         && !var0.gameRenderer.gameRenderState().guiRenderState.isHudHidden
-         && !var0.player.isSleeping()
-         && !var0.player.isSpectator();
+   public boolean I() {
+      boolean var1 = qe.L;
+      int var10000 = this.V;
+      if (!var1) {
+         var10000 = this.V >= 0 ? 1 : 0;
+      }
+
+      return (var10000 != 0);
    }
 
-   public static boolean l() {
-      if (!t()) {
-         H();
-         return false;
-      }
-
-      Minecraft var0 = Minecraft.getInstance();
-      if (C != var0.level || z != var0.player) {
-         H();
-      }
-
-      C = var0.level;
-      z = var0.player;
-      i = HandChamsModule.q().T.g(false);
-      if (b.d()) {
-         return true;
-      }
-
-      i = null;
-      return false;
-   }
-
-   public static void c() {
-      if (i != null) {
-         if (t() && C == Minecraft.getInstance().level && z == Minecraft.getInstance().player) {
-            q6.u var0 = i;
-            i = null;
-            b.r(var0);
-         } else {
-            H();
+   public boolean R(int var1) {
+      boolean var2 = qe.L;
+      int var10000 = (this.I() ? 1 : 0);
+      if (!var2) {
+         if (var10000 == 0) {
+            return false;
          }
+
+         var10000 = var1;
       }
+
+      return (boolean)(var2 ? (var10000 != 0) : var10000 == this.V);
    }
 
-   public static void n() {
-      if (!t() || C != null && (C != Minecraft.getInstance().level || z != Minecraft.getInstance().player)) {
-         H();
+   public void q(int var1, int var2) {
+      v var4 = null;
+      boolean var3 = qe.L;
+      int var10000 = var1;
+      if (!var3) {
+         if (var1 < 0) {
+            throw new IllegalArgumentException(a);
+         }
+
+         var10000 = var1;
       }
+
+      if (!var3) {
+         if (var10000 > 8) {
+            throw new IllegalArgumentException(a);
+         }
+
+         var10000 = var2;
+      }
+
+      if (!var3) {
+         if (var10000 < 0) {
+            throw new IllegalArgumentException(a);
+         }
+
+         var10000 = var2;
+      }
+
+      label47: {
+         if (!var3) {
+            if (var10000 > 8) {
+               throw new IllegalArgumentException(a);
+            }
+
+            var4 = this;
+            if (var3) {
+               break label47;
+            }
+
+            var10000 = (this.I() ? 1 : 0);
+         }
+
+         if (var10000 == 0) {
+            this.P = var1;
+         }
+
+         var4 = this;
+      }
+
+      var4.V = var2;
    }
 
-   public static void H() {
-      i = null;
-      z = null;
-      C = null;
-      b.close();
+   public int f(int var1, boolean var2) {
+      v var5 = null;
+      int var6;
+      label31: {
+         label30: {
+            label33: {
+               boolean var3 = qe.L;
+               var6 = (var2 ? 1 : 0);
+               if (!var3) {
+                  if (var2 == false) {
+                     break label33;
+                  }
+
+                  var6 = var1;
+               }
+
+               v var10001 = this;
+               if (!var3) {
+                  if (var6 != this.V) {
+                     break label33;
+                  }
+
+                  var5 = this;
+                  if (var3) {
+                     break label30;
+                  }
+
+                  var6 = this.P;
+                  var10001 = this;
+               }
+
+               if (var6 != var10001.V) {
+                  var5 = this;
+                  break label30;
+               }
+            }
+
+            var6 = -1;
+            break label31;
+         }
+
+         var6 = var5.P;
+      }
+
+      int var4 = var6;
+      this.F();
+      return var4;
    }
 
-   private v() {
+   public void F() {
+      this.P = this.V = -1;
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 }

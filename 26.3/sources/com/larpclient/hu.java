@@ -1,96 +1,152 @@
 package com.larpclient;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Locale;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
-import org.joml.Matrix4f;
+import com.larpclient.module.Module;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
-public final class hu {
-   private static np.u m;
-   private static boolean u;
-
-   private hu() {
+public interface hu {
+   default hu.g hudCard() {
+      return null;
    }
 
-   public static np.u j() {
-      if (m == null && !u) {
-         try (InputStream var0 = hu.class.getResourceAsStream("/assets/larp-client/models/hats/dominus.bin")) {
-            if (var0 == null) {
-               throw new IOException("missing resource");
-            }
+   List<hu.v> commands();
 
-            m = T(var0.readAllBytes());
-            _q.z(
-               "ChinaHat",
-               "Dominus mesh loaded; {} triangles, {} vertices, {} blocks above the head",
-               m.triangles(),
-               m.vertices(),
-               String.format(Locale.ROOT, "%.3f", m.rise())
-            );
-         } catch (IOException | RuntimeException var5) {
-            u = (boolean)1;
-            _q.o("ChinaHat", "Dominus mesh unavailable; Dominus hidden until restart", var5);
+   String summary();
+
+   default String detail() {
+      return "";
+   }
+
+   default ab preview() {
+      return null;
+   }
+
+   default hu.h status() {
+      return null;
+   }
+
+   default void panelTick() {
+   }
+
+   List<hu.t> settingGroups();
+
+   default hu.a B(String var1, String var2) {
+      return this.commands().stream().filter(var1x -> var1x.label().equals(var2)).findFirst().map(var1x -> new hu.a(var1, var1x.run())).orElseThrow();
+   }
+
+   static String s(long var0) {
+      boolean var10000 = hu.g.T;
+      long var3 = Math.max(0L, var0 / 1000L);
+      boolean var2 = var10000;
+      long var5 = var3;
+      long var10001 = 3600L;
+      if (!var2) {
+         if (var3 >= 3600L) {
+            return var3 / 3600L + "h " + var3 % 3600L / 60L + "m";
          }
 
-         return m;
-      } else {
-         return m;
+         var5 = var3;
+         if (var2) {
+            return var3 + "s";
+         }
+
+         var10001 = 60L;
+      }
+
+      return var5 >= var10001 ? var3 / 60L + "m " + var3 % 60L + "s" : var3 + "s";
+   }
+
+   static String n(Module var0) {
+      boolean var10000 = hu.g.T;
+      com.larpclient.module.m var2 = gu.A();
+      boolean var1 = var10000;
+      com.larpclient.module.m var5 = var2;
+      if (!var1) {
+         if (var2 == null) {
+            return null;
+         }
+
+         var5 = var2;
+      }
+
+      for (Module var4 : var5.E()) {
+         label53: {
+            Module var6 = var4;
+            if (!var1) {
+               if (var4 == var0) {
+                  break label53;
+               }
+
+               var6 = var4;
+            }
+
+            if (!var1) {
+               if (!(var6 instanceof hu)) {
+                  break label53;
+               }
+
+               var6 = var4;
+            }
+
+            if (var1) {
+               return var6.getName();
+            }
+
+            if (var6.isRuntimeActive()) {
+               return var4.getName();
+            }
+         }
+
+         if (var1) {
+            break;
+         }
+      }
+
+      return null;
+   }
+
+   record a(String label, Supplier<String> run, BooleanSupplier available) {
+      public a(String var1, Supplier<String> var2) {
+         this(var1, var2, () -> true);
+      }
+
+      public hu.a availableWhen(BooleanSupplier var1) {
+         return new hu.a(this.label, this.run, var1);
       }
    }
 
-   public static np.u T(byte[] var0) {
-      return np.c(var0, false);
+   record g(String headline, String value, String action, String time, double progress, boolean alert) {
+      public static boolean T;
+
+      public g(String var1, String var2, String var3, String var4, double var5) {
+         this(var1, var2, var3, var4, var5, false);
+      }
    }
 
-   public static double j(double var0) {
-      np.u var2 = j();
-      return var2 == null ? 0.0 : var2.rise() * var0;
+   record h(String text, boolean problem) {
    }
 
-   public static RenderType n() {
-      if (hu.j.B != nl.q) {
-         se.j(np.F());
-         hu.j.B = nl.q;
+   record i(Supplier<String> value, List<List<hu.a>> rows, Supplier<ab> picture, boolean settingsFirst) {
+      public i(Supplier<String> var1, List<List<hu.a>> var2) {
+         this(var1, var2, () -> null, false);
+      }
+   }
+
+   record t(String title, List<com.larpclient.module.p<?>> settings, boolean advanced, hu.i setup) {
+      public t(String var1, List<com.larpclient.module.p<?>> var2) {
+         this(var1, var2, false, null);
       }
 
-      return hu.j.v;
-   }
-
-   static int G(int var0, int var1) {
-      int var2 = -16777216;
-      int var3 = var0 & 0xFF;
-
-      for (byte var4 = 16; var4 >= 0; var4 -= 8) {
-         var2 |= ((var1 >> var4 & 0xFF) * var3 + 127) / 255 << var4;
+      public static hu.t advanced(String var0, List<com.larpclient.module.p<?>> var1) {
+         return new hu.t(var0, var1, true, null);
       }
 
-      return var2;
-   }
-
-   public static void E(VertexConsumer var0, Matrix4f var1, np.u var2, double var3, int var5) {
-      float var6 = (float)var3;
-      float[] var7 = var2.points();
-      float[] var8 = var2.uvs();
-      int[] var9 = var2.colors();
-
-      for (int var13 : var2.indices()) {
-         var0.addVertex(var1, var7[var13 * 3] * var6, -0.5F - var7[var13 * 3 + 1] * var6, var7[var13 * 3 + 2] * var6)
-            .setUv(var8[var13 * 2], var8[var13 * 2 + 1])
-            .setColor(G(var9[var13], var5));
+      public hu.t with(hu.i var1) {
+         return new hu.t(this.title, this.settings, this.advanced, var1);
       }
-
-      he.Z("China Hat Dominus triangles", var2.triangles());
    }
 
-   private static final class j {
-      static final RenderType v = RenderType.create(
-         "larp_china_hat_dominus",
-         RenderSetup.builder(np.F()).withTexture("Sampler0", Identifier.fromNamespaceAndPath("larp-client", "models/hats/dominus.png")).createRenderSetup()
-      );
-      static long B = -1L;
+   record v(String section, String label, Supplier<String> run) {
    }
 }

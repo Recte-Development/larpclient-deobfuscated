@@ -1,279 +1,206 @@
 package com.larpclient;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.larpclient.module.LARPModule;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
+import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.Base64;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionfc;
 
 public final class be {
-   private static final ExecutorService d = Executors.newSingleThreadExecutor(var0 -> {
-      Thread var1 = new Thread(var0, "Larp-Assets");
-      var1.setDaemon(true);
-      return var1;
-   });
-   private static final AtomicLong c = new AtomicLong();
-   private static volatile i8 R = i8.EMPTY;
-   public static volatile String A = "Local only";
-   public static volatile String k = "";
-   private static boolean M;
-   private static final AtomicBoolean F = new AtomicBoolean();
-   private static volatile long L;
+   public static final String D = "Bitcoin";
+   public static final double V = 0.6;
+   public static final double k = 1.6;
+   public static final int z = -552166;
+   private static  String h;
+   private static  RenderPipeline l;
+   public static  List<be.s> e;
+   private static q.z c;
+   private static long B;
+   private static long O;
+   private static  String[] a;
+   private static  String[] b;
 
-   public static boolean T() {
-      return F.get();
+   private static Identifier C(String var0) {
+      return Identifier.fromNamespaceAndPath("larp-client", var0);
    }
 
-   private static Path C() {
-      return Minecraft.getInstance().gameDirectory.toPath().resolve("config/larp-appearance.json");
-   }
-
-   public static i8 D() {
-      return R;
-   }
-
-   public static void P() {
-      _q.z("Appearance", "Local appearance enabled; multiplayer sharing is removed");
-      long var0 = c.incrementAndGet();
-      d.execute(() -> {
-         try {
-            i8 var2 = R;
-            if (!M) {
-               Path var3 = C();
-               if (Files.exists(var3) && Files.size(var3) <= 360000L) {
-                  var2 = i8.parse(JsonParser.parseString(Files.readString(var3)).getAsJsonObject());
-               }
-
-               M = (boolean)1;
-            }
-
-            i(var2, var0, false);
-         } catch (Exception var4) {
-            k = "Could not load appearance: " + var4.getMessage();
-         }
-      });
-   }
-
-   public static void S() {
-      c.incrementAndGet();
-      ny.P();
-      _q.c("Appearance", "Local appearance disabled; original textures restored");
-   }
-
-   public static void I(String var0) {
-      long var1 = c.incrementAndGet();
-      d.execute(
-         () -> {
-            i8 var3 = R;
-            P(
-               new i8(
-                  !var0.equals("skin") && !var0.equals("all") ? var3.skin() : "",
-                  !var0.equals("cape") && !var0.equals("all") ? var3.cape() : "",
-                  var3.slim(),
-                  !var0.equals("cape") && !var0.equals("all") ? var3.hideCape() : false,
-                  !var0.equals("name") && !var0.equals("all") ? var3.name() : "",
-                  new JsonObject()
-               ),
-               var1
-            );
-         }
+   private static be.s K(String var0, String var1, double var2, int var4) {
+      return new be.s(
+         var0,
+         var1,
+         var2,
+         var4,
+         RenderType.create(
+            "larp_" + var1 + "_pet", RenderSetup.builder(l).withTexture("Sampler0", C("models/pets/" + var1 + "/albedo.png")).createRenderSetup()
+         ),
+         var0 + " triangles"
       );
    }
 
-   public static void V(boolean var0) {
-      long var1 = c.incrementAndGet();
-      d.execute(() -> {
-         i8 var3 = R;
-         P(new i8(var3.skin(), var3.cape(), var0, var3.hideCape(), var3.name(), new JsonObject()), var1);
-      });
+   public static be.s l(String var0) {
+      be.s var4 = null;
+      int var10000 = gw.v;
+      Iterator var2 = e.iterator();
+      int var1 = var10000;
+
+      while (true) {
+         if (var2.hasNext()) {
+            be.s var3 = (be.s)var2.next();
+            var4 = var3;
+            if (var1 != 0) {
+               break;
+            }
+
+            if (var3.style().equals(var0)) {
+               var4 = var3;
+               break;
+            }
+
+            if (var1 == 0) {
+               continue;
+            }
+         }
+
+         return null;
+      }
+
+      return var4;
    }
 
-   public static void i(String var0, boolean var1) {
-      long var2 = c.incrementAndGet();
-      k = "Loading PNG...";
-      d.execute(() -> {
+   public static boolean h() {
+      int var0 = gw.v;
+      if (c != null) {
+         long var1;
+         int var10000 = (var1 = B - bk.U) == 0L ? 0 : (var1 < 0L ? -1 : 1);
+         if (var0 != 0) {
+            return com.larpclient.DecompiledValues.bool(var10000);
+         }
+
+         if ((var10000 == 0)) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static void r() {
+      int var0 = gw.v;
+      if (!h()) {
+         c = null;
+         ResourceManager var1 = Minecraft.getInstance().getResourceManager();
+
          try {
-            Path var4 = Path.of(var0);
-            if (Files.size(var4) > 131072L) {
-               throw new IllegalArgumentException("PNG exceeds 128 KiB");
-            }
+            InputStream var2 = var1.getResourceOrThrow(C("models/pets/bitcoin/mesh.bin")).open();
 
-            byte[] var5;
-            try (InputStream var6 = Files.newInputStream(var4)) {
-               var5 = var6.readNBytes(131073);
-            }
-
-            ao.x(var5, var1);
-            String var12 = Base64.getEncoder().encodeToString(var5);
-            i8 var7 = R;
-            i(new i8(var1 ? var12 : var7.skin(), var1 ? var7.cape() : var12, var7.slim(), var1 && var7.hideCape(), var7.name(), new JsonObject()), var2, true);
-         } catch (Exception var11) {
-            k = "Load failed: " + var11.getMessage();
-         }
-      });
-   }
-
-   public static void z(String var0) {
-      if (!var0.matches("[A-Za-z0-9_]{1,16}")) {
-         k = "Enter a Minecraft username";
-      } else if (System.nanoTime() >= L && F.compareAndSet(false, true)) {
-         L = System.nanoTime() + TimeUnit.SECONDS.toNanos(5L);
-         long var1 = c.incrementAndGet();
-         k = "Looking up " + var0 + "...";
-         d.execute(
-            () -> {
-               try {
-                  JsonObject var3 = by.M("https://api.mojang.com/users/profiles/minecraft/" + var0, 8192);
-                  String var4 = var3.get("id").getAsString();
-                  if (!var4.matches("[0-9a-fA-F]{32}")) {
-                     throw new IllegalArgumentException("Invalid profile");
+            try {
+               for (be.s var4 : e) {
+                  var1.getResourceOrThrow(C("models/pets/" + var4.folder() + "/albedo.png"));
+                  if (var0 != 0) {
+                     break;
                   }
-
-                  JsonObject var5 = by.M("https://sessionserver.mojang.com/session/minecraft/profile/" + var4, 32768);
-                  JsonObject var6 = null;
-
-                  for (JsonElement var8 : var5.getAsJsonArray("properties")) {
-                     JsonObject var9 = var8.getAsJsonObject();
-                     if (var9.get("name").getAsString().equals("textures")) {
-                        var6 = JsonParser.parseString(new String(Base64.getDecoder().decode(var9.get("value").getAsString()), StandardCharsets.UTF_8))
-                           .getAsJsonObject()
-                           .getAsJsonObject("textures");
-                     }
-                  }
-
-                  if (var6 == null || !var6.has("SKIN")) {
-                     throw new IllegalArgumentException("No public skin");
-                  }
-
-                  JsonObject var15 = var6.getAsJsonObject("SKIN");
-                  int var16 = var15.has("metadata") && "slim".equals(var15.getAsJsonObject("metadata").get("model").getAsString()) ? 1 : 0;
-                  i(
-                     new i8(
-                        v(var15, true),
-                        var6.has("CAPE") ? v(var6.getAsJsonObject("CAPE"), false) : "",
-                        (boolean)var16,
-                        !var6.has("CAPE"),
-                        var3.get("name").getAsString(),
-                        new JsonObject()
-                     ),
-                     var1,
-                     true
-                  );
-               } catch (Exception var13) {
-                  k = "Import failed: " + var13.getMessage();
-               } finally {
-                  F.set(false);
                }
+
+               q.z var8 = q.R(var2);
+               bg.V(l);
+               if (var0 != 0) {
+                  return;
+               }
+
+               c = var8;
+               B = bk.U;
+               gw.a(a(-15325, 454), "Crypto coins ready: {} faces, {} triangles, resource generation {}", e.size(), c.triangles(), B);
+            } catch (Throwable var6) {
+               if (var0 == 0 && var2 != null) {
+                  try {
+                     var2.close();
+                  } catch (Throwable var5) {
+                     var6.addSuppressed(var5);
+                  }
+               }
+
+               throw var6;
             }
-         );
-      } else {
-         k = "Please wait before starting another lookup";
+
+            if (var2 != null) {
+               var2.close();
+            }
+         } catch (IOException var7) {
+            throw new IllegalStateException("Crypto coin asset load failed; reload resources to retry", var7);
+         }
       }
    }
 
-   private static String v(JsonObject var0, boolean var1) throws Exception {
-      String var2 = var0.get("url").getAsString().replace("http://", "https://");
-      if (!var2.matches("https://textures\\.minecraft\\.net/texture/[a-fA-F0-9]+")) {
-         throw new IllegalArgumentException("Untrusted texture URL");
+   public static boolean y(String var0) {
+      int var1 = gw.v;
+      int var10000 = (com.larpclient.DecompiledValues.integer(h()));
+      if (var1 == 0) {
+         if (com.larpclient.DecompiledValues.bool(var10000)) {
+            return true;
+         }
+
+         long var4;
+         var10000 = (var4 = O - bk.U) == 0L ? 0 : (var4 < 0L ? -1 : 1);
       }
 
-      byte[] var3 = by.a(var2, 131072);
-      ao.x(var3, var1);
-      return Base64.getEncoder().encodeToString(var3);
-   }
-
-   private static void P(i8 var0, long var1) {
-      try {
-         i(var0, var1, true);
-      } catch (Exception var4) {
-         k = "Appearance failed: " + var4.getMessage();
+      if (var1 != 0) {
+         return com.larpclient.DecompiledValues.bool(var10000);
       }
-   }
 
-   private static void i(i8 var0, long var1, boolean var3) throws Exception {
-      NativeImage var4 = ao.C(var0.skin(), true);
-      NativeImage var5 = null;
+      if ((var10000 == 0)) {
+         return false;
+      }
 
       try {
-         var5 = ao.C(var0.cape(), false);
-      } catch (Exception var8) {
-         if (var4 != null) {
-            var4.close();
-         }
-
-         throw var8;
+         r();
+         return true;
+      } catch (RuntimeException var3) {
+         O = bk.U;
+         gw.F(var0, "Crypto coins unavailable; using fallback until resource reload", var3);
+         return false;
       }
+   }
 
-      if (var1 != c.get()) {
-         if (var4 != null) {
-            var4.close();
-         }
+   public static q.z B() {
+      return h() ? c : null;
+   }
 
-         if (var5 != null) {
-            var5.close();
-         }
-      } else {
-         try {
-            if (var3) {
-               Path var6 = C();
-               Files.createDirectories(var6.getParent());
-               Path var7 = var6.resolveSibling(var6.getFileName() + ".tmp");
-               Files.writeString(var7, var0.json().toString());
-               Files.move(var7, var6, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            }
-         } catch (Exception var9) {
-            if (var4 != null) {
-               var4.close();
-            }
-
-            if (var5 != null) {
-               var5.close();
-            }
-
-            throw var9;
-         }
-
-         R = var0;
-         NativeImage var11 = var5;
-         Minecraft.getInstance().execute(() -> {
-            if (var1 != c.get()) {
-               if (var4 != null) {
-                  var4.close();
-               }
-
-               if (var11 != null) {
-                  var11.close();
-               }
-            } else {
-               ny.P();
-               LARPModule var5x = LARPModule.I();
-               if (var5x != null && var5x.isOperational()) {
-                  ny.p = ny.f("own", var0, var4, var11);
-               } else {
-                  if (var4 != null) {
-                     var4.close();
-                  }
-
-                  if (var11 != null) {
-                     var11.close();
-                  }
-               }
-
-               k = "Appearance saved";
-            }
-         });
+   public static void p(sd var0, be.s var1, Matrix4f var2) {
+      if (h()) {
+         var0.v(var1.type(), var2, c.vertices(), c.colors());
+         q2.U(var1.profile(), c.triangles());
       }
+   }
+
+   public static void i(sd var0, be.s var1, Vec3 var2, Quaternionfc var3, float var4) {
+      if (h()) {
+         var0.U(var1.type(), var2, var3, var4, c.vertices(), c.colors());
+         q2.U(var1.profile(), c.triangles());
+      }
+   }
+
+   private be() {
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String a(int var0, int var1) { return ""; }
+
+   public record s(String style, String folder, double scale, int spark, RenderType type, String profile) {
    }
 }

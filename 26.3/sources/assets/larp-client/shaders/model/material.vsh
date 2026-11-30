@@ -16,22 +16,30 @@ out vec2 texCoord0;
 out vec4 vertexColor;
 out float hue;
 out float surfaceLight;
-#if defined(LIQUID_GLASS) || defined(CHAMS_STYLE)
+#if defined(LIQUID_GLASS) || defined(CHAMS_STYLE) || defined(CHAMS_FX)
 out vec3 viewPosition;
 out vec3 viewNormal;
 #endif
 #ifdef LIQUID_GLASS
 out vec3 environmentColor;
+#endif
+#if defined(LIQUID_GLASS) || defined(CHAMS_FX)
 out vec2 faceCoord;
 #endif
-#ifdef CHAMS_STYLE
+#if defined(CHAMS_STYLE) || defined(CHAMS_FX)
 out vec3 secondaryColor;
-out float shading;
 out float patternScale;
+#endif
+#ifdef CHAMS_STYLE
+out float shading;
+#endif
+#ifdef CHAMS_FX
+out float height;
+out vec3 worldRay;
 #endif
 void main(){
     gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);
-#if defined(LIQUID_GLASS) || defined(CHAMS_STYLE)
+#if defined(LIQUID_GLASS) || defined(CHAMS_STYLE) || defined(CHAMS_FX)
     viewPosition = (ModelViewMat * vec4(Position, 1.0)).xyz;
     viewNormal = normalize(mat3(ModelViewMat) * Normal);
 #endif
@@ -41,6 +49,17 @@ void main(){
     secondaryColor = vec3(float((secondaryRG >> 8) & 255), float(secondaryRG & 255), float(UV1.y & 255)) / 255.0;
     shading = float((UV1.y >> 8) & 255) / 255.0;
     patternScale = max(float(UV2.y & 65535) / 256.0, .05);
+#endif
+#ifdef CHAMS_FX
+    // Entity surface styles: second color and height above the feet in the overlay slot,
+    // pattern scale and the face corner in the light slot.
+    int surfaceRG = UV1.x & 65535;
+    secondaryColor = vec3(float((surfaceRG >> 8) & 255), float(surfaceRG & 255), float(UV1.y & 255)) / 255.0;
+    height = float((UV1.y >> 8) & 255) / 32.0;
+    patternScale = max(float((UV2.y >> 2) & 4095) / 256.0, .05);
+    faceCoord = vec2(float(UV2.y & 1), float((UV2.y >> 1) & 1));
+    // Entity vertices arrive camera-relative in world axes; the view rotation lives in ModelViewMat.
+    worldRay = Position;
 #endif
 #ifdef LIQUID_GLASS
     faceCoord = vec2(float(UV2.y & 1), float((UV2.y >> 1) & 1));

@@ -3,10 +3,10 @@ LarpClient asset credits and redistribution conditions
 This notice supplements the adjacent original licenses and notices. Inclusion
 does not expand the rights granted by their owners.
 
-MoonDLC 1.0.0 assets: M0vy and Vixarly; upstream metadata declares CC0-1.0.
+Reference client assets: upstream metadata declares CC0-1.0.
 Adapted sky, GUI, sound and particle assets retain their respective authorship.
 
-Clarity assets: used with the permission supplied by the LarpClient owner on
+Second reference client assets: used with the permission supplied by the LarpClient owner on
 2026-10-08. Adapted jump shaders and hit sounds. The
 original notices and mod metadata conflict; inclusion does not establish a
 general redistribution license for third parties.

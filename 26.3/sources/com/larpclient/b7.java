@@ -1,162 +1,370 @@
 package com.larpclient;
 
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Input;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InterruptedIOException;
+import java.net.StandardProtocolFamily;
+import java.net.UnixDomainSocketAddress;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.channels.ByteChannel;
+import java.nio.channels.SocketChannel;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
-public final class b7 {
-   private Input O = Input.EMPTY;
-   private int p;
-   private double A = 1.0;
-   public static final double n = 1.0;
-   public static final double P = 40.0;
+final class b7 {
+   static final int c = 65536;
+   private static  String[] a;
+   private static  String[] b;
 
-   public static Vec3 d(float var0, Input var1, double var2, double var4, boolean var6) {
-      double var7 = K(var1.forward(), var1.backward());
-      double var9 = K(var1.left(), var1.right());
-      double var11 = K(var1.jump(), var1.shift());
-      double var13 = Math.toRadians(var0);
-      double var15 = var2 * (var6 ? 0.5 : 1.0);
-      return new Vec3(
-         (-Math.sin(var13) * var7 + Math.cos(var13) * var9) * var15, var11 * var15 * var4, (Math.cos(var13) * var7 + Math.sin(var13) * var9) * var15
-      );
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static List<String> Y(String var0, Map<String, String> var1) {
+      int var2;
+      ArrayList var3;
+      label169: {
+         int var10000 = b3.I;
+         var3 = new ArrayList();
+         var2 = var10000;
+         byte var13 = (byte)(com.larpclient.DecompiledValues.byteValue(var0.toLowerCase(Locale.ROOT).startsWith("windows")));
+         if (var2 == 0) {
+            if (var13 == 0) {
+               break label169;
+            }
 
-   public void a(Input var1, boolean var2, boolean var3) {
-      this.A();
-      this.O = var3 ? var1 : Input.EMPTY;
-      if (var2) {
-         this.O = M(this.O, new Input(false, false, false, false, false, true, false));
-      }
-
-      this.p = 40;
-   }
-
-   public void W(Input var1, boolean var2, boolean var3, boolean var4, Vec2 var5, Vec3 var6, float var7, boolean var8) {
-      if (!var8) {
-         if (this.p <= 0) {
-            return;
+            var13 = 0;
          }
 
-         this.p--;
+         int var4 = var13;
+
+         while (var4 < 10) {
+            if (var2 != 0) {
+               return var3;
+            }
+
+            var3.add("\\\\?\\pipe\\discord-ipc-" + var4);
+            var4++;
+            if (var2 != 0) {
+               break;
+            }
+         }
+
+         if (var2 == 0) {
+            return List.copyOf(var3);
+         }
       }
 
-      if (var2 && var3) {
-         this.O = M(this.O, var1);
+      LinkedHashSet var10 = new LinkedHashSet();
+      Iterator var5 = List.of("XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP").iterator();
+
+      String var11;
+      Iterator var12;
+      while (true) {
+         if (var5.hasNext()) {
+            var11 = (String)var5.next();
+            if (var2 != 0) {
+               var11 = (String)var1;
+               List var14 = List.of("", "app/com.discordapp.Discord", "snap.discord");
+               if (var2 != 0) {
+                  return var14;
+               }
+
+               var12 = var14.iterator();
+               break;
+            }
+
+            String var7 = (String)var1.get(var11);
+            if (var2 == 0) {
+               if (var7 != null) {
+                  boolean var15 = var7.isBlank();
+                  if (var2 == 0) {
+                     if (!var15) {
+                        var10.add(var7);
+                     }
+                  }
+
+                  if (var2 == 0) {
+                     continue;
+                  }
+               } else if (var2 == 0) {
+                  continue;
+               }
+            } else {
+               boolean var16 = var7.isBlank();
+               if (var2 == 0) {
+                  if (!var16) {
+                     var10.add(var7);
+                  }
+               }
+
+               if (var2 == 0) {
+                  continue;
+               }
+            }
+
+            var10.add("/tmp");
+            var5 = var10.iterator();
+         } else {
+            var10.add("/tmp");
+            var5 = var10.iterator();
+         }
+
+         if (!var5.hasNext()) {
+            return List.copyOf(var3);
+         }
+
+         var11 = (String)var5.next();
+         List var17 = List.of("", "app/com.discordapp.Discord", "snap.discord");
+         if (var2 != 0) {
+            return var17;
+         }
+
+         var12 = var17.iterator();
+         break;
       }
 
-      if (var4) {
-         this.O = M(this.O, new Input(false, false, false, false, false, true, false));
+      label143:
+      while (true) {
+         while (!var12.hasNext()) {
+            if (var2 != 0 || !var5.hasNext()) {
+               return List.copyOf(var3);
+            }
+
+            var11 = (String)var5.next();
+            List var21 = List.of("", "app/com.discordapp.Discord", "snap.discord");
+            if (var2 != 0) {
+               return var21;
+            }
+
+            var12 = var21.iterator();
+         }
+
+         String var8 = (String)var12.next();
+         if (var2 == 0) {
+            int var9 = 0;
+
+            while (var9 < 10) {
+               if (var2 != 0) {
+                  continue label143;
+               }
+
+               var3.add(Path.of(var11).resolve(var8).resolve("discord-ipc-" + var9).toString());
+               var9++;
+               if (var2 != 0) {
+                  if (var2 != 0) {
+                     if (var2 != 0 || !var5.hasNext()) {
+                        return List.copyOf(var3);
+                     }
+
+                     var11 = (String)var5.next();
+                     List var20 = List.of("", "app/com.discordapp.Discord", "snap.discord");
+                     if (var2 != 0) {
+                        return var20;
+                     }
+
+                     var12 = var20.iterator();
+                  }
+                  continue label143;
+               }
+            }
+
+            if (var2 != 0) {
+               if (var2 != 0 || !var5.hasNext()) {
+                  break;
+               }
+
+               var11 = (String)var5.next();
+               List var19 = List.of("", "app/com.discordapp.Discord", "snap.discord");
+               if (var2 != 0) {
+                  return var19;
+               }
+
+               var12 = var19.iterator();
+            }
+         } else {
+            if (!var5.hasNext()) {
+               break;
+            }
+
+            var11 = (String)var5.next();
+            List var18 = List.of("", "app/com.discordapp.Discord", "snap.discord");
+            if (var2 != 0) {
+               return var18;
+            }
+
+            var12 = var18.iterator();
+         }
       }
 
-      if (var2) {
-         this.O = M(this.O, new Input(var5.y > 0.02, var5.y < -0.02, var5.x > 0.02, var5.x < -0.02, false, false, false));
-         if (!var8 || !this.O.forward() && !this.O.backward() && !this.O.left() && !this.O.right()) {
-            if (!(var6.horizontalDistanceSqr() < 1.0E-8)) {
-               double var9 = Math.toRadians(var7);
-               double var11 = -var6.x * Math.sin(var9) + var6.z * Math.cos(var9);
-               double var13 = -var6.z * Math.sin(var9) - var6.x * Math.cos(var9);
-               int var15 = Math.abs(var11) >= Math.abs(var13) ? 1 : 0;
-               this.O = M(
-                  this.O,
-                  new Input(
-                     var15 != 0 && var11 > 0.01, var15 != 0 && var11 < -0.01, var15 == 0 && var13 > 0.01, var15 == 0 && var13 < -0.01, false, false, false
-                  )
-               );
+      return List.copyOf(var3);
+   }
+
+   static ByteChannel T(String var0) throws IOException {
+      int var1 = b3.I;
+      if (var0.startsWith("\\\\?\\pipe\\")) {
+         return new a3(var0);
+      }
+
+      SocketChannel var2 = SocketChannel.open(StandardProtocolFamily.UNIX);
+
+      try {
+         var2.configureBlocking(false);
+         var2.connect(UnixDomainSocketAddress.of(var0));
+         long var3 = System.nanoTime() + TimeUnit.SECONDS.toNanos(1L);
+
+         while (true) {
+            if (!var2.finishConnect()) {
+               if (var1 != 0) {
+                  break;
+               }
+
+               if (System.nanoTime() >= var3) {
+                  throw new IOException("Discord socket connect timed out");
+               }
+
+               i();
+               if (var1 == 0) {
+                  continue;
+               }
+            }
+
+            var2.configureBlocking(true);
+            break;
+         }
+
+         return var2;
+      } catch (IOException | RuntimeException var5) {
+         var2.close();
+         throw var5;
+      }
+   }
+
+   static void o(ByteChannel var0, int var1, byte[] var2) throws IOException {
+      int var3 = b3.I;
+      int var10000 = var2.length;
+      if (var3 == 0) {
+         if (var10000 > 65536) {
+            throw new IOException("Oversized Discord IPC frame");
+         }
+
+         var10000 = 8 + var2.length;
+      }
+
+      ByteBuffer var4 = ByteBuffer.allocate(var10000).order(ByteOrder.LITTLE_ENDIAN);
+      var4.putInt(var1).putInt(var2.length).put(var2).flip();
+
+      while (true) {
+         var10000 = (com.larpclient.DecompiledValues.integer(var4.hasRemaining()));
+
+         do {
+            if (var10000 == 0) {
+               return;
+            }
+
+            var10000 = var0.write(var4);
+         } while (var3 != 0);
+
+         if (var10000 == 0) {
+            i();
+            if (var3 != 0) {
+               return;
             }
          }
       }
    }
 
-   public Input B(Input var1, boolean var2) {
-      return var2 ? M(this.O, new Input(var1.forward(), var1.backward(), var1.left(), var1.right(), false, var1.shift(), var1.sprint())) : this.O;
-   }
-
-   public Input J(Input var1, boolean var2) {
-      Input var3 = this.B(var1, var2);
-      if (var2) {
-         this.O = new Input(
-            this.O.forward() && !var1.backward(),
-            this.O.backward() && !var1.forward(),
-            this.O.left() && !var1.right(),
-            this.O.right() && !var1.left(),
-            this.O.jump(),
-            this.O.shift(),
-            this.O.sprint()
-         );
-      }
-
-      return var3;
-   }
-
-   public static Vec2 A(Input var0) {
-      return new Vec2(K(var0.left(), var0.right()), K(var0.forward(), var0.backward())).normalized();
-   }
-
-   public boolean j(double var1, double var3, boolean var5) {
-      if (Double.isFinite(var1) && var1 != 0.0) {
-         if (var5) {
-            this.A = Math.clamp(this.A * (var1 > 0.0 ? 1.2 : 0.8333333333333334), 0.1 / var3, 50.0 / var3);
+   static b7.y P(ByteChannel var0) throws IOException {
+      int var10000 = b3.I;
+      ByteBuffer var2 = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+      d(var0, var2);
+      var2.flip();
+      int var3 = var2.getInt();
+      int var1 = var10000;
+      int var4 = var2.getInt();
+      var10000 = var3;
+      if (var1 == 0) {
+         if (var3 < 0) {
+            throw new IOException("Invalid Discord IPC frame header");
          }
 
-         return true;
-      } else {
-         return false;
+         var10000 = var3;
+      }
+
+      if (var1 == 0) {
+         if (var10000 > 4) {
+            throw new IOException("Invalid Discord IPC frame header");
+         }
+
+         var10000 = var4;
+      }
+
+      if (var1 == 0) {
+         if (var10000 < 0) {
+            throw new IOException("Invalid Discord IPC frame header");
+         }
+
+         var10000 = var4;
+      }
+
+      if (var1 == 0) {
+         if (var10000 > 65536) {
+            throw new IOException("Invalid Discord IPC frame header");
+         }
+
+         var10000 = var4;
+      }
+
+      ByteBuffer var5 = ByteBuffer.allocate(var10000);
+      d(var0, var5);
+      return new b7.y(var3, var5.array());
+   }
+
+   private static void d(ByteChannel var0, ByteBuffer var1) throws IOException {
+      int var2 = b3.I;
+
+      while (var1.hasRemaining()) {
+         int var3 = var0.read(var1);
+         int var10000 = var3;
+         if (var2 == 0) {
+            if (var3 < 0) {
+               throw new EOFException("Discord IPC closed");
+            }
+
+            var10000 = var3;
+         }
+
+         if (var10000 == 0) {
+            i();
+         }
+
+         if (var2 != 0) {
+            break;
+         }
       }
    }
 
-   public double q(double var1, boolean var3) {
-      return var3 ? Math.clamp(var1 * this.A, 0.1, 50.0) : var1;
+   private static void i() throws InterruptedIOException {
+      try {
+         Thread.sleep(25L);
+      } catch (InterruptedException var1) {
+         Thread.currentThread().interrupt();
+         throw new InterruptedIOException("Discord IPC interrupted");
+      }
    }
 
-   public static double G(double var0, double var2) {
-      return Math.clamp(var0 * (var2 > 0.0 ? 1.2 : 0.8333333333333334), 1.0, 40.0);
+   private b7() {
    }
 
-   public void b() {
-      this.A = 1.0;
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   public void F() {
-      this.O = Input.EMPTY;
-      this.p = 0;
-   }
+   private static String a(int var0, int var1) { return ""; }
 
-   public void A() {
-      this.F();
-      this.b();
-   }
-
-   public static b7.e B(Vec3 var0, int var1, int var2, int var3, int var4) {
-      int var5 = Mth.floor(var0.x) >> 4;
-      int var6 = Mth.floor(var0.z) >> 4;
-      int var7 = Math.max(Math.abs(var5 - var1), Math.abs(var6 - var2));
-      int var8 = Math.clamp(var3, 2, 32);
-      int var9 = Math.max(2, var4);
-      int var10 = Math.max(var9, Math.clamp(Math.max(var8, var7 / 2 + 3), 2, 32));
-      int var11 = var7 > var8 ? var1 + (var5 - var1) / 2 : var5;
-      int var12 = var7 > var8 ? var2 + (var6 - var2) / 2 : var6;
-      int var13 = var10 - var9;
-      return new b7.e(Math.clamp(var11, var1 - var13, var1 + var13), Math.clamp(var12, var2 - var13, var2 + var13), var10);
-   }
-
-   private static float K(boolean var0, boolean var1) {
-      return (var0 ? 1 : 0) - (var1 ? 1 : 0);
-   }
-
-   public static Input M(Input var0, Input var1) {
-      return new Input(
-         var0.forward() || var1.forward(),
-         var0.backward() || var1.backward(),
-         var0.left() || var1.left(),
-         var0.right() || var1.right(),
-         var0.jump() || var1.jump(),
-         var0.shift() || var1.shift(),
-         var0.sprint() || var1.sprint()
-      );
-   }
-
-   public record e(int x, int z, int radius) {
+   record y(int opcode, byte[] data) {
    }
 }

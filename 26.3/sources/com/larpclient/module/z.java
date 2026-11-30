@@ -1,115 +1,365 @@
 package com.larpclient.module;
 
-import com.larpclient.ip;
-import com.larpclient.vv;
-import java.util.Optional;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.HitResult.Type;
+import java.math.BigDecimal;
+import java.util.Locale;
+import java.util.Objects;
 
-public final class z {
-   private static final int a = 64;
-   private static final float i = 3.5F;
-   private static final double g = 0.06;
-   private static final double G = 0.07;
-   private static Object Z;
-   private static long m = Long.MIN_VALUE;
-   private static double T;
-   private static double F = Double.NaN;
+public class z extends p<Double> {
+   private final double B;
+   private final double j;
+   private final double N;
+   private z P;
+   private z v;
+   private String t;
+   private boolean V;
+   private static  String[] F;
+   public static boolean g;
+   private static  String[] a;
+   private static  String[] c;
 
-   public static void d() {
-      LevelRenderEvents.BEFORE_GIZMOS.register(z::W);
+   public z(String var1, String var2, double var3, double var5, double var7, double var9) {
+      super(var1, var2, var3);
+      this.B = var5;
+      this.j = var7;
+      this.N = var9;
    }
 
-   private static void W(LevelRenderContext var0) {
-      MaceModule var1 = MaceModule.U();
-      Minecraft var2 = Minecraft.getInstance();
-      if (var1 != null
-         && var1.isRuntimeActive()
-         && var2.player != null
-         && var2.level != null
-         && var2.gui.screen() == null
-         && !var2.gameRenderer.gameRenderState().guiRenderState.isHudHidden) {
-         float var3 = var2.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-         R(var1, var2, var3);
-         y(var1, var2.player, var3);
+   public void Q(Double var1) {
+      int var2 = p.E;
+      Double var10000 = var1;
+      if (var2 == 0) {
+         if (var1 == null) {
+            throw new IllegalArgumentException("Non-finite number");
+         }
+
+         var10000 = var1;
+      }
+
+      if (var2 == 0) {
+         if (!Double.isFinite(var10000)) {
+            throw new IllegalArgumentException("Non-finite number");
+         }
+
+         var1 = Math.max(this.B, Math.min(this.j, var1));
+         var1 = this.B + Math.round((var1 - this.B) / this.N) * this.N;
+         var10000 = Math.round(var1 * 1000.0) / 1000.0;
+      }
+
+      var1 = var10000;
+      super.setValue(Math.clamp(var1, this.B, this.j));
+      if (var2 != 0) {
+         Module.Z = !Module.Z;
       }
    }
 
-   private static void R(MaceModule var0, Minecraft var1, float var2) {
-      LocalPlayer var3 = var1.player;
-      long var4 = var1.level.getGameTime();
-      if (Z != var1.level || m != var4) {
-         Z = var1.level;
-         m = var4;
-         T = var0.w(var3);
-         F = T > 0.0 ? L(var1, var3, T) : Double.NaN;
-      }
-
-      R(var3, T, F, var2);
+   public z C() {
+      this.V = true;
+      return this;
    }
 
-   private static void R(LocalPlayer var0, double var1, double var3, float var5) {
-      if (!(var1 <= 0.0) && !Double.isNaN(var3)) {
-         Vec3 var6 = var0.getPosition(var5);
-         double var7 = ip.X(var1, var6.y + var0.getEyeHeight(), var3);
-         if (!(var7 <= 0.0)) {
-            Vec3 var9 = new Vec3(var6.x, var3 + 0.06, var6.z);
-            int var10 = vv.Q(com.larpclient.c.y, -1, 0.3) | 0xFF000000;
+   public boolean X() {
+      return this.V;
+   }
 
-            for (int var11 = 0; var11 < 64; var11++) {
-               Gizmos.line(e(var9, var11, var7), e(var9, var11 + 1, var7), var10, 3.5F);
+   public static String w(double var0) {
+      BigDecimal var6 = null;
+      int var10000 = p.E;
+      BigDecimal var3 = BigDecimal.valueOf(var0).stripTrailingZeros();
+      int var4 = F.length - 1;
+      int var2 = var10000;
+
+      while (true) {
+         if (var4 >= 0) {
+            var6 = var3.movePointLeft(3 * (var4 + 1)).stripTrailingZeros();
+            if (var2 != 0) {
+               break;
+            }
+
+            BigDecimal var5 = var6;
+            if (var2 == 0) {
+               if (var5.abs().compareTo(BigDecimal.ONE) >= 0) {
+                  if (var2 != 0) {
+                     return var5.toPlainString() + F[var4];
+                  }
+
+                  if (var5.scale() <= 2) {
+                     return var5.toPlainString() + F[var4];
+                  }
+               }
+
+               var4--;
+            }
+
+            if (var2 == 0) {
+               continue;
             }
          }
+
+         var6 = var3;
+         break;
+      }
+
+      if (var2 == 0) {
+         if (var6.scale() < 0) {
+            return var3.setScale(0).toPlainString();
+         }
+
+         var6 = var3;
+      }
+
+      return var6.toPlainString();
+   }
+
+   public static double n(String var0) {
+      int var10000 = p.E;
+      String var2 = var0.strip().replace(",", "").replace("_", "").replace(" ", "").replace("$", "").toUpperCase(Locale.ROOT);
+      int var1 = var10000;
+      int var7 = (com.larpclient.DecompiledValues.integer(var2.isEmpty()));
+      if (var1 == 0) {
+         if (var7 != 0) {
+            throw new NumberFormatException("Empty amount");
+         }
+
+         var7 = 0;
+      }
+
+      int var3 = var7;
+      char var4 = var2.charAt(var2.length() - 1);
+      int var5 = 0;
+
+      while (true) {
+         if (var5 < F.length) {
+            if (var1 != 0) {
+               break;
+            }
+
+            label43: {
+               var7 = var4;
+               if (var1 == 0) {
+                  if (var4 != F[var5].charAt(0)) {
+                     break label43;
+                  }
+
+                  var7 = 3 * (var5 + 1);
+               }
+
+               var3 = var7;
+               var2 = var2.substring(0, var2.length() - 1);
+            }
+
+            var5++;
+            if (var1 == 0) {
+               continue;
+            }
+         }
+
+         String var9 = var2;
+         if (var1 == 0) {
+            if (var2.isEmpty()) {
+               break;
+            }
+
+            var9 = var2;
+         }
+
+         if (var9.matches("[0-9]*\\.?[0-9]*")) {
+            double var10 = new BigDecimal(var2).movePointRight(var3).doubleValue();
+            if (Module.Z) {
+               p.E = ++var1;
+            }
+
+            return var10;
+         }
+         break;
+      }
+
+      throw new NumberFormatException("Not an amount: " + var0);
+   }
+
+   public z P(z var1) {
+      int var2 = p.E;
+      z var10000 = var1;
+      if (var2 == 0) {
+         if (var1 == this) {
+            throw new IllegalArgumentException("Range bounds must share limits and step");
+         }
+
+         var10000 = var1;
+      }
+
+      double var3 = var10000.B;
+      if (var2 == 0) {
+         if (var10000.B != this.B) {
+            throw new IllegalArgumentException("Range bounds must share limits and step");
+         }
+
+         var3 = var1.j;
+      }
+
+      z var10001 = this;
+      if (var2 == 0) {
+         if (var3 != this.j) {
+            throw new IllegalArgumentException("Range bounds must share limits and step");
+         }
+
+         if (var2 != 0) {
+            return var1;
+         }
+
+         var3 = var1.N;
+         var10001 = this;
+      }
+
+      if (var3 != var10001.N) {
+         throw new IllegalArgumentException("Range bounds must share limits and step");
+      }
+
+      this.P = var1;
+      var1.v = this;
+      return this;
+   }
+
+   public z N() {
+      return this.P;
+   }
+
+   public boolean Z() {
+      return this.v != null;
+   }
+
+   public z P(String var1) {
+      this.t = Objects.requireNonNull(var1);
+      return this;
+   }
+
+   public boolean C$Z() {
+      return this.t != null;
+   }
+
+   public String A() {
+      return this.t;
+   }
+
+   public String e() {
+      int var1 = p.E;
+      z var10000 = this;
+      if (var1 == 0) {
+         if (this.P != null) {
+            return String.format(Locale.US, "%.1f - %.1f", this.getValue(), this.P.getValue());
+         }
+
+         var10000 = this;
+      }
+
+      if (var1 == 0) {
+         if (var10000.t != null) {
+            return String.format(Locale.US, "%.1f%s", this.getValue(), this.t);
+         }
+
+         var10000 = this;
+      }
+
+      if (var1 == 0) {
+         if (var10000.V) {
+            return w(this.getValue());
+         }
+
+         var10000 = this;
+      }
+
+      return var10000.getValueAsString();
+   }
+
+   public String p() {
+      int var1 = p.E;
+      z var10000 = this;
+      if (var1 == 0) {
+         if (this.P != null) {
+            return String.format(Locale.US, "%.1f - %.1f", this.j, this.j);
+         }
+
+         var10000 = this;
+      }
+
+      if (var1 == 0) {
+         if (var10000.t != null) {
+            return String.format(Locale.US, "%.1f%s", this.j, this.t);
+         }
+
+         var10000 = this;
+      }
+
+      return var10000.getValueAsString();
+   }
+
+   public double n() {
+      return this.B;
+   }
+
+   public double x() {
+      return this.j;
+   }
+
+   public double e$D() {
+      return this.N;
+   }
+
+   public double a() {
+      return (this.getValue() - this.B) / (this.j - this.B);
+   }
+
+   public void B(double var1) {
+      this.Q(this.B + (this.j - this.B) * Math.max(0.0, Math.min(1.0, var1)));
+   }
+
+   public String getEditValueAsString() {
+      int var1 = p.E;
+      Object var10000 = this;
+      if (var1 == 0) {
+         if (this.V) {
+            return w(this.getValue());
+         }
+
+         var10000 = this.getValue();
+      }
+
+      return BigDecimal.valueOf((Double)var10000).stripTrailingZeros().toPlainString();
+   }
+
+   public void setFromEditString(String var1) {
+      double var2 = this.V ? n(var1) : Double.parseDouble(var1);
+      if (Double.compare(var2, this.getValue()) != 0) {
+         this.Q(var2);
       }
    }
 
-   private static double L(Minecraft var0, LocalPlayer var1, double var2) {
-      Vec3 var4 = var1.position().add(0.0, 0.05, 0.0);
-      Vec3 var5 = var1.getEyePosition().subtract(0.0, 1.8 + var2, 0.0);
-      BlockHitResult var6 = var0.level.clip(new ClipContext(var4, var5, Block.COLLIDER, Fluid.NONE, var1));
-      return var6.getType() == Type.BLOCK ? var6.getLocation().y : Double.NaN;
-   }
+   @Override
+   public String getValueAsString() {
 
-   private static void y(MaceModule var0, LocalPlayer var1, float var2) {
-      LivingEntity var3 = var0.W();
-      if (var3 != null) {
-         T(var1, var3, var2);
+      int var1 = p.E;
+      z var10000 = this;
+      if (var1 == 0) {
+         if (this.V) {
+            return w(this.getValue());
+         }
+
+         var10000 = this;
       }
+
+      double var2 = var10000.N;
+      if (var1 == 0) {
+         if (!(var10000.N >= 1.0)) {
+            return String.format(Locale.ROOT, "%.1f", this.getValue());
+         }
+
+         var2 = this.getValue();
+      }
+
+      return String.valueOf((int)var2);
    }
 
-   private static void T(LocalPlayer var0, LivingEntity var1, float var2) {
-      AABB var3 = var1.getBoundingBox().move(var1.getPosition(var2).subtract(var1.position()));
-      Vec3 var4 = var0.getEyePosition(var2);
-      Vec3 var5 = var0.getViewVector(var2);
-      Vec3 var6 = var4.add(var5.scale(var4.distanceTo(var3.getCenter()) + var3.getSize()));
-      Optional var7 = var3.inflate(var1.getPickRadius()).clip(var4, var6);
-      int var8 = (var7.isPresent() ? vv.Q(com.larpclient.c.y, -8327246, 0.35) : vv.Q(com.larpclient.c.y, -12672, 0.5)) | 0xFF000000;
-      Gizmos.cuboid(var3, GizmoStyle.stroke(var8, 2.0F)).setAlwaysOnTop();
-      Vec3 var9 = var7.orElseGet(() -> p(var4, var5, var3.getCenter()));
-      Gizmos.cuboid(new AABB(var9, var9).inflate(0.07), GizmoStyle.fill(var8)).setAlwaysOnTop();
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   private static Vec3 p(Vec3 var0, Vec3 var1, Vec3 var2) {
-      return var0.add(var1.scale(Math.max(0.0, var2.subtract(var0).dot(var1))));
-   }
-
-   private static Vec3 e(Vec3 var0, int var1, double var2) {
-      double var4 = (Math.PI * 2) * var1 / 64.0;
-      return var0.add(Math.cos(var4) * var2, 0.0, Math.sin(var4) * var2);
-   }
-
-   private z() {
-   }
+   private static String a(int var0, int var1) { return ""; }
 }

@@ -1,284 +1,499 @@
 package com.larpclient.module;
 
-import com.larpclient.b9;
-import com.larpclient.dy;
-import com.larpclient.fl;
-import com.larpclient.hl;
-import com.larpclient.i2;
-import com.larpclient.j5;
-import com.larpclient.nm;
-import com.larpclient.qq;
-import com.larpclient.s3;
+import com.larpclient.mv;
+import com.larpclient.loader.f7;
+import com.larpclient.loader.features.q8.b3;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.Vec3;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.resources.Identifier;
 
-public final class wk extends ke {
-   private final b w = this.addSetting(new b("Max Scan Y", "Highest growth/light height to inspect, capped at Y60", 48.0, -64.0, 60.0, 1.0));
-   private final b n = this.addSetting(
-      new b("Min Mature Clusters", "Visible mature amethyst required per chunk; natural geodes can match", 8.0, 1.0, 128.0, 1.0)
-   );
-   private final b a = this.addSetting(new b("Min Mature Percent", "Mature clusters as a share of clusters plus buds", 80.0, 50.0, 100.0, 5.0));
-   private final b T = this.addSetting(new b("Sensitivity", "Higher requires more evidence: 5 points per step", 3.0, 1.0, 10.0, 1.0));
-   private final b B = this.addSetting(new b("Min Scan Y", "Lowest growth/light height", -64.0, -64.0, 60.0, 1.0));
-   private final m o = this.addSetting(new m("Amethyst Light", "Server light 5 beside received amethyst; possible grown clusters", true));
-   private final m S = this.addSetting(new m("Kelp", "Tall or max-age kelp columns", true));
-   private final m g = this.addSetting(new m("Bamboo", "Bamboo columns at least 12 blocks tall", true));
-   private final m N = this.addSetting(new m("Berries", "Fully mature sweet berry bushes", true));
-   private final m m = this.addSetting(new m("Vines", "Hanging vines at least 7 blocks long", true));
-   private final m q = this.addSetting(new m("Dripstone", "Downward spikes at least 5 blocks long", true));
-   private final m e = this.addSetting(new m("Smart Mode", "Combine neighbouring clue chunks into scored zones", true));
-   private final b b = this.addSetting(new b("Merge Radius", "Chunk distance linking clues into zones", 1.0, 1.0, 4.0, 1.0));
-   private final m G = this.addSetting(new m("Centroid Marker", "Show the centre of qualifying zones", true));
-   private hl M = hl.EMPTY;
-   private List<fl.g> k = List.of();
-   private final Set<Long> O = new HashSet<>();
-   private b9 P;
-   private int x;
-   private LevelChunk i;
+public final class wk extends Module {
+   private static  boolean J;
+   private static Supplier<f7> s;
+   private static Supplier<f7> L;
+   private static wk D;
+   private static Map<String, ChatFormatting> H;
+   private static  String[] d;
+   private static  String[] G;
+   private static Map<String, String> n;
+   private static Map<String, String> a;
+   private final i I = this.addSetting(new i(b(-7486, 32456), b(-7463, -20784), b(-7453, -19533), b(-7453, -19533), b(-7542, 2898), b(-7439, -20186)));
+   private final i i;
+   private final i z;
+   private final i E;
+   private final i v;
+   private final i t;
+   private final vp b;
+   private final i k;
+   private final com.larpclient.module.q l;
+   private final com.larpclient.module.q r;
+   private final f7 A;
+   public static  Identifier V;
+   private static  String[] c;
+   private static  String[] e;
 
    public wk() {
-      super("SusChunkFinder", "Mark possible player activity from growth and light clues");
-      nm.b();
-
-      for (com.larpclient.module.r var2 : this.detectionSettings()) {
-         var2.w(var1 -> this.T("detection changed"));
-      }
-
-      this.b.a(this.e::getValue);
-      this.G.a(this.e::getValue);
-   }
-
-   @Override
-   public List<com.larpclient.module.r<?>> detectionSettings() {
-      return List.of(this.w, this.n, this.a, this.T, this.B, this.o, this.S, this.g, this.N, this.m, this.q, this.e, this.b);
-   }
-
-   @Override
-   public List<com.larpclient.module.r<?>> markerSettings() {
-      ArrayList var1 = new ArrayList<>(super.markerSettings());
-      var1.add(this.G);
-      return List.copyOf(var1);
-   }
-
-   public static boolean I(BlockState var0) {
-      return var0.is(Blocks.AMETHYST_CLUSTER)
-         || var0.is(Blocks.SMALL_AMETHYST_BUD)
-         || var0.is(Blocks.MEDIUM_AMETHYST_BUD)
-         || var0.is(Blocks.LARGE_AMETHYST_BUD);
-   }
-
-   private boolean S(i2.o var1) {
-      return switch (var1) {
-         case p -> this.S.getValue();
-         case O -> this.g.getValue();
-         case m -> this.N.getValue();
-         case b -> this.m.getValue();
-         case S -> this.q.getValue();
-      };
-   }
-
-   @Override
-   protected boolean candidate(BlockState var1) {
-      return I(var1) || i2.o(var1);
-   }
-
-   @Override
-   protected int minimumY() {
-      return Math.min(this.B.getValue().intValue(), this.w.getValue().intValue());
-   }
-
-   @Override
-   protected int maximumY() {
-      return Math.min(60, Math.max(this.B.getValue().intValue(), this.w.getValue().intValue()));
-   }
-
-   @Override
-   protected void beginScan() {
-      this.M = hl.EMPTY;
-      this.x = Integer.MIN_VALUE;
-   }
-
-   @Override
-   protected void clearEvidence() {
-      this.beginScan();
-      this.k = List.of();
-      this.O.clear();
-      this.P = null;
-      this.i = null;
-   }
-
-   @Override
-   protected void beforeScan() {
-      this.P = nm.T(getMc().level);
-
-      for (long var2 : this.P.X()) {
-         this.A(var2);
-      }
-   }
-
-   @Override
-   protected boolean sectionCandidate(LevelChunk var1, int var2) {
-      ChunkPos var3 = var1.getPos();
-      return super.sectionCandidate(var1, var2) || this.o.getValue() && this.P != null && this.P.D(var3.x(), (var1.getMinY() >> 4) + var2, var3.z());
-   }
-
-   @Override
-   protected void beginChunk(LevelChunk var1) {
-      this.i = var1;
-   }
-
-   @Override
-   protected void count(BlockState var1, int var2) {
-      if (var2 >= this.minimumY() && var2 <= this.maximumY()) {
-         if (var1.is(Blocks.AMETHYST_CLUSTER)) {
-            this.B(var2);
-         } else if (I(var1)) {
-            this.A();
-         }
-      }
-   }
-
-   private BlockState q(BlockPos var1) {
-      if (var1.getY() < this.minimumY() || var1.getY() > this.maximumY()) {
-         return Blocks.AIR.defaultBlockState();
-      }
-
-      if (this.i != null && var1.getX() >> 4 == this.i.getPos().x() && var1.getZ() >> 4 == this.i.getPos().z()) {
-         return this.i.getBlockState(var1);
-      }
-
-      LevelChunk var2 = getMc().level.getChunkSource().getChunkNow(var1.getX() >> 4, var1.getZ() >> 4);
-      return var2 == null ? Blocks.AIR.defaultBlockState() : var2.getBlockState(var1);
-   }
-
-   @Override
-   protected void scanBlock(LevelChunk var1, BlockState var2, int var3, int var4, int var5) {
-      if (var4 >= this.minimumY() && var4 <= this.maximumY()) {
-         this.count(var2, var4);
-         if (i2.o(var2) || this.o.getValue() && this.M.light() < 16 && (var2.isAir() || var2.is(Blocks.AMETHYST_CLUSTER))) {
-            BlockPos var6 = new BlockPos(var1.getPos().getMinBlockX() + var3, var4, var1.getPos().getMinBlockZ() + var5);
-            if (this.o.getValue()
-               && this.M.light() < 16
-               && this.P != null
-               && (var2.isAir() || var2.is(Blocks.AMETHYST_CLUSTER))
-               && i2.A(var2, this.P.s(var6.getX(), var4, var6.getZ()), var6, this::q)) {
-               this.M = this.M.plus(new hl(1, 0, 0, 0, 0, 0));
-               this.x = var4;
+      super(b(-7452, -10216), b(-7541, -21034), Category.PLAYER, -1);
+      this.i = this.addSetting(new wk.h(b(-7435, 11508), b(-7437, 26060), b(-7550, 14763), n));
+      this.z = this.addSetting(new i(b(-7428, 26385), b(-7521, -25294), b(-7473, -17863), G));
+      this.E = this.addSetting(new i(b(-7426, -16213), b(-7447, -15311), b(-7535, -12613), b(-7480, 8140), b(-7548, -22802)));
+      this.v = this.addSetting(new wk.h(b(-7479, -15346), b(-7425, 14013), b(-7551, -5753), a));
+      this.t = this.addSetting(new i(b(-7547, 14891), b(-7471, 24987), b(-7485, 29110), d));
+      this.b = this.addSetting(new vp(b(-7549, -13030), b(-7522, -12194), b(-7438, 31885)));
+      this.k = this.addSetting(new i(b(-7546, -5383), b(-7539, -18408), b(-7540, 3649), S()));
+      this.l = this.addSetting(new com.larpclient.module.q(b(-7459, -4603), b(-7430, -10489), true));
+      this.r = this.addSetting(new com.larpclient.module.q(b(-7444, 7820), b(-7464, 9542), true));
+      this.A = J ? null : new b3();
+      D = this;
+      this.i.N(this::q);
+      this.z.N(() -> {
+         boolean var1 = w8.S;
+         wk var10000 = this;
+         if (!var1) {
+            if (!this.q()) {
+               return false;
             }
 
-            if (i2.o(var2)) {
-               i2.o var7 = i2.D(var2, var6, this::q);
-               if (var7 != null && this.S(var7)) {
-                  this.M = this.M.plus(switch (var7) {
-                     case p -> new hl(0, 1, 0, 0, 0, 0);
-                     case O -> new hl(0, 0, 1, 0, 0, 0);
-                     case m -> new hl(0, 0, 0, 1, 0, 0);
-                     case b -> new hl(0, 0, 0, 0, 1, 0);
-                     case S -> new hl(0, 0, 0, 0, 0, 1);
-                  });
-                  this.x = var4;
-               }
-            }
+            var10000 = this;
          }
-      }
-   }
 
-   @Override
-   protected dy.h evidence() {
-      dy.h var1 = super.evidence();
-      return new dy.h(var1.mature(), var1.buds(), 0, this.x == Integer.MIN_VALUE ? var1.sampleY() : this.x, qq.EMPTY, this.M, List.of());
-   }
-
-   @Override
-   protected boolean qualifies(dy.h var1) {
-      return var1.matureAmethyst(this.n.getValue().intValue(), this.a.getValue().intValue()) || var1.sus().score() >= this.I();
-   }
-
-   private int I() {
-      return this.T.getValue().intValue() * 5;
-   }
-
-   @Override
-   protected int zoneRadius() {
-      return this.e.getValue() ? this.b.getValue().intValue() : 0;
-   }
-
-   @Override
-   protected void afterScan() {
-      Map var1 = this.d().C();
-      HashSet var2 = new HashSet();
-      var1.forEach((var2x, var3x) -> {
-         if (var3x.sus().score() > 0 || this.qualifies(var3x)) {
-            var2.add(var2x);
-         }
+         boolean var2 = var10000.O();
+         return var1 ? var2 : var2;
       });
-      ArrayList var3 = new ArrayList();
+      this.E.N(() -> {
+         boolean var1 = w8.S;
+         Object var10000 = this;
+         if (!var1) {
+            if (!this.q()) {
+               return false;
+            }
 
-      for (fl.g var5 : fl.f(var2, this.zoneRadius())) {
-         hl var6 = hl.EMPTY;
-         byte var7 = 0;
-
-         for (long var9 : var5.members()) {
-            dy.h var11 = (dy.h)var1.get(var9);
-            var6 = var6.plus(var11.sus());
-            var7 |= this.qualifies(var11);
+            var10000 = this.i.getValue();
          }
 
-         int var12 = var7 == 0 && var6.score() < this.I() ? 0 : 1;
+         boolean var2 = ((String)var10000).equals(b(-7442, 4348));
+         return var1 ? var2 : var2;
+      });
+      this.E.R(b(-7434, -25820));
+      this.v.N(() -> this.I.getValue().equals(b(-7530, 11321)));
+      this.t.N(() -> {
+         boolean var1 = w8.S;
+         String var10000 = this.I.getValue();
+         if (!var1) {
+            if (!var10000.equals(b(-7530, 11321))) {
+               return false;
+            }
 
-         for (long var10 : var5.members()) {
-            this.Q(var10, (dy.h)var1.get(var10), (boolean)var12);
+            var10000 = this.v.getValue();
          }
 
-         if (var12 != 0) {
-            var3.add(var5);
+         boolean var2 = var10000.equals(b(-7544, -20679));
+         return var1 ? var2 : !var2;
+      });
+      this.b.N(this::o);
+      this.b.z(b(-7458, 19974));
+      this.k.N(this::o);
+      this.l.N(() -> {
+         boolean var1 = w8.S;
+         boolean var10000 = this.o();
+         if (!var1) {
+            var10000 = !var10000;
          }
+
+         return var10000;
+      });
+      this.r.N(this::q);
+   }
+
+   public static wk J() {
+      return D;
+   }
+
+   private boolean q() {
+      return this.I.getValue().equals(b(-7460, 29369));
+   }
+
+   private boolean o() {
+      return this.I.getValue().equals(b(-7436, 3255));
+   }
+
+   private boolean O() {
+      return this.i.getValue().startsWith(b(-7478, -23280));
+   }
+
+   public mv R() {
+      com.larpclient.loader.f7 var6 = null;
+      boolean var1 = w8.S;
+      wk var10000 = this;
+      if (!var1) {
+         if (!this.isOperational()) {
+            return null;
+         }
+
+         var10000 = this;
       }
 
-      this.k = List.copyOf(var3);
-   }
+      f7 var2 = var10000.m();
+      if (var2 == null) {
+         return null;
+      }
 
-   @Override
-   protected void beginDraw() {
-      this.O.clear();
-   }
-
-   @Override
-   protected void drawEvidence(ChunkPos var1, dy.h var2, j5 var3, int var4) {
-      if (this.e.getValue() && this.G.getValue()) {
-         for (fl.g var6 : this.k) {
-            if (var6.members().contains(var1.pack())) {
-               long var7 = var6.members().stream().min(Long::compare).orElseThrow();
-               if (this.O.size() < 24 && this.O.add(var7)) {
-                  var3.P(new Vec3(var6.x(), var2.sampleY() + 2, var6.z()), "Possible activity · " + var6.members().size() + " chunks", var4);
+      label43: {
+         label49: {
+            Object var4 = this;
+            if (!var1) {
+               if (this.o()) {
+                  break label49;
                }
+
+               var4 = this.l.getValue();
+            }
+
+            boolean var5 = (Boolean)var4;
+            if (!var1) {
+               if (!var5) {
+                  break label49;
+               }
+
+               var6 = var2;
+               if (var1) {
+                  break label43;
+               }
+
+               var5 = var2.onServer(this.I.getValue(), v());
+            }
+
+            if (!var5) {
+               return null;
+            }
+         }
+
+         var6 = var2;
+      }
+
+      mv var3 = var6.build(this.L());
+      return var3.g().isBlank() ? null : var3;
+   }
+
+   private f7.z L() {
+      return new f7.z(
+         this.I.getValue(),
+         this.i.getValue(),
+         H.get(this.z.getValue()),
+         this.E.getValue().equals(b(-7480, 8140)),
+         this.v.getValue(),
+         H.get(this.t.getValue()),
+         this.b.getValue(),
+         this.k.getValue().equals(b(-7484, 6328)) ? null : H.get(this.k.getValue())
+      );
+   }
+
+   static String v() {
+      boolean var0;
+      Minecraft var1;
+      ServerData var4;
+      label28: {
+         boolean var10000 = w8.S;
+         var1 = Minecraft.getInstance();
+         var0 = var10000;
+         Minecraft var3 = var1;
+         if (!var0) {
+            if (var1 == null) {
+               var4 = null;
+               break label28;
+            }
+
+            var3 = var1;
+         }
+
+         var4 = var3.getCurrentServer();
+      }
+
+      ServerData var2 = var4;
+      var4 = var2;
+      if (!var0) {
+         if (var2 == null) {
+            return null;
+         }
+
+         var4 = var2;
+      }
+
+      return var4.ip != null && !var1.isLocalServer() ? b(var2.ip) : null;
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   public static String b(String var0) {
+      int var10000 = (w8.S ? 1 : 0);
+      String var2 = var0.strip().toLowerCase(Locale.ROOT);
+      boolean var1 = (boolean)(var10000 != 0);
+      String var4 = var2;
+      if (!var1) {
+         if (var2.startsWith("[")) {
+            return var2;
+         }
+
+         var4 = var2;
+      }
+
+      int var3 = var4.indexOf(58);
+      var10000 = var3;
+      if (!var1) {
+         if (var3 >= 0) {
+            var2 = var2.substring(0, var3);
+         }
+
+         var10000 = (var2.endsWith(".") ? 1 : 0);
+      }
+
+      while (var10000 != 0) {
+         if (var1) {
+            return var2;
+         }
+
+         var2 = var2.substring(0, var2.length() - 1);
+         if (var1) {
+            break;
+         }
+
+         var10000 = (var2.endsWith(".") ? 1 : 0);
+      }
+
+      return var2;
+   }
+
+   public <T> List<T> U(List<T> var1, Predicate<T> var2, Function<T, String> var3) {
+      int var8 = 0;
+      boolean var4 = w8.S;
+      wk var10000 = this;
+      if (!var4) {
+         if (!this.r.getValue()) {
+            return var1;
+         }
+
+         var10000 = this;
+      }
+
+      if (!var4) {
+         if (!var10000.q()) {
+            return var1;
+         }
+
+         var10000 = this;
+      }
+
+      mv var5 = var10000.R();
+      if (var5 == null) {
+         return var1;
+      }
+
+      int var6 = -1;
+      int var7 = 0;
+
+      while (true) {
+         label41:
+         if (var7 < var1.size()) {
+            var8 = (var2.test(var1.get(var7)) ? 1 : 0);
+            if (var4) {
                break;
             }
+
+            label38: {
+               if (!var4) {
+                  if (var8 == 0) {
+                     break label38;
+                  }
+
+                  var8 = var7;
+               }
+
+               var6 = var8;
+               if (!var4) {
+                  break label41;
+               }
+            }
+
+            var7++;
+            if (!var4) {
+               continue;
+            }
          }
+
+         var8 = var6;
+         break;
       }
+
+      return var8 < 0 ? var1 : this.m().placeInTab(var1, var6, var5, var3);
    }
 
    @Override
-   protected String describe(dy.h var1) {
-      return var1.sus().score() > 0 ? var1.sus().describe() : var1.mature() + " mature, " + var1.buds() + " buds (" + var1.maturePercent() + "% mature)";
+   public String getStatus() {
+      wk var6 = null;
+      boolean var10000 = w8.S;
+      f7 var2 = this.W();
+      boolean var1 = var10000;
+      f7 var4 = var2;
+      if (!var1) {
+         if (var2 == null) {
+            return "";
+         }
+
+         var4 = var2;
+      }
+
+      mv var3;
+      label45: {
+         var3 = var4.build(this.L());
+         var10000 = var3.g().isBlank();
+         if (!var1) {
+            if (var10000) {
+               return b(-7527, 21552);
+            }
+
+            var6 = this;
+            if (var1) {
+               break label45;
+            }
+
+            var10000 = this.o();
+         }
+
+         if (var10000) {
+            return "Showing " + var3.g().strip();
+         }
+
+         var6 = this.l.getValue();
+      }
+
+      var10000 = (Boolean)var6;
+      if (!var1) {
+         if (!var10000) {
+            return "Showing " + var3.g().strip();
+         }
+
+         var10000 = var2.onServer(this.I.getValue(), v());
+      }
+
+      return !var10000 ? "Shows " + var3.g().strip() + " on " + this.I.getValue() : "Showing " + var3.g().strip();
    }
 
-   @Override
-   protected s3 alert(ChunkPos var1, dy.h var2) {
-      return s3.chunk("Suspicious area", this.describe(var2), var1.getMinBlockX(), var1.getMinBlockZ());
+   private f7 m() {
+      boolean var1 = w8.S;
+      f7 var2;
+      if (J) {
+         var2 = s;
+         if (!var1) {
+            if (s == null) {
+               return null;
+            }
+
+            var2 = s.get();
+         }
+
+         var2 = var2;
+      } else {
+         var2 = this.A;
+      }
+
+      return var2;
    }
 
-   @Override
-   protected int tint() {
-      return -3498764;
+   private f7 W() {
+      boolean var1 = w8.S;
+      f7 var2;
+      if (J) {
+         var2 = L;
+         if (!var1) {
+            if (L == null) {
+               return null;
+            }
+
+            var2 = L.get();
+         }
+
+         var2 = var2;
+      } else {
+         var2 = this.A;
+      }
+
+      return var2;
+   }
+
+   public static void J(Supplier<f7> var0, Supplier<f7> var1) {
+      if (!J) {
+         throw new IllegalStateException(b(-7470, -2034));
+      }
+
+      s = Objects.requireNonNull(var0);
+      L = Objects.requireNonNull(var1);
+   }
+
+   private static Map<String, ChatFormatting> h() {
+      LinkedHashMap var0 = new LinkedHashMap();
+      var0.put(b(-7446, -29418), ChatFormatting.RED);
+      var0.put(b(-7480, 8140), ChatFormatting.GOLD);
+      var0.put(b(-7432, -32483), ChatFormatting.GREEN);
+      var0.put(b(-7537, -28128), ChatFormatting.YELLOW);
+      var0.put(b(-7457, -19115), ChatFormatting.LIGHT_PURPLE);
+      var0.put(b(-7538, -30250), ChatFormatting.WHITE);
+      var0.put(b(-7536, -11319), ChatFormatting.BLUE);
+      var0.put(b(-7531, -1616), ChatFormatting.DARK_GREEN);
+      var0.put(b(-7427, -29245), ChatFormatting.DARK_RED);
+      var0.put(b(-7443, -7852), ChatFormatting.DARK_AQUA);
+      var0.put(b(-7461, -18229), ChatFormatting.DARK_PURPLE);
+      var0.put(b(-7482, 16703), ChatFormatting.DARK_GRAY);
+      var0.put(b(-7465, 20699), ChatFormatting.BLACK);
+      var0.put(b(-7468, -27346), ChatFormatting.DARK_BLUE);
+      var0.put(b(-7469, -13810), ChatFormatting.AQUA);
+      var0.put(b(-7454, 19246), ChatFormatting.GRAY);
+      return Collections.unmodifiableMap(var0);
+   }
+
+   private static String[] S() {
+      ArrayList var0 = new ArrayList();
+      var0.add(b(-7484, 6328));
+      var0.addAll(H.keySet());
+      return var0.toArray(String[]::new);
+   }
+
+   private static Map<String, String> t(String... var0) {
+      LinkedHashMap var1 = new LinkedHashMap();
+
+      for (byte var2 = 0; var2 < var0.length; var2 += 2) {
+         var1.put(var0[var2], var0[var2 + 1]);
+      }
+
+      return Collections.unmodifiableMap(var1);
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String b(int var0, int var1) { return ""; }
+
+   private static final class h extends i {
+      private final Map<String, String> n;
+
+      h(String var1, String var2, String var3, Map<String, String> var4) {
+         super(var1, var2, var3, var4.keySet().toArray(String[]::new));
+         this.n = var4;
+      }
+
+      @Override
+      public String getModeLabel(String var1) {
+         return this.n.getOrDefault(var1, var1);
+      }
    }
 }

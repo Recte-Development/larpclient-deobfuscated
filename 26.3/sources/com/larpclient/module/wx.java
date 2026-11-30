@@ -1,188 +1,416 @@
 package com.larpclient.module;
 
-import com.larpclient._q;
-import com.larpclient.dy;
-import com.larpclient.hl;
-import com.larpclient.j5;
-import com.larpclient.qq;
-import com.larpclient.s3;
-import java.util.ArrayList;
+import com.larpclient.ae;
+import com.larpclient.g6;
+import com.larpclient.gw;
+import com.larpclient.q2;
+import com.larpclient.loader.fi;
+import com.larpclient.loader.features.q8.b8;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Iterator;
 import java.util.List;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
-import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
-import net.minecraft.world.level.block.entity.trialspawner.TrialSpawner;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import java.util.Objects;
+import java.util.function.Supplier;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.entity.LivingEntity;
 
-public final class wx extends ke {
-   public static final int i = 64;
-   public static final int N = 256;
-   public static final int g = 24;
-   public static final int t = 16;
-   private final m x = this.addSetting(new m("Trial Spawners", "Also find received trial spawners", false));
-   private final m S = this.addSetting(new m("Spawner Boxes", "Outline exact received spawner positions", true));
-   private final m q = this.addSetting(new m("Spawner Labels", "Received mob type, coordinates and distance", true));
-   private final m G = this.addSetting(new m("Range Rings", "16-block reference ring; server activation ranges can differ", true));
-   private final m H = this.addSetting(new m("Spawner Tracers", "Lines from the camera to exact spawner positions", false));
-   private final List<dy.w> s = new ArrayList<>();
-   private int w;
-   private int C;
-   private int n;
+public class wx extends Module {
+   private static  boolean l;
+   private static Supplier<fi> r;
+   private static Supplier<fi> y;
+   private final com.larpclient.module.q U = this.addSetting(new com.larpclient.module.q("Players", "Apply to players", true));
+   private final com.larpclient.module.q i = this.addSetting(new com.larpclient.module.q("Mobs", "Apply to mobs", false));
+   private final z m = this.addSetting(new z("Red", "Red color component", 1.0, 0.0, 1.0, 0.05));
+   private final z F = this.addSetting(new z("Green", "Green color component", 0.3, 0.0, 1.0, 0.05));
+   private final z x = this.addSetting(new z("Blue", "Blue color component", 0.3, 0.0, 1.0, 0.05));
+   private final com.larpclient.module.q R = this.addSetting(new com.larpclient.module.q("Theme Colors", "Use the live Larp accent instead of RGB", true));
+   private final z C = this.addSetting(new z("Range", "Maximum material distance", 128.0, 16.0, 512.0, 16.0));
+   private final z Y = this.addSetting(new z("Visible Opacity", "Material strength on visible surfaces", 0.3, 0.0, 1.0, 0.05));
+   private final z h = this.addSetting(new z("Hidden Opacity", "Material strength behind walls", 0.55, 0.0, 1.0, 0.05));
+   private final f T;
+   private final com.larpclient.module.q Q;
+   private final com.larpclient.module.q N;
+   private final z w;
+   public final ae j;
+   private final com.larpclient.module.q G;
+   private final com.larpclient.module.q o;
+   public final i D;
+   public final z V;
+   public final z P;
+   private final fi.r L;
+   private final fi X;
+   private static wx I;
+   private static  String[] a;
+   private static  String[] b;
 
    public wx() {
-      super("SpawnerFinder", "Highlight loaded spawners and their mob types");
-      this.x.w(var1 -> this.T("spawner types changed"));
-   }
+      super("Chams", "Puts animated outlines, glow and colored surfaces on entities", Category.RENDER, -1);
+      boolean var10000 = wm.h;
+      this.T = this.addSetting(new f("Hidden Color", "Color of occluded surfaces", -1077331));
+      this.Q = this.addSetting(new com.larpclient.module.q("Through Walls", "Draw the occluded material pass", true));
+      this.N = this.addSetting(new com.larpclient.module.q("Outline", "Add a vanilla silhouette outline", false));
+      this.w = this.addSetting(new z("Max Entities", "Nearest models drawn", 32.0, 8.0, 128.0, 8.0));
+      wx var2 = this;
+      this.j = new ae(var1x -> var2.addSetting(var1x));
+      this.G = this.addSetting(new com.larpclient.module.q("Render Self", "Include your model in third person", false));
+      this.o = this.addSetting(new com.larpclient.module.q("Team Colors", "Use entity team colors instead of the gradient", false));
+      boolean var1 = var10000;
+      this.D = this.addSetting(
+         new i(
+            "Style",
+            "Surface look inside the outline",
+            "Gradient",
+            "Gradient",
+            "Plasma",
+            "Force Field",
+            "Fracture",
+            "Galaxy",
+            "Wireframe"
+         )
+      );
+      this.V = this.addSetting(new z("Style Opacity", "Style strength over the model", 0.85, 0.0, 1.0, 0.05));
+      this.P = this.addSetting(new z("Pattern Scale", "Pattern cells per skin area; higher is finer", 1.0, 0.25, 4.0, 0.05));
+      this.L = new fi.r(this.U, this.i, this.C, this.w, this.j, this.G, this.o, this.D, this.V, this.P, this.Q);
+      this.X = l ? null : new b8();
+      I = this;
+      Iterator var4 = List.of(this.m, this.F, this.x, this.R, this.Y, this.h, this.T, this.N).iterator();
 
-   @Override
-   public List<com.larpclient.module.r<?>> detectionSettings() {
-      return List.of(this.x);
-   }
-
-   @Override
-   public List<com.larpclient.module.r<?>> markerSettings() {
-      ArrayList var1 = new ArrayList<>(super.markerSettings());
-      var1.addAll(List.of(this.S, this.q, this.G, this.H));
-      return List.copyOf(var1);
-   }
-
-   public static boolean W(BlockState var0) {
-      return var0.is(Blocks.SPAWNER);
-   }
-
-   @Override
-   protected boolean candidate(BlockState var1) {
-      return W(var1) || this.x.getValue() && var1.is(Blocks.TRIAL_SPAWNER);
-   }
-
-   @Override
-   protected void beginScan() {
-      this.s.clear();
-   }
-
-   @Override
-   protected void clearEvidence() {
-      this.s.clear();
-   }
-
-   @Override
-   protected void count(BlockState var1, int var2) {
-      if (this.candidate(var1)) {
-         this.U(var2);
-      }
-   }
-
-   @Override
-   protected void scanBlock(LevelChunk var1, BlockState var2, int var3, int var4, int var5) {
-      if (this.candidate(var2)) {
-         this.U(var4);
-         if (this.s.size() < 64) {
-            BlockPos var6 = new BlockPos(var1.getPos().getMinBlockX() + var3, var4, var1.getPos().getMinBlockZ() + var5);
-            boolean var7 = var2.is(Blocks.TRIAL_SPAWNER);
-            String var8 = var7 ? "Trial Spawner" : "Spawner";
-
-            try {
-               BlockEntity var9 = var1.getBlockEntity(var6);
-               Entity var10 = null;
-               if (var9 instanceof SpawnerBlockEntity var11) {
-                  var10 = var11.getSpawner().getOrCreateDisplayEntity(getMc().level, var6);
-               } else if (var9 instanceof TrialSpawnerBlockEntity var12) {
-                  TrialSpawner var13 = var12.getTrialSpawner();
-                  var10 = var13.getStateData().getOrCreateDisplayEntity(var13, getMc().level, var12.getState());
-               }
-
-               if (var10 != null) {
-                  var8 = var10.getType().getDescription().getString() + (var7 ? " Trial Spawner" : " Spawner");
-               }
-            } catch (RuntimeException var14) {
-               _q.g("BaseFinding", "Spawner mob label unavailable; retaining generic name and exact position", var14);
+      while (true) {
+         if (var4.hasNext()) {
+            p var3 = (p)var4.next();
+            var3.N(() -> false);
+            if (var1) {
+               break;
             }
 
-            this.s.add(new dy.w(var3, var4, var5, var7, var8));
+            if (!var1) {
+               continue;
+            }
          }
+
+         this.j.Q.N(() -> {
+            boolean var1x = wm.h;
+            boolean var10000x = this.o.getValue();
+            if (!var1x) {
+               var10000x = !var10000x;
+            }
+
+            return var10000x;
+         });
+         this.j.x.N(() -> {
+            boolean var1x = wm.h;
+            boolean var10000x = this.o.getValue();
+            if (!var1x) {
+               var10000x = !var10000x;
+            }
+
+            return var10000x;
+         });
+         this.j.i.N(() -> this.D.b("Gradient"));
+         this.V.N(() -> {
+            boolean var1x = wm.h;
+            boolean var10000x = this.D.b("Gradient");
+            if (!var1x) {
+               var10000x = !var10000x;
+            }
+
+            return var10000x;
+         });
+         this.P.N(() -> {
+            boolean var1x = wm.h;
+            boolean var10000x = this.D.b("Gradient");
+            if (!var1x) {
+               var10000x = !var10000x;
+            }
+
+            return var10000x;
+         });
+         this.D.h(var0 -> gw.C("Chams", "Style: {}", var0));
+         break;
+      }
+   }
+
+   public static wx l() {
+      return I;
+   }
+
+   @Override
+   public void onEnable() {
+      gw.C("Chams", "Enabled with style {}; nearest model surfaces, stable wall visibility and native skin retained", this.D.getValue());
+   }
+
+   public List<p<?>> N() {
+      return List.of(this.U, this.i, this.G);
+   }
+
+   public List<p<?>> x() {
+      return List.of(this.o, this.j.Q, this.j.x);
+   }
+
+   public List<p<?>> s() {
+      return List.of(this.Q);
+   }
+
+   public List<p<?>> y() {
+      return List.of(this.C, this.w);
+   }
+
+   public boolean u() {
+      boolean var1 = wm.h;
+      Object var10000 = this;
+      if (!var1) {
+         if (!this.isOperational()) {
+            return false;
+         }
+
+         var10000 = this.U.getValue();
+      }
+
+      boolean var2 = (Boolean)var10000;
+      return var1 ? var2 : var2;
+   }
+
+   public boolean H() {
+      boolean var1 = wm.h;
+      Object var10000 = this;
+      if (!var1) {
+         if (!this.isOperational()) {
+            return false;
+         }
+
+         var10000 = this.i.getValue();
+      }
+
+      boolean var2 = (Boolean)var10000;
+      return var1 ? var2 : var2;
+   }
+
+   public float u$F() {
+      return this.m.getValue().floatValue();
+   }
+
+   public float a() {
+      return this.F.getValue().floatValue();
+   }
+
+   public float P() {
+      return this.x.getValue().floatValue();
+   }
+
+   @com.larp.l
+   public int r(LivingEntity var1) {
+      return 0;
+   }
+
+   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
+   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+   @com.larp.l
+   public void j(float var1, Frustum var2) {
+      boolean var10000 = wm.h;
+      long var4 = q2.W();
+      boolean var3 = var10000;
+      boolean var10 = false /* VF: Semaphore variable */;
+
+      try {
+         label66: {
+            label79: {
+               var10 = true;
+               wx var16 = this;
+               if (!var3) {
+                  if (!this.isRuntimeActive()) {
+                     break label79;
+                  }
+
+                  var16 = this;
+               }
+
+               var10000 = var16.isInGame();
+               if (var3) {
+                  break label66;
+               }
+
+               if (var10000) {
+                  var10000 = true;
+                  break label66;
+               }
+            }
+
+            var10000 = false;
+         }
+
+         boolean var6 = var10000;
+         fi var7 = var6 ? this.i() : this.K();
+         if (var3) {
+            var10 = false;
+            return;
+         }
+
+         if (var7 != null) {
+            var7.prepare(this.L, var1, var2, var6);
+            var10 = false;
+         } else {
+            var10 = false;
+         }
+      } finally {
+         if (var10) {
+            q2.h(b(16295, 23659), var4);
+         }
+      }
+
+      q2.h("Chams prepare", var4);
+   }
+
+   public void J(PoseStack var1, g6 var2, float var3) {
+      wx var10000 = null;
+      boolean var4;
+      fi var6;
+      label38: {
+         label37: {
+            label41: {
+               var4 = wm.h;
+               var10000 = this;
+               if (!var4) {
+                  if (!this.isRuntimeActive()) {
+                     break label41;
+                  }
+
+                  var10000 = this;
+               }
+
+               if (var4) {
+                  break label37;
+               }
+
+               if (var10000.isInGame()) {
+                  var10000 = this;
+                  break label37;
+               }
+            }
+
+            var6 = null;
+            break label38;
+         }
+
+         var6 = var10000.i();
+      }
+
+      label24: {
+         fi var5 = var6;
+         var6 = var5;
+         if (!var4) {
+            if (var5 == null) {
+               break label24;
+            }
+
+            var6 = var5;
+         }
+
+         if (var6.render(var1, var2, mc.level, mc.player)) {
+            return;
+         }
+      }
+
+      this.d();
+   }
+
+   public void d() {
+      boolean var1 = wm.h;
+      fi var2 = this.K();
+      if (!var1) {
+         if (var2 != null) {
+            var2.clear();
+         }
+
+         this.j.R();
       }
    }
 
    @Override
-   protected dy.h evidence() {
-      dy.h var1 = super.evidence();
-      return new dy.h(0, 0, var1.spawners(), var1.sampleY(), qq.EMPTY, hl.EMPTY, this.s);
+   public void onDisable() {
+      this.d();
    }
 
    @Override
-   protected boolean qualifies(dy.h var1) {
-      return var1.spawners() > 0;
+   public void onTick() {
+      boolean var1 = wm.h;
+      wx var10000 = this;
+      if (!var1) {
+         if (!this.isInGame()) {
+            this.d();
+            return;
+         }
+
+         var10000 = this;
+      }
+
+      fi var2 = var10000.K();
+      fi var3 = var2;
+      if (!var1) {
+         if (var2 == null) {
+            return;
+         }
+
+         var3 = var2;
+      }
+
+      if (var3.stale(mc.level, mc.player)) {
+         this.d();
+      }
    }
 
-   @Override
-   protected String describe(dy.h var1) {
-      String var2 = var1.spawners() == 1 ? "" : "s";
-      if (!var1.hits().isEmpty()) {
-         dy.w var3 = var1.hits().getFirst();
-         return var3.name() + " · " + var1.spawners() + " block" + var2 + " · Y:" + var3.y();
+   private fi i() {
+      boolean var1 = wm.h;
+      fi var2;
+      if (l) {
+         var2 = r;
+         if (!var1) {
+            if (r == null) {
+               return null;
+            }
+
+            var2 = r.get();
+         }
+
+         var2 = var2;
       } else {
-         return var1.spawners() + " spawner block" + var2 + "; first at Y:" + var1.sampleY();
+         var2 = this.X;
       }
+
+      return var2;
    }
 
-   @Override
-   protected s3 alert(ChunkPos var1, dy.h var2) {
-      return s3.spawners(var1.getMinBlockX(), var1.getMinBlockZ(), var2);
-   }
+   private fi K() {
+      boolean var1 = wm.h;
+      fi var2;
+      if (l) {
+         var2 = y;
+         if (!var1) {
+            if (y == null) {
+               return null;
+            }
 
-   @Override
-   protected void beginDraw() {
-      this.w = this.C = this.n = 0;
-   }
-
-   @Override
-   protected void drawEvidence(ChunkPos var1, dy.h var2, j5 var3, int var4) {
-      for (dy.w var6 : var2.hits()) {
-         if (this.w >= 256) {
-            break;
+            var2 = y.get();
          }
 
-         BlockPos var7 = new BlockPos(var1.getMinBlockX() + var6.x(), var6.y(), var1.getMinBlockZ() + var6.z());
-         BlockState var8 = getMc().level.getBlockState(var7);
-         if (var6.trial() ? this.x.getValue() && var8.is(Blocks.TRIAL_SPAWNER) : W(var8)) {
-            this.w++;
-            Vec3 var9 = Vec3.atCenterOf(var7);
-            if (this.S.getValue()) {
-               var3.L(new AABB(var7).inflate(0.03), "Box", var4);
-            }
-
-            if (this.q.getValue() && this.C++ < 24) {
-               var3.P(
-                  var9.add(0.0, 1.0, 0.0),
-                  var6.name() + " · " + Math.round(var9.distanceTo(getMc().player.position())) + "m · " + var7.getX() + ", " + var7.getY() + ", " + var7.getZ(),
-                  var4
-               );
-            }
-
-            if (this.H.getValue()) {
-               var3.q(getMc().gameRenderer.mainCamera().position(), var9, var4);
-            }
-
-            if (this.G.getValue() && this.n++ < 16) {
-               for (int var10 = 0; var10 < 48; var10++) {
-                  double var11 = var10 * Math.PI * 2.0 / 48.0;
-                  double var13 = (var10 + 1) * Math.PI * 2.0 / 48.0;
-                  var3.q(var9.add(Math.cos(var11) * 16.0, 0.0, Math.sin(var11) * 16.0), var9.add(Math.cos(var13) * 16.0, 0.0, Math.sin(var13) * 16.0), var4);
-               }
-            }
-         }
+         var2 = var2;
+      } else {
+         var2 = this.X;
       }
+
+      return var2;
    }
 
-   @Override
-   protected int tint() {
-      return -943189;
+   public static void k(Supplier<fi> var0, Supplier<fi> var1) {
+      if (!l) {
+         throw new IllegalStateException("The streamed Chams host requires its bootstrap marker");
+      }
+
+      r = Objects.requireNonNull(var0);
+      y = Objects.requireNonNull(var1);
    }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String b(int var0, int var1) { return ""; }
 }

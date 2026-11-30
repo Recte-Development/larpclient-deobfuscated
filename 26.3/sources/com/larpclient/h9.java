@@ -1,210 +1,88 @@
 package com.larpclient;
 
-import com.larpclient.module.SelfVisualsModule;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.UniformType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
-import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.textures.GpuSampler;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
-import java.nio.ByteBuffer;
-import java.util.Optional;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.resources.Identifier;
-import org.joml.Vector4f;
-import org.lwjgl.system.MemoryStack;
+public final class h9 extends RuntimeException {
+   private final int F;
+   private final String j;
+   private static  String[] a;
+   private static  String[] b;
 
-public final class h9 {
-   private static final bk n = new bk();
-   private static final RenderPipeline I = RenderPipeline.builder(new Snippet[0])
-      .withLocation(Y("entity_halo"))
-      .withVertexShader(Y("post/fullscreen"))
-      .withFragmentShader(Y("post/entity_halo"))
-      .withBindGroupLayout(
-         BindGroupLayout.builder().withUniform("Source", p7.X).withUniform("Mask", p7.X).withUniform("Halo", UniformType.UNIFORM_BUFFER).build()
-      )
-      .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-      .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-      .withCull(false)
-      .build();
-   private static wh G;
-   private static GpuBuffer f;
-   private static int g = -1;
-   private static boolean w;
+   public h9(int var1, String var2) {
+      super(p(var1, var2));
+      this.F = var1;
+      this.j = var2;
+   }
 
-   public static void W(PoseStack var0, EntityRenderState var1) {
-      SelfVisualsModule var2 = SelfVisualsModule.v();
-      int var3 = var2 != null && var2.g() && var2.k() && var2.a.getValue() && var1 != null ? 1 : 0;
-      if (var3 != 0) {
-         if (g != nl.q) {
-            L();
-            w = (boolean)0;
-            g = nl.q;
+   public int l() {
+      return this.F;
+   }
+
+   public String i() {
+      return this.j;
+   }
+
+   private static String p(int var0, String var1) {
+      int var2 = rd.E;
+      String var10000 = var1;
+      String var10001 = "TIMEOUT";
+      if (var2 == 0) {
+         if (var1.equals(var10001)) {
+            return "Larp took too long to respond. Try again shortly.";
          }
 
-         if (!w) {
-            GpuTextureView var4 = jf.b;
-            GpuTextureView var5 = jf.q;
+         var10000 = var1;
+         var10001 = "NETWORK";
+      }
 
-            try {
-               if (G == null) {
-                  G = new wh();
+      if (var2 == 0) {
+         if (var10000.equals(var10001)) {
+            return "Could not reach Larp. Check your connection and try again.";
+         }
+
+         var10000 = var1;
+         var10001 = "INVALID_RESPONSE";
+      }
+
+      int var3 = (com.larpclient.DecompiledValues.integer(var10000.equals(var10001)));
+      if (var2 == 0) {
+         if (var3 != 0) {
+            return "Larp returned an invalid response. No changes were applied.";
+         }
+
+         var3 = var0;
+      }
+      return switch (var3) {
+         case 400 -> "This data is not supported by the platform. Its module manifest or profile schema may need updating.";
+         case 401 -> "Your Larp session is no longer valid. Re-authenticate from the Larp login screen.";
+         case 403 -> "You do not have access to this feature.";
+         case 404 -> "No item was found. The share code may be invalid or revoked.";
+         case 409 -> {
+            yield var1;
+            if (var2 == 0) {
+               if (var1.equals("REVISION_CONFLICT")) {
+                  yield "This cloud item changed. It has been refreshed; review it before trying again.";
                }
 
-               if (f == null) {
-                  se.j(I);
-                  f = RenderSystem.getDevice().createBuffer(() -> "Larp entity halo parameters", 136, 32L);
-                  _q.z("SelfVisuals", "Outline pass initialized; full-resolution silhouette edges");
-               }
+               yield var1;
+            }
 
-               Minecraft var6 = Minecraft.getInstance();
-               RenderTarget var7 = var6.gameRenderer.mainRenderTarget();
-               n.l(var7.width, var7.height, 2, var2.c.getValue() ? bk.p.v : bk.p.R);
-               if (var3 != 0) {
-                  long var8 = he.s();
-                  J();
-                  w7.q(var7.width, var7.height);
-
-                  try {
-                     w7.Q(var1, var0, G, w7.b.j, -1, 1.0, true);
-                  } finally {
-                     int[] var10 = w7.L();
-                  }
-
-                  G.S();
-                  y(var4, var5);
-                  he.T("SelfVisuals outline mask", var8);
-                  var8 = he.s();
-                  Object var23;
-                  if (var23 == null || ((Object[])var23)[2] > 0) {
-                     f(var2.e.getValue(), var2.x.getValue().floatValue(), var2.E.getValue().floatValue(), var2.c.getValue() ? 0.2F : 0.0F, (int[])var23);
-                  }
-
-                  he.T("SelfVisuals outline composite", var8);
-               }
-            } catch (RuntimeException var20) {
-               w = (boolean)1;
-               _q.o("SelfVisuals", "EntityMaskRenderer stage=mask/composite framebuffer=entity mask shader=post/entity_halo; disabled until reload", var20);
-               L();
-            } finally {
-               y(var4, var5);
-               if (G != null) {
-                  G.A();
-               }
+            if (var2 == 0) {
+               yield var10000.equals("DISCORD_LIMIT") ? "You already have the most configs posted in Discord. Turn one off first, or use Share to just copy the code." : "The operation conflicts with a server limit or the item's current state.";
             }
          }
-      }
+         case 413 -> "The config or report is too large.";
+         case 429 -> "Too many requests. Try again shortly.";
+         case 503 -> "Larp authentication is temporarily unavailable.";
+         case 507 -> "Larp's storage is full. Try again later.";
+         default -> "Larp's service could not complete the request.";
+      };
    }
 
-   private static void y(GpuTextureView var0, GpuTextureView var1) {
-      jf.b = var0;
-      jf.q = var1;
+   public static h9 m() {
+      return new h9(0, "INVALID_RESPONSE");
    }
 
-   private static void J() {
-      CommandEncoder var0 = RenderSystem.getDevice().createCommandEncoder();
-      var0.clearColorTexture(n.Y.getColorTexture(), new Vector4f());
-      n.Y.copyDepthFrom(Minecraft.getInstance().gameRenderer.mainRenderTarget());
-      jf.b = n.Y.getColorTextureView();
-      jf.q = n.Y.getDepthTextureView();
-   }
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
 
-   static int p(float var0, boolean var1) {
-      return (int)Math.ceil(var0) * 2 + (var1 ? 12 : 0) + 2;
-   }
-
-   private static void f(int var0, float var1, float var2, float var3, int[] var4) {
-      if (var3 > 0.0F) {
-         nl.G(se.i, n.Y, n.B);
-         nl.G(se.p, n.B, n.w);
-      }
-
-      RenderTarget var5 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-      CommandEncoder var6 = RenderSystem.getDevice().createCommandEncoder();
-      MemoryStack var7 = MemoryStack.stackPush();
-
-      try {
-         ByteBuffer var8 = var7.malloc(32);
-         var8.putFloat((var0 >> 16 & 0xFF) / 255.0F).putFloat((var0 >> 8 & 0xFF) / 255.0F).putFloat((var0 & 0xFF) / 255.0F).putFloat(var2);
-         var8.putFloat(var1).putFloat(var3).putFloat(1.0F / var5.width).putFloat(1.0F / var5.height);
-         var8.flip();
-         var6.writeToBuffer(f.slice(), var8);
-      } catch (Throwable var15) {
-         if (var7 != null) {
-            try {
-               var7.close();
-            } catch (Throwable var14) {
-               var15.addSuppressed(var14);
-            }
-         }
-
-         throw var15;
-      }
-
-      if (var7 != null) {
-         var7.close();
-      }
-
-      RenderPass var17 = var6.createRenderPass(() -> "Larp entity outline and halo", qc.Y(var5).getColorTextureView(), Optional.empty());
-
-      try {
-         p7.K(var17, I);
-         if (var4 != null) {
-            int var18 = p(var1, var3 > 0.0F);
-            int var9 = Math.clamp(var4[0] - var18, 0, var5.width);
-            int var10 = Math.clamp(var4[1] - var18, 0, var5.height);
-            int var11 = Math.clamp(var4[0] + var4[2] + var18, var9, var5.width);
-            int var12 = Math.clamp(var4[1] + var4[3] + var18, var10, var5.height);
-            var17.enableScissor(var9, var5.height - var12, var11 - var9, var12 - var10);
-         }
-
-         var17.setUniform("Halo", f.slice());
-         GpuSampler var19 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-         p7.t(var17, "Source", (var3 > 0.0F ? n.w : n.Y).getColorTextureView(), var19);
-         p7.t(var17, "Mask", n.Y.getColorTextureView(), var19);
-         var17.draw(3, 1, 0, 0);
-      } catch (Throwable var16) {
-         if (var17 != null) {
-            try {
-               var17.close();
-            } catch (Throwable var13) {
-               var16.addSuppressed(var13);
-            }
-         }
-
-         throw var16;
-      }
-
-      if (var17 != null) {
-         var17.close();
-      }
-   }
-
-   public static void L() {
-      n.close();
-      if (f != null) {
-         f.close();
-         f = null;
-      }
-
-      if (G != null) {
-         G.close();
-         G = null;
-      }
-   }
-
-   private static Identifier Y(String var0) {
-      return Identifier.fromNamespaceAndPath("larp-client", var0);
-   }
+   private static String a(int var0, int var1) { return ""; }
 }

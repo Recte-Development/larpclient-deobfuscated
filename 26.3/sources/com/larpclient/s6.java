@@ -1,109 +1,178 @@
 package com.larpclient;
 
-import com.larpclient.module.AutoTotemModule;
-import com.larpclient.module.LungeSwapModule;
-import com.larpclient.module.Module;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import java.util.Objects;
+import java.util.function.Supplier;
 
-public final class s6 {
-   private static s6 L;
-   private final Module X;
-   private final s C = new s();
-   private LocalPlayer J;
-   private Object u;
+public final class s6 extends sy {
+   private final com.larpclient.module.q L = this.K("Legit", "Repeat normal crosshair placement at normal use speed", false);
+   private final com.larpclient.module.z N = this.L("Range", "Distance along your view to search for a supported position", 4.5, 1.0, 6.0, 0.5);
+   private final com.larpclient.module.z f = this.L("Delay", "Ticks between placement attempts", 4.0, 0.0, 20.0, 1.0);
+   private static  boolean M;
+   private static Supplier<com.larpclient.loader.m3> i;
+   private static Supplier<com.larpclient.loader.m3> r;
+   private com.larpclient.loader.m3 d;
+   private final s6.y g = new s6.y();
+   private static  String[] a;
+   private static  String[] b;
 
-   public s6(Module var1) {
-      this.X = var1;
+   public s6() {
+      super("Air Place", "Places your held block where you aim, using nearby block faces to place against");
    }
 
-   public boolean j() {
-      return this.C.R();
-   }
-
-   public boolean l() {
-      return this.j() && this.n() && L == this && this.C.y(this.J.getInventory().getSelectedSlot());
-   }
-
-   public static boolean L(Module var0) {
-      if (L != null && !L.n()) {
-         L.F();
-      }
-
-      if ((L == null || L.X == var0) && !AutoTotemModule.U()) {
-         LarpClient var1 = LarpClient.N();
-         LungeSwapModule var2 = var1 != null && var1.j() != null ? var1.j().y(LungeSwapModule.class) : null;
-         return var2 == null || var2 == var0 || !var2.c();
-      } else {
-         return false;
-      }
-   }
-
-   public boolean h(LocalPlayer var1, int var2) {
-      if (var2 >= 0 && var2 < 9 && var1 != null && L(this.X)) {
-         Minecraft var3 = Minecraft.getInstance();
-         if (var1 == var3.player && var1.level() == var3.level) {
-            if (this.j() && !this.n()) {
-               this.F();
-            }
-
-            int var4 = var1.getInventory().getSelectedSlot();
-            if (var4 == var2 && !this.j()) {
-               return true;
-            }
-
-            this.C.s(var4, var2);
-            this.J = var1;
-            this.u = var3.level;
-            L = this;
-            var1.getInventory().setSelectedSlot(var2);
-            return true;
-         } else {
-            return false;
-         }
-      } else {
-         return false;
-      }
-   }
-
-   public void G(Minecraft var1, boolean var2) {
-      if (this.j()) {
-         if (!this.n()) {
-            this.F();
-         } else {
-            if (AutoTotemModule.U()) {
-               if (L == this) {
-                  L = null;
+   @Override
+   public void onTick() {
+      boolean var1 = sy.p;
+      s6 var10000 = this;
+      if (!var1) {
+         if (this.h() && mc.options.keyUse.isDown()) {
+            com.larpclient.loader.m3 var2 = this.O();
+            if (!var1) {
+               if (var2 == null) {
+                  this.o("Waiting for the feature to load");
+                  return;
                }
-            } else if (var1.gui.screen() == null && !qg.Y(this.J)) {
-               this.X(var1, var2);
+
+               var2.tick(this.g);
             }
+
+            return;
          }
+
+         var10000 = this;
+      }
+
+      rj.A(var10000);
+   }
+
+   private com.larpclient.loader.m3 O() {
+      boolean var1 = sy.p;
+      if (!M) {
+         s6 var3 = this;
+         if (!var1) {
+            if (this.d == null) {
+               this.d = new com.larpclient.loader.features.q0.i();
+            }
+
+            var3 = this;
+         }
+
+         return var3.d;
+      } else {
+         Object var10000 = i;
+         if (!var1) {
+            if (i == null) {
+               return null;
+            }
+
+            var10000 = i.get();
+         }
+
+         return (com.larpclient.loader.m3)var10000;
       }
    }
 
-   public void X(Minecraft var1, boolean var2) {
-      boolean var3 = this.n();
-      int var4 = this.C.h(var3 ? this.J.getInventory().getSelectedSlot() : -1, var2 && var3);
-      if (var4 >= 0) {
-         this.J.getInventory().setSelectedSlot(var4);
+   private com.larpclient.loader.m3 D() {
+      boolean var1 = sy.p;
+      com.larpclient.loader.m3 var2;
+      if (M) {
+         var2 = r;
+         if (!var1) {
+            if (r == null) {
+               return null;
+            }
+
+            var2 = r.get();
+         }
+
+         var2 = var2;
+      } else {
+         var2 = this.d;
       }
 
-      this.F();
+      return var2;
    }
 
-   private boolean n() {
-      Minecraft var1 = Minecraft.getInstance();
-      return this.J != null && this.J == var1.player && this.u == var1.level && this.J.isAlive();
-   }
-
-   private void F() {
-      if (L == this) {
-         L = null;
+   public static void L(Supplier<com.larpclient.loader.m3> var0, Supplier<com.larpclient.loader.m3> var1) {
+      if (!M) {
+         throw new IllegalStateException("The streamed Air Place host requires its bootstrap marker");
       }
 
-      this.C.J();
-      this.J = null;
-      this.u = null;
+      i = Objects.requireNonNull(var0);
+      r = Objects.requireNonNull(var1);
+      gw.C(c(27760, -11925), "Streamed placement bound");
+   }
+
+   @Override
+   public void onEnable() {
+      boolean var10000 = sy.p;
+      super.onEnable();
+      boolean var1 = var10000;
+      com.larpclient.loader.m3 var2 = this.D();
+      com.larpclient.loader.m3 var3 = var2;
+      if (!var1) {
+         if (var2 == null) {
+            return;
+         }
+
+         var3 = var2;
+      }
+
+      var3.reset();
+   }
+
+   @Override
+   public void onDisable() {
+      super.onDisable();
+      boolean var10000 = sy.p;
+      rj.A(this);
+      boolean var1 = var10000;
+      com.larpclient.loader.m3 var2 = this.D();
+      com.larpclient.loader.m3 var3 = var2;
+      if (!var1) {
+         if (var2 == null) {
+            return;
+         }
+
+         var3 = var2;
+      }
+
+      var3.reset();
+   }
+
+   // $VF: Irreducible bytecode was duplicated to produce valid code
+   static { /* Obfuscated string initialization removed. */ }
+
+   private static String c(int var0, int var1) { return ""; }
+
+   private final class y implements com.larpclient.loader.m3.v {
+      @Override
+      public sy module() {
+         return s6.this;
+      }
+
+      @Override
+      public boolean ready() {
+         return s6.this.h();
+      }
+
+      @Override
+      public boolean legit() {
+         return s6.this.L.getValue();
+      }
+
+      @Override
+      public double range() {
+         return s6.this.N.getValue();
+      }
+
+      @Override
+      public int delay() {
+         return s6.this.f.getValue().intValue();
+      }
+
+      @Override
+      public void status(String var1) {
+         s6.this.o(var1);
+      }
    }
 }

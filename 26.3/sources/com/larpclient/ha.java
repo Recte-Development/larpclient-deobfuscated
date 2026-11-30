@@ -1,112 +1,92 @@
 package com.larpclient;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
-public final class ha<C> {
-   private C h;
-   private int m;
-   private int o;
-   private int x;
-   private int E;
-   private int u;
-   private List<int[]> y = List.of();
+public final class ha {
+   public static ha.i t(ClientLevel var0, Vec3 var1, Vec3 var2) {
+      int var3 = gw.v;
+      if (var0 != null) {
+         ClientLevel var6;
+         label55: {
+            BlockPos var10001;
+            label56: {
+               double var8;
+               int var10000 = (var8 = var1.distanceToSqr(var2) - 64.0) == 0.0 ? 0 : (var8 < 0.0 ? -1 : 1);
+               if (var3 == 0) {
+                  if (var10000 > 0) {
+                     return null;
+                  }
 
-   public void X() {
-      this.h = null;
-      this.x = this.E = 0;
-   }
+                  var6 = var0;
+                  var10001 = BlockPos.containing(var1);
+                  if (var3 != 0) {
+                     break label56;
+                  }
 
-   public void Z(int var1, int var2) {
-      if (this.h != null && this.m == var1 && this.o == var2) {
-         this.h = null;
-      }
-   }
-
-   public void b(ha.j<C> var1, int var2, int var3, int var4, int var5) {
-      if (var4 >= 1 && var4 <= 12 && var5 >= 1 && var5 <= 8) {
-         if (this.u != var4) {
-            ArrayList var6 = new ArrayList();
-
-            for (int var7 = -var4; var7 <= var4; var7++) {
-               for (int var8 = -var4; var8 <= var4; var8++) {
-                  var6.add(new int[]{var7, var8});
+                  var10000 = (com.larpclient.DecompiledValues.integer(var0.hasChunkAt(var10001)));
                }
+
+               if (var10000 == 0) {
+                  return null;
+               }
+
+               var6 = var0;
+               if (var3 != 0) {
+                  break label55;
+               }
+
+               var10001 = BlockPos.containing(var2);
             }
 
-            var6.sort(Comparator.comparingInt(var0 -> var0[0] * var0[0] + var0[1] * var0[1]));
-            this.y = List.copyOf(var6);
-            this.u = var4;
-            this.E = 0;
+            if (!var6.hasChunkAt(var10001)) {
+               return null;
+            }
+
+            var6 = var0;
          }
 
-         int var12 = 0;
-         int var13 = 0;
-         int var14 = 0;
-         int var9 = 2 * var4 + 1;
-         int var10 = var9 * var9;
-         if (this.h != null) {
-            var12++;
-            if (Math.abs((long)this.m - var2) > var4 || Math.abs((long)this.o - var3) > var4 || var1.loaded(this.m, this.o) != this.h) {
-               this.h = null;
+         BlockHitResult var4 = var6.clip(new ClipContext(var1, var2, Block.COLLIDER, Fluid.NONE, CollisionContext.empty()));
+         BlockHitResult var7 = var4;
+         if (var3 == 0) {
+            if (var4.getType() != Type.BLOCK) {
+               return null;
             }
+
+            var7 = var4;
          }
 
-         while (var12 < 16 && var13 < 64 && var14 < var5) {
-            if (this.h == null) {
-               int var11 = this.E++ % var10;
-               this.E %= var10;
-               this.m = var2 + this.y.get(var11)[0];
-               this.o = var3 + this.y.get(var11)[1];
-               var12++;
-               if (!var1.due(this.m, this.o)) {
-                  continue;
-               }
-
-               this.h = (C)var1.loaded(this.m, this.o);
-               if (this.h == null) {
-                  continue;
-               }
-
-               this.x = 0;
-               var1.begin(this.h);
+         if (var3 == 0) {
+            if (var7.isInside()) {
+               return null;
             }
 
-            if (this.x >= var1.sections(this.h)) {
-               var1.finish(this.m, this.o);
-               this.h = null;
-            } else {
-               int var15 = this.x++;
-               var13++;
-               if (var1.candidate(this.h, var15)) {
-                  var14++;
-                  var1.scan(this.h, var15);
-               }
-            }
+            var7 = var4;
          }
+
+         Direction var5 = var7.getDirection();
+         return new ha.i(var4.getLocation(), new Vec3(var5.getStepX(), var5.getStepY(), var5.getStepZ()));
       } else {
-         throw new IllegalArgumentException("Invalid chunk scan budget");
+         return null;
       }
    }
 
-   public interface j<C> {
-      C loaded(int var1, int var2);
+   private ha() {
+   }
 
-      boolean due(int var1, int var2);
+   public record i(Vec3 point, Vec3 normal) {
+   }
 
-      int sections(C var1);
-
-      boolean candidate(C var1, int var2);
-
-      void begin();
-
-      default void begin(C var1) {
-         this.begin();
-      }
-
-      void scan(C var1, int var2);
-
-      void finish(int var1, int var2);
+   @FunctionalInterface
+   public interface s {
+      ha.i g(Vec3 var1, Vec3 var2);
    }
 }

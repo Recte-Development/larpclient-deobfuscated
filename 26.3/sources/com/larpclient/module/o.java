@@ -1,106 +1,91 @@
 package com.larpclient.module;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
 
-public class o extends r<String> {
-   private List<String> K;
+public final class o {
+   private static final float[] p = new float[20];
+   private static int V;
+   private static long P = -1L;
 
-   public o(String var1, String var2, String var3, String... var4) {
-      super(var1, var2, var3);
-      this.K = List.of(var4);
+   private o() {
    }
 
-   public boolean acceptsValue(String var1) {
-      return this.K.contains(var1);
+   public static void z() {
+      boolean var0 = v6.q;
+      long var1 = System.nanoTime();
+      if (!var0) {
+         if (P != -1L) {
+            float var3 = (float)(var1 - P) / 1.0E9F;
+            p[V % p.length] = Mth.clamp(20.0F / var3, 0.0F, 20.0F);
+            V++;
+         }
+
+         P = var1;
+      }
    }
 
-   public void setValue(String var1) {
-      if (!this.K.contains(var1)) {
-         throw new IllegalArgumentException("Unknown mode: " + var1);
+   public static void L() {
+      Arrays.fill(p, 0.0F);
+      V = 0;
+      P = -1L;
+   }
+
+   public static float U() {
+      float var1 = 0.0F;
+      boolean var0 = v6.q;
+      float var2 = 0.0F;
+      float[] var3 = p;
+      int var4 = var3.length;
+      int var5 = 0;
+
+      float var10000;
+      while (true) {
+         if (var5 < var4) {
+            float var6 = var3[var5];
+            if (!var0) {
+               var10000 = var6;
+               if (var0) {
+                  break;
+               }
+
+               if (var6 > 0.0F) {
+                  var1 += var6;
+                  var2++;
+               }
+
+               var5++;
+            }
+
+            if (!var0) {
+               continue;
+            }
+         }
+
+         var10000 = Mth.clamp(var1 / var2, 0.0F, 20.0F);
+         break;
       }
 
-      super.setValue(var1);
+      return var10000;
    }
 
-   public void y(List<String> var1) {
-      ArrayList var2 = new ArrayList(var1);
-      if (!var2.contains(this.getValue())) {
-         var2.add(this.getValue());
+   public static float m() {
+      boolean var10000 = v6.q;
+      float var1 = U();
+      boolean var0 = var10000;
+      float var2 = var1;
+      if (!var0) {
+         if (!Float.isFinite(var1)) {
+            return 20.0F;
+         }
+
+         var2 = var1;
       }
 
-      this.K = List.copyOf(var2);
-   }
-
-   public List<String> j() {
-      return this.K;
-   }
-
-   public List<String> getVisibleModes() {
-      return this.j();
-   }
-
-   public ItemStack getModeIcon(String var1) {
-      return ItemStack.EMPTY;
-   }
-
-   public int drawModeIcon(GuiGraphicsExtractor var1, String var2, int var3, int var4) {
-      return 0;
-   }
-
-   public int previewSize() {
-      return 0;
-   }
-
-   public void drawPreview(GuiGraphicsExtractor var1, String var2, int var3, int var4, int var5) {
-   }
-
-   public boolean isSearchable() {
-      return false;
-   }
-
-   public String getModeLabel(String var1) {
-      return var1;
-   }
-
-   public List<String> x(String var1) {
-      String var2 = var1.strip().toLowerCase(Locale.ROOT).replace('_', ' ');
-      if (var2.isEmpty()) {
-         return this.getVisibleModes();
+      if (var0) {
+         return var2;
+      } else {
+         return var2 > 0.0F ? var1 : 20.0F;
       }
-
-      String[] var3 = var2.split("\\s+");
-      return this.getVisibleModes().stream().filter(var2x -> {
-         String var3x = (this.getModeLabel(var2x) + " " + var2x).toLowerCase(Locale.ROOT).replace('_', ' ');
-         return Arrays.stream(var3).allMatch(var3x::contains);
-      }).sorted(Comparator.comparingInt(var2x -> this.getModeLabel(var2x).toLowerCase(Locale.ROOT).replace((char)95, (char)32).equals(var2) ? 0 : 1)).toList();
-   }
-
-   public void C() {
-      List var1 = this.getVisibleModes();
-      int var2 = var1.indexOf(this.getValue());
-      int var3 = (var2 + 1) % var1.size();
-      this.setValue((String)var1.get(var3));
-   }
-
-   public void Z() {
-      List var1 = this.getVisibleModes();
-      int var2 = var1.indexOf(this.getValue());
-      int var3 = (var2 - 1 + var1.size()) % var1.size();
-      this.setValue((String)var1.get(var3));
-   }
-
-   public boolean w(String var1) {
-      return this.getValue().equalsIgnoreCase(var1);
-   }
-
-   @Override
-   public String getValueAsString() {
-      return this.getValue();
    }
 }

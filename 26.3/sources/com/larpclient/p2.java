@@ -1,305 +1,195 @@
 package com.larpclient;
 
-import java.util.stream.IntStream;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.DispenserMenu;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+public final class p2 {
+   public static final int G = 6;
+   public static final int J = 96;
+   public static final int k = 18;
+   public static final int b = 4;
+   private static final double[] t = new double[]{0.0, 0.67, 0.9, 0.975, 1.0};
+   private static final double[] X = new double[]{0.0, 0.08, 0.5, 1.0, 0.35};
+   public static final int r = -16185079;
+   private final re O = new re();
+   private double L;
 
-public class p2 {
-   private static final p2 E = new p2();
-   public Item S = Items.STONE;
-   public Item O = Items.COBBLESTONE;
-   public Item G = Items.DIAMOND;
-   public p2.v z = p2.v.g;
-   public boolean U;
-   private final ns u = new ns(true);
-   private final p2.v[] v = new p2.v[9];
-   private boolean l;
-   private boolean Q;
+   public void d(long var1, boolean var3, double var4) {
+      double var7;
+      byte var10002;
+      label22: {
+         label24: {
+            int var10000 = p4.J;
+            var7 = this.O.P();
+            int var6 = var10000;
+            var10002 = (byte)(var3 ? 1 : 0);
+            if (var6 == 0) {
+               if ((var3 ? 1 : 0) == 0) {
+                  break label24;
+               }
 
-   public p2() {
-      this.i();
-   }
+               double var9;
+               var10002 = (byte)((var9 = var4 - 0.0) == 0.0 ? 0 : (var9 < 0.0 ? -1 : 1));
+            }
 
-   public static p2 p() {
-      return E;
-   }
+            if (var6 != 0) {
+               break label22;
+            }
 
-   public void c() {
-      this.z = this.z.i();
-   }
-
-   public Item H() {
-      return switch (this.z) {
-         case g -> this.S;
-         case F -> this.O;
-         case b -> this.G;
-      };
-   }
-
-   public boolean x(Minecraft var1, BlockPos var2, DispenserMenu var3) {
-      this.u.u = this.z.ordinal() + 1;
-      if (var2 != null && var1 != null) {
-         if (this.u.J() && var2.equals(this.u.h(0)) && this.u.I(var1)) {
-            this.u.F(var3, 0, true);
-            return true;
+            if (var10002 > 0) {
+               var10002 = 1;
+               break label22;
+            }
          }
 
-         Item var4 = null;
-         Item var5 = null;
-         Item var6 = null;
-         int var7 = 0;
+         var10002 = 0;
+      }
 
-         for (int var8 = 0; var8 < 9; var8++) {
-            ItemStack var9 = var3.getSlot(var8).getItem();
-            if (!var9.isEmpty()) {
-               var7++;
-               if (var8 == 4) {
-                  var6 = var9.getItem();
-               } else if (var4 == null) {
-                  var4 = var9.getItem();
-               } else if (var9.getItem() != var4 && var5 == null) {
-                  var5 = var9.getItem();
+      this.O.g(var1, (boolean)(var10002 != 0));
+      this.L = this.L + (this.O.P() - var7) * Math.clamp(var4, 0.0, 1.0);
+   }
+
+   public double Y() {
+      return this.L;
+   }
+
+   public static double n(int var0, int var1) {
+      return Math.max(0.0, Math.min(var0 * 0.34, (var0 - hb.calculate(var0, var1).menuWidth()) / 2.0 - 18.0));
+   }
+
+   public static double Q(double var0, double var2, int var4, boolean var5) {
+      double var6 = var5 ? 1.8 : 0.0;
+      double var8 = 0.7 + 0.15 * Math.sin(var0 * 4.5 + var2 * 0.075 + var6) + 0.08 * Math.sin(var0 * 8.2 - var2 * 0.045 + var6 * 0.6 + var4 * 0.19);
+      return var8 * (1.0 - var4 * 0.133);
+   }
+
+   public static int B(double var0, int var2, boolean var3) {
+      return X(var0, var2, var3, 1.0);
+   }
+
+   public static double c(int var0) {
+      return t[var0];
+   }
+
+   public static int X(double var0, int var2, boolean var3, double var4) {
+      int var6 = p4.J;
+      double var10002 = var0;
+      double var10003 = 3.8;
+      if (var6 == 0) {
+         var10002 = var0 * 3.8;
+         var10003 = var3 ? 1.5 : -0.6;
+      }
+
+      double var7 = 0.5 + 0.5 * Math.cos(var10002 + var10003);
+      double var9 = 0.0;
+      int var11 = 1;
+
+      double var10000;
+      while (true) {
+         label34:
+         if (var11 < t.length) {
+            var10000 = var4;
+            if (var6 != 0) {
+               break;
+            }
+
+            label31: {
+               double[] var10001 = t;
+               if (var6 == 0) {
+                  if (!(var4 <= t[var11])) {
+                     break label31;
+                  }
+
+                  var10000 = var4 - t[var11 - 1];
+                  var10001 = t;
+               }
+
+               double var12 = Math.clamp(var10000 / (var10001[var11] - t[var11 - 1]), 0.0, 1.0);
+               var9 = X[var11 - 1] + (X[var11] - X[var11 - 1]) * var12;
+               if (var6 == 0) {
+                  break label34;
                }
             }
-         }
 
-         if (var7 == 0) {
-            return false;
-         }
-
-         if (!this.u.J() || !var2.equals(this.u.h(0)) || var7 == 9) {
-            if (var4 != null) {
-               this.S = var4;
-            }
-
-            if (var5 != null) {
-               this.O = var5;
-            }
-
-            if (var6 != null) {
-               this.G = var6;
+            var11++;
+            if (var6 == 0) {
+               continue;
             }
          }
 
-         for (int var10 = 0; var10 < 9; var10++) {
-            ItemStack var11 = var3.getSlot(var10).getItem();
-            if (!var11.isEmpty()) {
-               this.X(var10, var10 == 4 ? p2.v.b : (var11.is(this.O) ? p2.v.F : p2.v.g));
-            }
+         var10000 = 8.0 + var2 * 0.65 + var7 * 2.0;
+         break;
+      }
+
+      double var16 = var10000;
+      double var13 = 17.0 + var2 * 2.4 + var7 * (9.0 + var2 * 0.6);
+      int var15 = (int)Math.round(var16 + (var13 - var16) * var9);
+      return 0xFF000000 | var15 << 16 | var15 << 8 | var15;
+   }
+
+   public p2.s p(int var1, int var2, int var3) {
+      return w(var1, var2, var3, this.L);
+   }
+
+   public static p2.s w(int var0, int var1, int var2, double var3) {
+      int var5 = p4.J;
+      int var10000 = var0;
+      if (var5 == 0) {
+         var10000 = var0 % 2 != 0 ? 1 : 0;
+      }
+
+      int var6 = var10000;
+      double var7 = 0.25 + l(var0, 3) * 0.75;
+      double var9 = 8.0 + var7 * 15.0;
+      double var11 = n(var1, var2);
+      double var13 = var9 * 0.72;
+      double var29 = var11;
+      double var10001 = var13 * 2.0;
+      double var10002 = 6.0;
+      if (var5 == 0) {
+         if (var11 < var10001 + 6.0) {
+            return new p2.s(0.0, 0.0, var9, 0.0, 0.0);
          }
 
-         this.u.u(var1, var2, var3, this.S, this.O, this.G, this.e());
-         return true;
-      } else {
-         return false;
-      }
-   }
-
-   public void i() {
-      this.U(new int[]{1, 1, 2, 1, 3, 2, 1, 2, 2});
-   }
-
-   public p2.v m(int var1) {
-      return var1 >= 0 && var1 < 9 ? this.v[var1] : null;
-   }
-
-   public void X(int var1, p2.v var2) {
-      if (var1 >= 0 && var1 < 9) {
-         this.v[var1] = var2;
-      }
-   }
-
-   public void D(int var1) {
-      this.X(var1, null);
-   }
-
-   public int[] e() {
-      int[] var1 = new int[9];
-
-      for (int var2 = 0; var2 < 9; var2++) {
-         var1[var2] = this.v[var2] == null ? 0 : this.v[var2].ordinal() + 1;
+         var29 = (var0 / 2 + l(var0, 7) * 0.45) / 9.0;
+         var10001 = var3;
+         var10002 = 0.008 + var7 * 0.009;
       }
 
-      return var1;
-   }
-
-   public void U(int[] var1) {
-      if (var1 != null && var1.length == 9) {
-         for (int var2 = 0; var2 < 9; var2++) {
-            this.v[var2] = var1[var2] >= 1 && var1[var2] <= 3 ? p2.v.values()[var1[var2] - 1] : null;
-         }
-      } else {
-         this.i();
-      }
-   }
-
-   public int[] h(p2.v var1) {
-      return IntStream.range(0, 9).filter(var2 -> var1 != null && this.v[var2] == var1).toArray();
-   }
-
-   public void K() {
-   }
-
-   public ItemStack v(ItemStack var1, boolean var2) {
-      return this.j(var1);
-   }
-
-   public String A(ItemStack var1, String var2) {
-      return var2;
-   }
-
-   public static ItemStack M(Item var0, ItemStack var1, boolean var2) {
-      ItemStack var3 = new ItemStack(var0, var1.getCount());
-
-      for (int var4 = 1; var4 <= 3; var4++) {
-         ItemStack var5 = E.u.U(var4);
-         if (var5.is(var0)) {
-            var3 = var5.copyWithCount(var1.getCount());
-            break;
-         }
-      }
-
-      if (var2 && var1.has(DataComponents.CUSTOM_NAME)) {
-         var3.set(DataComponents.CUSTOM_NAME, (Component)var1.get(DataComponents.CUSTOM_NAME));
-      }
-
-      return var3;
-   }
-
-   private boolean m(Minecraft var1, DispenserMenu var2) {
-      hk var3 = hk.e();
-      BlockPos var4 = this.u.h(0);
-      return this.U
-         && var4 != null
-         && var1 != null
-         && var1.player != null
-         && var2 == var1.player.containerMenu
-         && var2.containerId == var3.v()
-         && var3.v(var1, var4).equals(var3.v());
-   }
-
-   public void W(Minecraft var1) {
-      if (var1 != null && var1.player != null && var1.level != null) {
-         if (!this.U) {
-            if (this.Q) {
-               this.u.G(var1);
+      double var15;
+      double var17;
+      double var23;
+      label34: {
+         var15 = re.z(var29 + var10001 * var10002);
+         var17 = -var13 + var15 * (var2 + var13 * 2.0);
+         double var19 = 0.12 + l(var0, 11) * 0.68;
+         double var21 = Math.sin(var3 * 0.13 + var0 * 1.7) * var11 * 0.035;
+         var23 = Math.clamp(var11 * var19 + var21, var13 + 2.0, var11 - var13 - 2.0);
+         var10000 = var6;
+         if (var5 == 0) {
+            if (var6 == 0) {
+               break label34;
             }
 
-            this.Q = (boolean)0;
-         } else {
-            this.Q = (boolean)1;
-            this.u.u = this.z.ordinal() + 1;
-            this.u.Z(var1);
-         }
-      } else {
-         if (this.Q && var1 != null) {
-            this.u.G(var1);
+            var10000 = var1;
          }
 
-         this.Q = (boolean)0;
-      }
-   }
-
-   public ItemStack j(ItemStack var1) {
-      return this.U && var1 != null && !var1.isEmpty() ? this.u.q(var1) : var1;
-   }
-
-   public ItemStack t(ItemStack var1) {
-      return this.j(var1);
-   }
-
-   public boolean I(ItemStack var1) {
-      return (var1.is(Items.WATER_BUCKET) || var1.is(Items.LAVA_BUCKET)) && this.j(var1).is(Items.TOTEM_OF_UNDYING);
-   }
-
-   public ItemStack P(LivingEntity var1, ItemStack var2) {
-      Minecraft var3 = Minecraft.getInstance();
-      return var3 != null && var1 == var3.player ? this.j(var2) : var2;
-   }
-
-   public ItemStack C(ItemEntity var1, ItemStack var2) {
-      Minecraft var3 = Minecraft.getInstance();
-      if (this.U && var1 != null && var3 != null && var3.level != null) {
-         ItemStack var4 = this.u.H(var3, var1);
-         return var4 == var1.getItem() ? var2 : var4;
-      } else {
-         return var2;
-      }
-   }
-
-   public ItemStack d(Minecraft var1, Slot var2) {
-      return var1 != null
-            && var1.player != null
-            && var2.container != var1.player.getInventory()
-            && var1.player.containerMenu instanceof DispenserMenu var3
-            && var2.getContainerSlot() >= 0
-            && var2.getContainerSlot() < 9
-            && this.m(var1, var3)
-         ? this.u.Q(var1, var3, 0, var2.getContainerSlot())
-         : null;
-   }
-
-   public boolean F(Minecraft var1, int var2, int var3, int var4, ContainerInput var5) {
-      if (!this.l
-         && var1 != null
-         && var1.player != null
-         && var1.gameMode != null
-         && var1.player.containerMenu instanceof DispenserMenu var6
-         && var6.containerId == var2
-         && var3 >= 0
-         && var3 < 9
-         && this.m(var1, var6)) {
-         int var12 = this.u.F(var1, var6, 0, var3);
-         int var8 = var5 == ContainerInput.SWAP && var4 >= 0 && var4 < 9 ? var4 : (var5 == ContainerInput.PICKUP && var4 == 0 ? 36 : -1);
-         if (var8 >= 0 && this.u.i(var1, var6, var12, var8)) {
-            return true;
-         }
-
-         if (var12 == var3) {
-            return false;
-         }
-
-         this.l = (boolean)1;
-
-         try {
-            var1.gameMode.handleContainerInput(var2, var12, var4, var5, var1.player);
-         } finally {
-            this.l = (boolean)0;
-         }
-
-         return true;
-      } else {
-         return false;
-      }
-   }
-
-   public enum v {
-      g("1st"),
-      F("2nd"),
-      b("Middle");
-
-      public final String z;
-
-      v(String var3) {
-         this.z = var3;
+         var23 = var10000 - var23;
       }
 
-      public p2.v i() {
-         return switch (this) {
-            case g -> b;
-            case F -> g;
-            case b -> F;
-         };
+      double var25 = Math.clamp(var15 * 12.0, 0.0, 1.0) * Math.clamp((1.0 - var15) * 12.0, 0.0, 1.0);
+      var10000 = var0;
+      if (var5 == 0) {
+         var10000 = var0 % 3 == 0 ? -1 : 1;
       }
+
+      double var27 = var10000 * (0.1 + l(var0, 17) * 0.12);
+      return new p2.s(var23, var17, var9, l(var0, 19) * Math.PI * 2.0 + var3 * var27, (0.09 + var7 * 0.17) * var25);
+   }
+
+   private static double l(int var0, int var1) {
+      long var2 = (var0 + 1L) * 1103515245L + var1 * 12345L;
+      var2 = (var2 ^ var2 >>> 16) * 73244475L;
+      return (var2 & 16777215L) / 1.6777216E7;
+   }
+
+   public record s(double x, double y, double size, double rotation, double alpha) {
    }
 }
